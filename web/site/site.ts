@@ -1,0 +1,187 @@
+// The public website: the published map, its switches and station search.
+import { AttributionControl, LngLat, Map as MapView, Marker, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
+import { buildStyle, HATCH, hatchImage } from '../../src/map/style.ts';
+import { constrain, fitZoom, type Frame } from '../../src/map/constrain.ts';
+import { defaultSwitches, SWITCHES, type SwitchId, type Switches } from '../../src/map/layers.ts';
+import { findStations, type Found } from '../../src/map/search.ts';
+import type { Mode } from '../../src/map/theme.ts';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const url = (path: string) => new URL(path, location.href).href;
+
+setWorkerUrl(url('maplibre-gl-worker.mjs'));
+
+const meta = await fetch('data/meta.json', { cache: 'no-cache' }).then((r) => r.json()) as { fetched: string };
+const version = encodeURIComponent(meta.fetched);
+const data = (file: string) => url(`data/${file}`) + `?v=${version}`;
+$('updated').textContent = `Map updated ${new Date(meta.fetched).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+const switches: Switches = { ...defaultSwitches(), ...JSON.parse(localStorage.getItem('switches') ?? '{}'), streets: false };
+let mode: Mode = localStorage.getItem('mode') === 'dark' ? 'dark' : 'light';
+document.documentElement.dataset.mode = mode;
+
+// Removed railways are a large share of the data, so they are only fetched when wanted.
+const style = () => buildStyle(mode, switches, {
+  countries: url('land/countries.geojson'),
+  sea: url('land/sea.geojson'),
+  lines: data(switches.removed ? 'lines-all.geojson' : 'lines.geojson'),
+  stations: data('stations.geojson'),
+  // Built by hand: URL() would escape the braces MapLibre fills in.
+  glyphs: `${url('.')}fonts/{fontstack}/{range}.pbf`,
+});
+
+const HOME: [[number, number], [number, number]] = [[-10.8, 49.0], [2.4, 61]];
+const narrow = matchMedia('(max-width: 700px)');
+const MAX_ZOOM = 17;
+const panel = $('panel');
+panel.hidden = narrow.matches;
+
+const frame = (): Frame => ({
+  width: $('map').clientWidth,
+  height: $('map').clientHeight,
+  left: narrow.matches || panel.hidden ? 0 : 250,
+  top: 10,
+  bottom: 10,
+});
+
+const map = new MapView({
+  container: 'map',
+  style: style(),
+  bounds: HOME,
+  fitBoundsOptions: { padding: { left: frame().left, top: 10, right: 0, bottom: 10 } },
+  // You can only drag towards parts of the map that are off the screen.
+  transformConstrain: (centre, zoom) => {
+    const view = frame();
+    const z = Math.min(MAX_ZOOM, Math.max(fitZoom(HOME, view), zoom));
+    return { center: new LngLat(...constrain([centre.lng, centre.lat], z, HOME, view)), zoom: z };
+  },
+  minZoom: 0,
+  maxZoom: MAX_ZOOM,
+  attributionControl: false,
+  dragRotate: false,
+  pitchWithRotate: false,
+  touchPitch: false,
+});
+map.touchZoomRotate.disableRotation();
+map.keyboard.disableRotation();
+map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-left');
+map.addControl(new AttributionControl({ compact: true }), 'bottom-right');
+map.setMissingStyleImageResolver((id) => {
+  if (id === HATCH) map.addImage(HATCH, hatchImage(mode), { pixelRatio: 2 });
+});
+map.on('error', (e) => console.error(e.error.message));
+Object.assign(window, { debugMap: map });
+
+// ---- switches ----
+const boxes = new Map<SwitchId, HTMLInputElement>();
+function setSwitch(id: SwitchId, on: boolean) {
+  switches[id] = on;
+  boxes.get(id)!.checked = on;
+  localStorage.setItem('switches', JSON.stringify(switches));
+  map.setStyle(style());
+}
+for (const { id, label } of SWITCHES) {
+  // The street map is a tool for the computer app only.
+  if (id === 'streets') continue;
+  const row = document.createElement('label');
+  const box = document.createElement('input');
+  box.type = 'checkbox';
+  box.checked = switches[id];
+  box.addEventListener('change', () => setSwitch(id, box.checked));
+  boxes.set(id, box);
+  row.append(box, label);
+  $('switches').append(row);
+}
+$('menu').addEventListener('click', () => { panel.hidden = !panel.hidden; });
+narrow.addEventListener('change', () => { panel.hidden = narrow.matches; });
+
+$('mode').addEventListener('click', () => {
+  mode = mode === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('mode', mode);
+  document.documentElement.dataset.mode = mode;
+  if (map.hasImage(HATCH)) map.updateImage(HATCH, hatchImage(mode));
+  map.setStyle(style());
+});
+
+// ---- search ----
+interface Feature { properties: { name: string; k: string; s: string; extra?: string }; geometry: { coordinates: [number, number] } }
+let stations: Promise<Found[]> | undefined;
+const loadStations = () => stations ??= fetch(data('stations.geojson'))
+  .then((r) => r.json())
+  .then((json: { features: Feature[] }) => json.features
+    .filter((f) => !f.properties.extra && f.properties.s !== 'closed')
+    .map((f) => ({ ...f.properties, at: f.geometry.coordinates })));
+
+const query = $<HTMLInputElement>('query');
+const results = $<HTMLUListElement>('results');
+const KIND: Record<string, string> = { heritage: 'Heritage', metro: 'Underground or metro', tram: 'Tram', miniature: 'Miniature' };
+let matches: Found[] = [];
+let chosen = 0;
+
+function go(station: Found) {
+  results.hidden = true;
+  query.value = station.name;
+  query.blur();
+  const kind = station.k as SwitchId;
+  if (boxes.has(kind) && !switches[kind]) setSwitch(kind, true);
+  if (narrow.matches) panel.hidden = true;
+  map.flyTo({ center: station.at, zoom: 14.5, duration: 1200 });
+}
+
+function show() {
+  results.replaceChildren(...matches.map((station, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = i === chosen ? 'chosen' : '';
+    button.append(station.name, Object.assign(document.createElement('small'), { textContent: KIND[station.k] ?? '' }));
+    button.addEventListener('click', () => go(station));
+    const item = document.createElement('li');
+    item.append(button);
+    return item;
+  }));
+  results.hidden = !matches.length;
+}
+
+query.addEventListener('focus', () => void loadStations());
+query.addEventListener('input', async () => {
+  matches = findStations(await loadStations(), query.value);
+  chosen = 0;
+  show();
+});
+query.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') results.hidden = true;
+  if (!matches.length || results.hidden) return;
+  if (e.key === 'Enter') go(matches[chosen]);
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  chosen = (chosen + (e.key === 'ArrowDown' ? 1 : matches.length - 1)) % matches.length;
+  show();
+});
+document.addEventListener('click', (e) => { if (!$('search').contains(e.target as Node)) results.hidden = true; });
+
+// ---- where am I ----
+let marker: Marker | undefined;
+let timer: ReturnType<typeof setTimeout>;
+function say(message: string) {
+  clearTimeout(timer);
+  $('notice').textContent = message;
+  $('notice').hidden = false;
+  timer = setTimeout(() => { $('notice').hidden = true; }, 6000);
+}
+
+$('where').addEventListener('click', () => {
+  if (!navigator.geolocation) return say('This browser cannot share your location.');
+  say('Finding you…');
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    const at: [number, number] = [coords.longitude, coords.latitude];
+    const [[west, south], [east, north]] = HOME;
+    if (at[0] < west || at[0] > east || at[1] < south || at[1] > north) return say('You are outside the area of the map.');
+    $('notice').hidden = true;
+    marker?.remove();
+    marker = new Marker({ element: Object.assign(document.createElement('div'), { className: 'here' }) }).setLngLat(at).addTo(map);
+    map.flyTo({ center: at, zoom: 13, duration: 1200 });
+  }, (error) => say(error.code === error.PERMISSION_DENIED
+    ? 'Location is blocked. Allow it for this site in your browser settings.'
+    : 'Your location could not be found.'), { enableHighAccuracy: true, timeout: 15000 });
+});

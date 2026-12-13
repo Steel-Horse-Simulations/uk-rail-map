@@ -1,10 +1,11 @@
 // Builds the map's lines and stations from .osm.pbf extracts.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readPbf, type Tags } from './pbf.ts';
 import { classifyLine, classifyStation, RAIL_KEYS, type Kind, type LineClass, type StationClass, type Status } from './classify.ts';
 import { curve, inBounds, lengthMetres, metres, project, groundScale, round, simplify, unproject, type LonLat } from './geo.ts';
 import { lowerPlatforms, type Link, type Stop } from './levels.ts';
+import { countryAt, markTramways, type Country } from './trams.ts';
 import { joinEnd, moveToEnds, reachStations } from './join.ts';
 import { mergeWays, SegmentIndex, type Way } from './merge.ts';
 
@@ -254,7 +255,8 @@ function stationFeatures(stations: StationFeature[], links: Link[]) {
   });
 }
 
-export function buildRail(paths: string[], outDir: string, progress: (message: string, fraction: number) => void): Meta {
+export function buildRail(paths: string[], outDir: string, progress: (message: string, fraction: number) => void,
+  countriesFile?: string): Meta {
   const found: Found = { lines: new Map(), stationWays: new Map(), stations: new Map(), nodes: new Map(), stops: [] };
   paths.forEach((path, i) => {
     readExtract(path, found, (f) => progress(`Reading ${basename(path, '.osm.pbf')}`, (i + f) / paths.length));
@@ -263,10 +265,14 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
   const lines = buildLines(found, (message) => progress(message, 1));
   progress('Sorting stations', 1);
   const stations = buildStations(found, lines);
+  markTramways(lines.filter((l) => l.s === 'open'), stations.filter((s) => s.s === 'open'));
   shareStations(lines, stations);
   moveToEnds(lines.filter((l) => l.s === 'open').map((l) => l.coords), stations.filter((s) => s.s === 'open'));
   reachStations(lines.filter((l) => l.s === 'open' && l.k === 'national').map((l) => l.coords),
     stations.filter((s) => s.s === 'open' && s.k === 'national'));
+
+  const countries: Country[] = countriesFile ? JSON.parse(readFileSync(countriesFile, 'utf8')).features : [];
+  const ground = (l: Line) => (l.k === 'tram' ? { g: countryAt(l.coords[l.coords.length >> 1], countries) } : {});
 
   const links = lowerPlatforms(stations.filter((s) => s.s === 'open' && s.k === 'national'), found.stops,
     lines.filter((l) => l.s === 'open' && l.k === 'national').map((l) => l.coords));
@@ -279,7 +285,7 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
   const collection = (features: unknown[]) => JSON.stringify({ type: 'FeatureCollection', features });
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'lines.geojson'), collection(lines.map((l) => ({
-    type: 'Feature', properties: { k: l.k, s: l.s },
+    type: 'Feature', properties: { k: l.k, s: l.s, ...ground(l) },
     geometry: { type: 'LineString', coordinates: l.coords.map(round) },
   }))));
   writeFileSync(join(outDir, 'stations.geojson'), collection(stationFeatures(stations, links)));

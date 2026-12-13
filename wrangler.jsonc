@@ -1,0 +1,8 @@
+// The website, hosted on Cloudflare. No secrets belong in this file.
+{
+  "name": "shs-rail-map",
+  "compatibility_date": "2026-06-01",
+  "send_metrics": false,
+  "assets": { "directory": "web/coming-soon" },
+  "routes": [{ "pattern": "steelhorsesimulations.app", "custom_domain": true }]
+}

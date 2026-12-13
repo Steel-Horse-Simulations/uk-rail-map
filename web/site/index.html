@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SHS Rail Map</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <button id="menu" aria-controls="panel" title="Show or hide the switches">☰</button>
+  <h1>SHS Rail Map</h1>
+  <div id="search">
+    <input id="query" type="search" placeholder="Find a station" aria-label="Find a station" autocomplete="off">
+    <ul id="results" hidden></ul>
+  </div>
+  <span id="updated"></span>
+  <button id="mode" title="Light or dark">☾</button>
+</header>
+<main>
+  <div id="map"></div>
+  <aside id="panel">
+    <h2>Show</h2>
+    <div id="switches"></div>
+    <h2>Key</h2>
+    <ul id="key">
+      <li><i class="open"></i>Open</li>
+      <li><i class="tram"></i>Tram</li>
+      <li><i class="construction"></i>Under construction</li>
+      <li><i class="disused"></i>Disused, still there</li>
+      <li><i class="removed"></i>Removed</li>
+      <li><i class="station"></i>Station</li>
+    </ul>
+  </aside>
+  <button id="where"><span aria-hidden="true">◎</span> <span class="words">Where am I</span></button>
+  <p id="notice" role="status" hidden></p>
+</main>
+<script type="module" src="site.js"></script>
+</body>
+</html>

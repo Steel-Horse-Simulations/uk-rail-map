@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SHS Rail Map</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light dark; --bg: #E3F3F9; --text: #1d2630; --soft: #4a5866; --track: #5A6B7A; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0F1C24; --text: #e8eef4; --soft: #aab7c4; --track: #9AAAB8; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 12px;
+    background: var(--bg); color: var(--text); font: 17px system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: clamp(28px, 7vw, 42px); }
+  p { margin: 0; color: var(--soft); }
+  svg { width: min(320px, 80vw); height: auto; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 320 60" role="img" aria-label="A railway line with three stations">
+  <path d="M10 42 C90 42 110 18 170 18 S260 30 310 30" fill="none" stroke="var(--track)" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#fff" stroke="var(--track)" stroke-width="4">
+    <circle cx="40" cy="41" r="8"/><circle cx="170" cy="18" r="8"/><circle cx="286" cy="29" r="8"/>
+  </g>
+</svg>
+<h1>SHS Rail Map</h1>
+<p>Coming soon</p>
+</body>
+</html>

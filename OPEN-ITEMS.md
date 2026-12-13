@@ -4,7 +4,8 @@ Move an item to `DESIGN.md` once the owner confirms it.
 
 ## Build order (approved)
 
-Step 1 is finished and tested. No later step has the go-ahead yet. Each step
+Step 1 is finished and tested. Step 2 (website) has the go-ahead, built in four
+stages: coming soon page, map, publishing, accounts. Each step
 ends with a test checklist.
 
 1. Computer app views the imported map
@@ -16,10 +17,17 @@ ends with a test checklist.
 7. Train Sim World view
 8. Android app
 
-## In progress separately: extending the map to Germany and Norway
+## Website (step 2, being built)
 
-- Built by a fork in `%APPDATA%\Rail Map Extension\project`, to be merged into this
-  project after the owner has tested step 1. Colours approved, Norway included.
+- Stages 1 and 2 are live and tested (the map is on the unlisted preview
+  address until the first publish). Stage 3, publishing, is next.
+- Owner asked for two-step sign-in without Google. Authenticator app codes need
+  the free upgrade to Firebase Authentication with Identity Platform (3,000 daily
+  users on the free plan). Confirm in the console that no payment details are
+  asked.
+- Check current free limits first. Believed: Firebase file storage and Cloudflare
+  R2 both need payment details, so map files should use another free option.
+- Still to ask: how publishing should look.
 
 ## Request stops (step 3)
 
@@ -37,9 +45,15 @@ ends with a test checklist.
 - In `%APPDATA%\Rail Map Extension`. Faults: Cologne Deutz listed twice; the
   IJsselmeer draws as land; some station names in English.
 
+## Owner-only features in the Android app (step 8)
+
+- Some computer app features in the app, for the owner's account only. Scope when
+  step 8 is reached.
+- Bear in mind earlier: edits made on a phone and on the PC would have to stay in
+  step, so publishing and editing should not assume there is only the PC.
+
 ## Needed later
 
-- The domain name itself (at website setup).
 - Zoom switching points (tune on the working map).
 - Any further detail about services from the owner.
 

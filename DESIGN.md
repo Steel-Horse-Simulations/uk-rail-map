@@ -89,6 +89,11 @@ The first goal is the computer app working at a very basic level.
   are removed.
 - Lines are drawn fairly wide (about 4 px at city zoom).
 - Corners are slightly curved.
+- Trams are hollow (two thin edges) from city zoom and a thin line further out
+  (option C in `reference/previews/trams.html`). The owner tried cross ticks
+  first and did not like them.
+- Track whose stops are tram stops counts as tram, even if OpenStreetMap calls
+  it light rail (Manchester Metrolink).
 - Heritage railways are drawn at half the width of other lines. Lines under
   construction are the same width as open ones.
 - A heritage railway that shares a main line station meets it at one dot.
@@ -241,6 +246,11 @@ Style example: `reference/screenshots/station-style-example.png`.
 - Login: Google, or email and password.
 - Usernames are unique and fixed; only the owner can change one.
 - A short privacy note, and a way to delete an account.
+- Deleting or removing an account erases its records at once. The username stays
+  reserved until the owner releases it on the admin page.
+- Two-step sign-in with an authenticator app (not text messages): required for
+  the owner, optional for everyone else. The owner does not need Google sign-in.
+- Until the first publish, the site shows a plain "Coming soon" page.
 
 ### Sharing
 
@@ -250,8 +260,9 @@ Style example: `reference/screenshots/station-style-example.png`.
 
 ### Hosting (all free plans)
 
-- Domain: Cloudflare. Not used for anything yet, so the map takes the main address.
-- Website and map: Cloudflare Pages.
+- Domain: `steelhorsesimulations.app`, registered with Cloudflare. Not used for
+  anything yet, so the map takes the main address.
+- Website and map: Cloudflare Workers, with static files.
 - Login and user data: Firebase.
 - Ask the owner before using anything that needs payment details.
 
@@ -259,6 +270,21 @@ Style example: `reference/screenshots/station-style-example.png`.
 
 The published map (as in the first computer app, with layer switches and dark
 mode), invite links, usernames and login. Tracking and friends come later.
+
+- Extras: station search and a "where am I" button. No street map switch and no
+  shareable links.
+- Works properly in a phone browser: switches fold into a menu, all by touch.
+- A visitor lands straight on the map, with a small Sign in button.
+- An invite link works once, for one person, within 7 days.
+- Logo: a railway line with one station, on dark blue (option A in
+  `reference/previews/logos.html`).
+- The site is called **SHS Rail Map**. Search engines are asked not to list it.
+- Admin page: invite links (each with a note saying who it was for), unused
+  invites with cancel, who has joined (username, join date, last sign-in),
+  removal, and publish history.
+- Visitors see only a small "Map updated" date.
+- Approved layouts: `reference/previews/website-map.html` (computer and phone,
+  light mode) and `website-accounts.html` (sign in, invite, admin).
 
 ## 9. Personal tracking
 

@@ -1,0 +1,8 @@
+// A test copy of the website, at an unlisted workers.dev address. Not the real domain.
+{
+  "name": "shs-rail-map-preview",
+  "compatibility_date": "2026-06-01",
+  "send_metrics": false,
+  "workers_dev": true,
+  "assets": { "directory": "dist/web" }
+}

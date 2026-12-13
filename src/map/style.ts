@@ -14,6 +14,8 @@ const is = (key: string, value: unknown) => ['==', ['get', key], value];
 const not = (key: string, values: readonly string[]) => ['!', ['in', ['get', key], ['literal', values]]];
 
 export const HATCH = 'hatch';
+/** The zoom from which tram lines are drawn hollow. */
+const HOLLOW = 11;
 
 /** Grey edges, pale centre and diagonal bars; stretched along construction lines. */
 export function hatchImage(mode: Mode): ImageData {
@@ -42,18 +44,23 @@ export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpe
   const theme = THEMES[mode];
   const hiddenKinds: string[] = (['heritage', 'metro', 'tram', 'miniature'] as const).filter((k) => !on[k]);
   const hidden = not('k', hiddenKinds);
-  // Heritage railways are drawn at half width.
+  // Heritage railways are drawn at half width, and trams a little thinner still.
   const scaled = (scale: number) => byZoom(([[5, 1.1], [8, 2.1], [11, 4.2], [14, 7]] as Stops).map(([zoom, width]) =>
-    [zoom, ['match', ['get', 'k'], 'heritage', width * scale * 0.5, width * scale] as unknown as number]));
+    [zoom, ['match', ['get', 'k'], 'heritage', width * scale * 0.5, 'tram', width * scale * 0.45, width * scale] as unknown as number]));
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
   const shownIf = (visible: boolean) => (visible ? 'visible' : 'none');
 
-  const line = (id: string, status: string, color: string, scale: number, visible: boolean): LayerSpecification => ({
+  const line = (id: string, status: string, color: string, scale: number, visible: boolean,
+    only?: unknown[], maxzoom = 24): LayerSpecification => ({
     id, type: 'line', source: 'lines',
-    filter: all(hidden, is('s', status)),
+    filter: all(hidden, is('s', status), ...(only ? [only] : [])),
+    maxzoom,
     layout: { ...round, visibility: shownIf(visible) },
     paint: { 'line-color': color, 'line-width': scaled(scale) },
   });
+
+  // The colour under a tram line: its country, which the importer records on it.
+  const ground = ['match', ['get', 'g'], ...Object.entries(theme.countries).flat(), theme.sea] as unknown as ExpressionSpecification;
 
   const layers: LayerSpecification[] = [
     { id: 'sea-base', type: 'background', paint: { 'background-color': theme.sea } },
@@ -85,7 +92,18 @@ export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpe
       layout: { visibility: shownIf(on.construction), 'line-join': 'round' },
       paint: { 'line-pattern': HATCH, 'line-width': scaled(1) },
     },
-    line('open', 'open', theme.track, 1, true),
+    line('open', 'open', theme.track, 1, true, ['!=', ['get', 'k'], 'tram']),
+    // Further out, hollow lines would be too fine to see, so trams are just thin.
+    line('open-tram', 'open', theme.track, 1, true, is('k', 'tram'), HOLLOW),
+    // Close in, trams are hollow. Every outer edge is drawn before any middle, so
+    // that where lines meet no edge runs across another line.
+    ...([['tram-edge', theme.track, [[11, 4.7], [14, 7.9]]], ['tram-middle', ground, [[11, 2.1], [14, 3.5]]]] as const)
+      .map(([id, color, widths]): LayerSpecification => ({
+        id, type: 'line', source: 'lines', minzoom: HOLLOW,
+        filter: all(hidden, is('k', 'tram'), is('s', 'open')),
+        layout: round,
+        paint: { 'line-color': color, 'line-width': byZoom(widths as unknown as Stops) },
+      })),
   ];
 
   // Each kind of station appears, and is named, from its own zoom.

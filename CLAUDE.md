@@ -5,8 +5,8 @@ before doing anything.
 
 ## Rules from the owner
 
-- **Build only the step the owner has given the go-ahead for.** Step 1 (map viewer)
-  has it. Each step ends with a numbered test checklist.
+- **Build only the step the owner has given the go-ahead for.** Steps 1 (map viewer, finished)
+  and 2 (website) have it. Each step ends with a numbered test checklist.
 - `DESIGN.md` holds what is confirmed. `OPEN-ITEMS.md` holds what is not. Update
   both as soon as something is confirmed, so nothing is lost when context is compacted.
 - Ask before finalising any plan.

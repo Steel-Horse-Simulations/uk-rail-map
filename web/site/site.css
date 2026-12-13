@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --line: #d5dde5; --text: #1d2630; --soft: #5f6d7a; --accent: #2f6fe0;
+  --track: #5a6b7a; --disused: #98a5b1; --removed: #b9c3cc; --hatch: #ffffff;
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #182026; --line: #2c3742; --text: #e6ecf1; --soft: #9aaab8; --accent: #4c8dff;
+  --track: #9aaab8; --disused: #71808d; --removed: #56626d; --hatch: #1b2127;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, "Segoe UI", sans-serif; }
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 17px; margin: 0; white-space: nowrap; }
+h2 { font-size: 12px; margin: 10px 0 6px; color: var(--soft); }
+h2:first-child { margin-top: 0; }
+button, input { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+#menu { display: none; }
+#search { position: relative; flex: 0 1 320px; }
+#query { width: 100%; }
+#results { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; margin: 0; padding: 4px; list-style: none;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px #0003; }
+#results button { display: flex; justify-content: space-between; gap: 10px; width: 100%; border: 0; text-align: left; }
+#results button.chosen, #results button:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+#results small { color: var(--soft); white-space: nowrap; }
+#updated { margin-left: auto; color: var(--soft); }
+main { position: relative; flex: 1; min-height: 0; }
+#map { position: absolute; inset: 0; }
+#panel, #where, #notice { position: absolute; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 2px 8px #0002; }
+#panel { top: 12px; left: 12px; width: 230px; max-height: calc(100% - 24px); overflow-y: auto; padding: 12px 14px; }
+#switches label { display: flex; align-items: center; gap: 9px; padding: 3px 0; cursor: pointer; }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+#key { list-style: none; margin: 0; padding: 0; }
+#key li { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+#key i { width: 34px; height: 4px; border-radius: 2px; flex: none; }
+#key .open { background: var(--track); }
+#key .tram { height: 8px; border-radius: 0; border-block: 2px solid var(--track); }
+#key .disused { background: var(--disused); }
+#key .removed { background: var(--removed); height: 2px; }
+#key .construction { height: 8px; border-radius: 0; border-block: 2px solid var(--track);
+  background: repeating-linear-gradient(135deg, var(--track) 0 2px, var(--hatch) 2px 6px); }
+#key .station { width: 10px; height: 10px; margin: 0 12px; border-radius: 50%; background: #fff; border: 2px solid var(--track); }
+#where { right: 12px; bottom: 34px; }
+#notice { left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; padding: 8px 14px; max-width: 90%; }
+.here { width: 18px; height: 18px; border-radius: 50%; background: #2f6fe0; border: 3px solid #fff; box-shadow: 0 0 0 2px #2f6fe066; }
+:root[data-mode="dark"] .maplibregl-ctrl-group { background: #26313b; }
+:root[data-mode="dark"] .maplibregl-ctrl-group button span { filter: invert(1); }
+:root[data-mode="dark"] .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+:root[data-mode="dark"] .maplibregl-ctrl.maplibregl-ctrl-attrib,
+:root[data-mode="dark"] .maplibregl-ctrl.maplibregl-ctrl-scale { background: #182026d9; color: var(--soft); }
+:root[data-mode="dark"] .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--soft); }
+
+/* Phones: the switches fold into a menu and search gets its own row. */
+@media (max-width: 700px) {
+  #menu { display: inline-block; }
+  h1 { flex: 1; }
+  #search { order: 5; flex-basis: 100%; }
+  #updated { display: none; }
+  #panel { top: 8px; left: 8px; }
+  #switches label { padding: 7px 0; }
+  #where { border-radius: 50%; width: 46px; height: 46px; font-size: 20px; }
+  #where .words { display: none; }
+}

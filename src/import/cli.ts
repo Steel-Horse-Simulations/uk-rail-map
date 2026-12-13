@@ -1,4 +1,5 @@
 // node dist/import/cli.cjs <download folder> <output folder>
+import { join } from 'node:path';
 import { download } from './download.ts';
 import { buildRail } from './rail.ts';
 
@@ -13,6 +14,6 @@ const report = (message: string, fraction: number) => {
 };
 
 download(downloads, report).then((paths) => {
-  const meta = buildRail(paths, out, report);
+  const meta = buildRail(paths, out, report, join(__dirname, '..', '..', 'assets', 'land', 'countries.geojson'));
   console.log(JSON.stringify(meta, null, 2));
 });
