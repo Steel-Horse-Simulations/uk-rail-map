@@ -88,6 +88,7 @@ The first goal is the computer app working at a very basic level.
 - Sidings, yards and depots are not shown at all, and short loose pieces of line
   are removed.
 - Lines are drawn fairly wide (about 4 px at city zoom).
+- Corners are slightly curved.
 - Heritage railways are drawn at half the width of other lines. Lines under
   construction are the same width as open ones.
 - A heritage railway that shares a main line station meets it at one dot.

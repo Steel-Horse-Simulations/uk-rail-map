@@ -148,7 +148,7 @@ export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpe
       },
       countries: { type: 'geojson', data: sources.countries, tolerance: 0.3 },
       sea: { type: 'geojson', data: sources.sea, tolerance: 0.3, attribution: '© OpenStreetMap contributors' },
-      lines: { type: 'geojson', data: sources.lines, maxzoom: 14 },
+      lines: { type: 'geojson', data: sources.lines, maxzoom: 16, tolerance: 0.15 },
       stations: { type: 'geojson', data: sources.stations, maxzoom: 14 },
     },
     layers,

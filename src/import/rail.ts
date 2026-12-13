@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readPbf, type Tags } from './pbf.ts';
 import { classifyLine, classifyStation, RAIL_KEYS, type Kind, type LineClass, type StationClass, type Status } from './classify.ts';
-import { inBounds, lengthMetres, metres, project, groundScale, round, simplify, unproject, type LonLat } from './geo.ts';
+import { curve, inBounds, lengthMetres, metres, project, groundScale, round, simplify, unproject, type LonLat } from './geo.ts';
 import { lowerPlatforms, type Link, type Stop } from './levels.ts';
 import { joinEnd, moveToEnds, reachStations } from './join.ts';
 import { mergeWays, SegmentIndex, type Way } from './merge.ts';
@@ -122,7 +122,8 @@ function buildLines(found: Found, progress: (message: string) => void): Line[] {
     }
     earlier.push(...added);
   }
-  return [...withoutStubs(out), ...miniature];
+  // Curved before stations are placed, so they land on the line as drawn.
+  return [...withoutStubs(out), ...miniature].map((l) => ({ ...l, coords: curve(l.coords) }));
 }
 
 /** Short pieces left hanging after merging, unless they join other line at both ends. */

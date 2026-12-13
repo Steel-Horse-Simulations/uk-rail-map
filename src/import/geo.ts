@@ -52,4 +52,37 @@ export function simplify<P extends [number, number]>(points: P[], tolerance: num
   return points.filter((_, i) => keep[i]);
 }
 
+/** Ground metres either side of a corner that are given over to rounding it. */
+const CORNER = 40;
+
+/**
+ * Rounds off corners, slightly: each bend becomes a short curve that starts and
+ * ends on the line, so the track never moves far. The two ends stay put.
+ */
+export function curve(line: LonLat[]): LonLat[] {
+  if (line.length < 3) return line;
+  const xy = line.map(project), scale = groundScale(line[0][1]);
+  const out: LonLat[] = [line[0]];
+  for (let i = 1; i < line.length - 1; i++) {
+    const [ax, ay] = xy[i - 1], [x, y] = xy[i], [bx, by] = xy[i + 1];
+    const before = Math.hypot(x - ax, y - ay), after = Math.hypot(bx - x, by - y);
+    let bend = Math.abs(Math.atan2(by - y, bx - x) - Math.atan2(y - ay, x - ax));
+    if (bend > Math.PI) bend = 2 * Math.PI - bend;
+    // Nearly straight needs nothing, and a near reversal is left as it is.
+    const degrees = (bend * 180) / Math.PI;
+    if (degrees < 4 || degrees > 100 || !before || !after) { out.push(line[i]); continue; }
+    // Never more than half a side, so neighbouring curves cannot overlap.
+    const cut = Math.min(CORNER / scale, before * 0.45, after * 0.45);
+    const from = [x + ((ax - x) * cut) / before, y + ((ay - y) * cut) / before];
+    const to = [x + ((bx - x) * cut) / after, y + ((by - y) * cut) / after];
+    const steps = Math.min(8, Math.max(2, Math.ceil(degrees / 5)));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps, u = 1 - t;
+      out.push(unproject([u * u * from[0] + 2 * u * t * x + t * t * to[0], u * u * from[1] + 2 * u * t * y + t * t * to[1]]));
+    }
+  }
+  out.push(line[line.length - 1]);
+  return out;
+}
+
 export const round = ([x, y]: LonLat): LonLat => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5];

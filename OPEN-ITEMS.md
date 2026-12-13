@@ -4,7 +4,8 @@ Move an item to `DESIGN.md` once the owner confirms it.
 
 ## Build order (approved)
 
-Only step 1 has the go-ahead. Each step ends with a test checklist.
+Step 1 is finished and tested. No later step has the go-ahead yet. Each step
+ends with a test checklist.
 
 1. Computer app views the imported map
 2. Website with that map, publishing from the computer app, invites and login
