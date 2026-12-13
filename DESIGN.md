@@ -20,8 +20,12 @@ The first goal is the computer app working at a very basic level.
   Man and Channel Islands.
 - The part of France visible in the bottom right corner when fully zoomed out is
   included in full, like the UK: every line and station, editable, with French
-  operators and services. The map does not scroll further than that corner.
-  France has its own soft colour.
+  operators and services. France has its own soft colour.
+- The map extends east to take in Eurostar's destinations as far as Germany:
+  Paris, Belgium, the Netherlands, Luxembourg, and Cologne to Dortmund. It does
+  not scroll further. The part of Norway inside that rectangle (Bergen to
+  Stavanger and beyond) is included too. Everything beyond the French corner is **main lines and main
+  stations only**, imported automatically with no upkeep.
 - Only land and sea are drawn, each country a single shade. No roads, towns or
   other background detail at any zoom.
 - Stations and lines are imported from OpenStreetMap; the owner then corrects,
@@ -42,6 +46,11 @@ The first goal is the computer app working at a very basic level.
 | Isle of Man | `#E6DDF3` | `#383049` |
 | Channel Islands | `#F6EBC8` | `#443D28` |
 | France | `#C7D0F4` | `#2B3158` |
+| Belgium | `#F9EDAE` | `#4A431C` |
+| Netherlands | `#FBD9B5` | `#54361D` |
+| Germany | `#DEDBD5` | `#403C38` |
+| Luxembourg | `#D5E5BF` | `#35422A` |
+| Norway | `#EBD3EA` | `#4A2E48` |
 | Track grey | `#5A6B7A` | `#9AAAB8` |
 
 ### Light and dark mode
@@ -76,7 +85,24 @@ The first goal is the computer app working at a very basic level.
 - **One line per railway:** parallel tracks are merged.
 - All former railways are imported. Disused lines whose track or route is still
   there show by default; removed lines are behind a toggle.
-- Sidings, yards and depots appear only when zoomed far in.
+- Sidings, yards and depots are not shown at all, and short loose pieces of line
+  are removed.
+- Lines are drawn fairly wide (about 4 px at city zoom).
+- Heritage railways are drawn at half the width of other lines. Lines under
+  construction are the same width as open ones.
+- A heritage railway that shares a main line station meets it at one dot.
+- The computer app has a street map (OpenStreetMap) switch, off by default, to
+  help find places in cities. It needs the internet.
+- Stations sit on the middle of their line. Where a line ends at a station, the
+  station is at the very end of the line.
+- A station with platforms on a second line: where that line crosses the
+  station's own (as at both Glasgow termini) there is one dot, at the crossing.
+  Where the lines do not cross, a dot on each, with one name halfway between them
+  and nothing drawn between. (The editor can link two dots by hand.)
+- Stations can be marked as request stops (built with station editing, step 3).
+  It is set on the station and applies to every service.
+- The map can only be dragged towards parts that are off the screen. When all of
+  it fits in the window, it stays put. You cannot zoom out further than that.
 - Closed stations are imported but hidden until their layer is switched on.
 - An **Update** button fetches newer data when the owner chooses. Corrections are
   kept and the owner reviews what changed.
@@ -268,3 +294,17 @@ mode), invite links, usernames and login. Tracking and friends come later.
 - Works without a signal and syncs later.
 - Location: shows where you are and offers to tick a nearby station, only while the
   app is open.
+
+## Editing lines and stations (step 3, approved)
+
+Built after the website. Picture: `reference/previews/edit-mode.html`.
+
+- An **Edit** button shows the tools. Changes save automatically, with undo, redo
+  and a list of changes where any one can be found or put back.
+- Lines: draw, delete, drag points, redraw a stretch, split, set kind and state.
+  Drawing snaps to lines, stations and the real track from OpenStreetMap.
+- Stations: add, remove, move (sticks to lines; a key places freely), rename, set
+  kind, state and request stop, link or unlink two dots. Stations move with a
+  reshaped line.
+- Update keeps the owner's version and lists what OpenStreetMap changed.
+- Operators follow after this.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:; connect-src 'self' data: blob: https://tile.openstreetmap.org">
+<title>Rail Map</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="map"></div>
+
+<aside id="panel">
+  <header>
+    <h1>Rail Map</h1>
+    <button id="collapse" title="Hide the panel">Hide</button>
+  </header>
+  <section>
+    <h2>Show</h2>
+    <div id="switches"></div>
+  </section>
+  <section>
+    <h2>Key</h2>
+    <ul id="key">
+      <li><i class="open"></i>Open</li>
+      <li><i class="construction"></i>Under construction</li>
+      <li><i class="disused"></i>Disused, still there</li>
+      <li><i class="removed"></i>Removed</li>
+      <li><i class="station"></i>Station</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Map data</h2>
+    <p id="info">No map data yet.</p>
+    <button id="update">Update</button>
+    <progress id="bar" max="1" hidden></progress>
+    <p id="status" role="status"></p>
+  </section>
+</aside>
+<button id="expand" hidden>Show panel</button>
+
+<dialog id="review">
+  <h2>Review the update</h2>
+  <div id="changes"></div>
+  <menu>
+    <button id="discard">Discard</button>
+    <button id="apply" class="primary">Apply update</button>
+  </menu>
+</dialog>
+
+<script type="module" src="renderer.js"></script>
+</body>
+</html>

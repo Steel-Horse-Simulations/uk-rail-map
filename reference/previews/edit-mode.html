@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Edit mode</title><style>
+body{margin:0;background:#243A4C;color:#e8eef4;font:14px system-ui;width:1180px;height:720px;position:relative;overflow:hidden}
+.p{position:absolute;background:#1a2027;border:1px solid #38424d;border-radius:10px;padding:12px}
+.b{display:inline-block;padding:6px 11px;margin-right:6px;border:1px solid #44505c;border-radius:6px;background:#27303a}
+.on{background:#4C8DFF;border-color:#4C8DFF;color:#fff}
+h3{margin:0 0 8px;font-size:12px;color:#93a1af}
+label{display:flex;justify-content:space-between;align-items:center;margin:7px 0}
+.s{border:1px solid #44505c;border-radius:6px;padding:4px 9px;min-width:110px}
+li{list-style:none;padding:7px 0;border-bottom:1px solid #2c3641;display:flex;justify-content:space-between;gap:8px}
+ul{margin:0;padding:0}a{color:#7fb0ff}
+svg{position:absolute;inset:0}.n{fill:#D5DEE6;font-size:13px;text-anchor:middle}.t{fill:#fff;font-size:13px}
+</style>
+<svg width="1180" height="720">
+<path d="M40 560 C250 520 330 430 470 400" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<path d="M760 320 C880 270 980 230 1180 215" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<path d="M470 400 L560 345 L660 340 L760 320" stroke="#4C8DFF" stroke-width="6" fill="none"/>
+<path d="M470 400 C560 385 660 350 760 320" stroke="#71808D" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<path d="M470 400 C520 480 600 560 640 700" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<rect x="464" y="394" width="12" height="12" fill="#fff" stroke="#4C8DFF" stroke-width="3"/><rect x="554" y="339" width="12" height="12" fill="#fff" stroke="#4C8DFF" stroke-width="3"/><rect x="654" y="334" width="12" height="12" fill="#fff" stroke="#4C8DFF" stroke-width="3"/><rect x="754" y="314" width="12" height="12" fill="#fff" stroke="#4C8DFF" stroke-width="3"/>
+<circle cx="250" cy="505" r="7" fill="#fff" stroke="#9AAAB8" stroke-width="3"/><text x="250" y="529" class="n">Station A</text><circle cx="840" cy="289" r="7" fill="#fff" stroke="#9AAAB8" stroke-width="3"/><text x="840" y="313" class="n">Station B</text>
+<text x="575" y="318" class="t">Drag a square to reshape</text><text x="600" y="408" class="n">dotted: as imported</text>
+</svg>
+<div class="p" style="left:14px;top:14px"><span class="b on">Done editing</span>&nbsp;&nbsp;<span class="b on">Select</span><span class="b">Draw line</span><span class="b">Redraw stretch</span><span class="b">Split</span><span class="b">Add station</span><span class="b">Delete</span>&nbsp;&nbsp;<span class="b">↶ Undo</span><span class="b">↷ Redo</span></div>
+<div class="p" style="left:14px;top:82px;width:230px"><h3>SELECTED LINE</h3><label>Kind<span class="s">Main line ▾</span></label><label>State<span class="s">Open ▾</span></label><div style="margin-top:10px"><span class="b">Put back as imported</span></div></div>
+<div class="p" style="right:14px;top:82px;width:270px"><h3>YOUR CHANGES (3)</h3><ul>
+<li><span>Reshaped line near Station A</span><a>Put back</a></li>
+<li><span>Deleted stray line, Inverness</span><a>Put back</a></li>
+<li><span>Renamed Station B</span><a>Put back</a></li></ul>
+<p style="color:#93a1af;margin:10px 0 0">Saved automatically. Click a change to go to it.</p></div>

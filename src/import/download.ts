@@ -1,0 +1,80 @@
+// Fetches OpenStreetMap extracts. The openstreetmap.fr mirror is many times
+// faster for large files; Geofabrik supplies the two small islands it lacks.
+import { createWriteStream, existsSync, mkdirSync, renameSync, statSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+
+const MIRROR = 'https://download.openstreetmap.fr/extracts/europe';
+const GEOFABRIK = 'https://download.geofabrik.de/europe';
+
+export const EXTRACTS = [
+  ...['united_kingdom', 'ireland', 'france/bretagne', 'france/basse_normandie', 'france/haute_normandie',
+    'france/picardie', 'france/nord_pas_de_calais', 'france/ile_de_france']
+    .map((area) => ({ name: area.split('/').pop()!, url: `${MIRROR}/${area}-latest.osm.pbf` })),
+  ...['isle-of-man', 'guernsey-jersey'].map((name) => ({ name, url: `${GEOFABRIK}/${name}-latest.osm.pbf` })),
+];
+
+const AGENT = { 'User-Agent': 'rail-map-importer/1.0' };
+
+/** Downloads any extract that is missing or out of date, and returns their paths. */
+export async function download(dir: string, progress: (message: string, fraction: number) => void): Promise<string[]> {
+  mkdirSync(dir, { recursive: true });
+  const jobs = [];
+  for (const { name, url } of EXTRACTS) {
+    const path = join(dir, `${name}.osm.pbf`);
+    const head = await fetch(url, { method: 'HEAD', headers: AGENT });
+    if (!head.ok) throw new Error(`Could not reach ${url} (${head.status})`);
+    const size = Number(head.headers.get('content-length'));
+    const modified = Date.parse(head.headers.get('last-modified') ?? '') || 0;
+    const have = existsSync(path) && statSync(path).size === size && statSync(path).mtimeMs >= modified;
+    jobs.push({ url, path, size, have });
+  }
+
+  const total = jobs.reduce((s, j) => s + (j.have ? 0 : j.size), 0);
+  let finished = 0, shown = 0;
+  const report = (partial: number) => {
+    if (Date.now() - shown < 1000) return;
+    shown = Date.now();
+    const done = finished + partial;
+    progress(`Downloading map data: ${(done / 1e9).toFixed(2)} of ${(total / 1e9).toFixed(2)} GB`, done / total);
+  };
+  for (const job of jobs) {
+    if (job.have) continue;
+    await resumable(job, report);
+    finished += job.size;
+  }
+  return jobs.map((j) => j.path);
+}
+
+const sizeOf = (path: string) => (existsSync(path) ? statSync(path).size : 0);
+
+/** The server often drops long downloads, so carry on from where each attempt stopped. */
+async function resumable(job: { url: string; path: string; size: number }, report: (bytes: number) => void) {
+  // The size is part of the name, so a newer file on the server is never appended to an older one.
+  const part = `${job.path}.${job.size}.part`;
+  for (let failures = 0; sizeOf(part) !== job.size;) {
+    let from = sizeOf(part);
+    if (from > job.size) { rmSync(part); from = 0; }
+    try {
+      const response = await fetch(job.url, { headers: from ? { ...AGENT, Range: `bytes=${from}-` } : AGENT });
+      if (!response.ok || !response.body) throw new Error(`Download failed: ${job.url} (${response.status})`);
+      if (response.status !== 206) from = 0;
+      let received = from;
+      const count = new Transform({
+        transform(chunk, _, callback) {
+          received += chunk.length;
+          report(received);
+          callback(null, chunk);
+        },
+      });
+      await pipeline(Readable.fromWeb(response.body as never), count, createWriteStream(part, { flags: from ? 'a' : 'w' }));
+    } catch (error) {
+      failures = sizeOf(part) > from + 1e6 ? 0 : failures + 1;
+      if (failures >= 8) throw new Error(`Could not download ${job.url}: ${(error as Error).message}`);
+      await new Promise((r) => setTimeout(r, 3000 * (failures + 1)));
+    }
+  }
+  rmSync(job.path, { force: true });
+  renameSync(part, job.path);
+}

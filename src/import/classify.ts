@@ -1,0 +1,70 @@
+// Turns OpenStreetMap tags into the map's own categories.
+import type { Tags } from './pbf.ts';
+
+export type Kind = 'national' | 'heritage' | 'metro' | 'tram' | 'miniature';
+export type Status = 'open' | 'construction' | 'disused' | 'removed';
+export type StationStatus = 'open' | 'construction' | 'closed';
+
+export interface LineClass { kind: Kind; status: Status }
+
+const TRACK: Record<string, Kind> = {
+  rail: 'national', narrow_gauge: 'national', preserved: 'heritage', funicular: 'heritage',
+  miniature: 'miniature', subway: 'metro', light_rail: 'metro', monorail: 'metro', tram: 'tram',
+};
+
+// "Disused" keeps its track; everything further gone counts as removed.
+const LIFECYCLE: [string, Status][] = [
+  ['construction', 'construction'], ['disused', 'disused'],
+  ['abandoned', 'removed'], ['razed', 'removed'], ['dismantled', 'removed'],
+];
+
+export const RAIL_KEYS = ['railway', ...LIFECYCLE.map(([k]) => `${k}:railway`)];
+
+// Not the "heritage" tag: that marks listed bridges, viaducts and station buildings.
+const isHeritage = (t: Tags) =>
+  t.usage === 'tourism' || t['railway:preserved'] === 'yes' || t.railway === 'preserved';
+
+/** The railway value and lifecycle stage a set of tags describes, if any. */
+function stage(t: Tags): { value: string; status: Status } | null {
+  const r = t.railway;
+  for (const [key, status] of LIFECYCLE) {
+    if (r === key) return { value: t[key] ?? t[`${key}:railway`] ?? 'rail', status };
+  }
+  if (r && r !== 'proposed' && r !== 'platform') return { value: r, status: 'open' };
+  for (const [key, status] of LIFECYCLE) {
+    const value = t[`${key}:railway`];
+    if (value) return { value, status };
+  }
+  return null;
+}
+
+export function classifyLine(t: Tags): LineClass | null {
+  const s = stage(t);
+  if (!s) return null;
+  // Lifecycle values are often just "yes"; treat that as ordinary rail.
+  let kind: Kind | undefined = TRACK[s.value === 'yes' ? 'rail' : s.value];
+  if (!kind) return null;
+  if ((kind === 'national' || kind === 'metro') && isHeritage(t)) kind = 'heritage';
+  // Yards, sidings, spurs, crossovers and works railways are left off the map.
+  if (t.service || (s.value === 'narrow_gauge' && (t.usage === 'industrial' || t.usage === 'military'))) return null;
+  return { kind, status: s.status };
+}
+
+export interface StationClass { kind: Kind; status: StationStatus; stop: boolean }
+
+const STATION_VALUES = new Set(['station', 'halt', 'tram_stop']);
+
+export function classifyStation(t: Tags): StationClass | null {
+  const s = stage(t);
+  if (!s) return null;
+  const value = STATION_VALUES.has(s.value) ? s.value : STATION_VALUES.has(t.station) ? 'station' : null;
+  if (!value) return null;
+  let kind: Kind = 'national';
+  if (value === 'tram_stop') kind = 'tram';
+  else if (t.station === 'subway' || t.station === 'light_rail' || t.station === 'monorail' ||
+    (t.train !== 'yes' && (t.subway === 'yes' || t.light_rail === 'yes'))) kind = 'metro';
+  else if (t.station === 'miniature' || t.miniature === 'yes') kind = 'miniature';
+  else if (t.station === 'funicular' || isHeritage(t)) kind = 'heritage';
+  const status: StationStatus = s.status === 'open' ? 'open' : s.status === 'construction' ? 'construction' : 'closed';
+  return { kind, status, stop: true };
+}
