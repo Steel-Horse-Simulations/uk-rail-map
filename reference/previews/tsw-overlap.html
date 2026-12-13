@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TSW routes sharing track</title>
+<style>
+  body { font: 15px/1.4 "Segoe UI", sans-serif; margin: 24px; background: #777; color: #fff; max-width: 900px; }
+  h2 { margin: 22px 0 6px; font-size: 17px; }
+  svg { display: block; width: 100%; background: #fff; border-radius: 8px; }
+  text { font: 600 14px "Segoe UI", sans-serif; fill: #111; }
+  .line { fill: none; stroke-width: 7; stroke-linecap: round; }
+  .one { stroke: #C0392B; } .two { stroke: #1F77B4; }
+  .stripe { stroke-dasharray: 16 16; stroke-linecap: butt; }
+  .dot { fill: #fff; stroke: #5A6B7A; stroke-width: 2.5; }
+</style>
+</head>
+<body>
+<p>Made-up routes. Red runs Northport to Oakham. Blue runs Millford to Eastby.
+They share the track between Millford and Oakham.</p>
+
+<h2>A: Side by side</h2>
+<svg viewBox="0 0 860 110">
+  <path class="line one" d="M80 56H520"/><path class="line two" d="M300 66H780"/>
+  <circle class="dot" cx="80" cy="56" r="8"/><circle class="dot" cx="300" cy="61" r="11"/>
+  <circle class="dot" cx="520" cy="61" r="11"/><circle class="dot" cx="780" cy="66" r="8"/>
+  <text x="50" y="30">Northport</text><text x="272" y="30">Millford</text>
+  <text x="495" y="30">Oakham</text><text x="755" y="40">Eastby</text>
+</svg>
+
+<h2>B: One striped line</h2>
+<svg viewBox="0 0 860 110">
+  <path class="line one" d="M80 60H300"/><path class="line two" d="M520 60H780"/>
+  <path class="line two" d="M300 60H520" style="stroke-linecap:butt"/>
+  <path class="line one stripe" d="M300 60H520"/>
+  <circle class="dot" cx="80" cy="60" r="8"/><circle class="dot" cx="300" cy="60" r="8"/>
+  <circle class="dot" cx="520" cy="60" r="8"/><circle class="dot" cx="780" cy="60" r="8"/>
+  <text x="50" y="30">Northport</text><text x="272" y="30">Millford</text>
+  <text x="495" y="30">Oakham</text><text x="755" y="30">Eastby</text>
+</svg>
+</body>
+</html>

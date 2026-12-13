@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Map colour proposals</title>
+<style>
+  body { font: 15px/1.4 "Segoe UI", sans-serif; margin: 24px; background: #777; color: #fff; }
+  h2 { margin: 24px 0 8px; font-size: 17px; }
+  .sea { display: flex; flex-wrap: wrap; gap: 14px; padding: 18px; border-radius: 8px; }
+  .land { width: 190px; padding: 12px; border-radius: 14px; }
+  .line { height: 6px; margin: 14px 0 6px; position: relative; background: var(--grey); }
+  .line::after { content: ""; position: absolute; left: 0; top: -4px; width: 8px; height: 8px;
+                 border: 3px solid var(--grey); border-radius: 50%; background: #fff; }
+  .name { font-weight: 600; color: var(--grey); }
+  .light { background: #E3F3F9; color: #222; --grey: #5A6B7A; }
+  .dark { background: #0F1C24; color: #eee; --grey: #9AAAB8; }
+</style>
+</head>
+<body>
+
+<h2>Light mode (only the last two are new)</h2>
+<div class="sea light">
+  <div class="land" style="background:#FFFFFF">England<br>#FFFFFF<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#BED9EF">Scotland<br>#BED9EF<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#F5CFCF">Wales<br>#F5CFCF<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#D4EFD3">Northern Ireland<br>#D4EFD3<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#BCE6C9">Ireland<br>#BCE6C9<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#E6DDF3">NEW Isle of Man<br>#E6DDF3<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#F6EBC8">Channel Islands<br>#F6EBC8<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#FADCC3">NEW France<br>#FADCC3<div class="line"></div><span class="name">Station</span></div>
+</div>
+
+<h2>Dark mode (sea #0F1C24, track grey lightened to #9AAAB8)</h2>
+<div class="sea dark">
+  <div class="land" style="background:#33373C">England<br>#33373C<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#243A4C">Scotland<br>#243A4C<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#452F33">Wales<br>#452F33<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#2C4231">Northern Ireland<br>#2C4231<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#1F392A">Ireland<br>#1F392A<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#383049">Isle of Man<br>#383049<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#443D28">Channel Islands<br>#443D28<div class="line"></div><span class="name">Station</span></div>
+  <div class="land" style="background:#4A3426">NEW France<br>#4A3426<div class="line"></div><span class="name">Station</span></div>
+</div>
+
+</body>
+</html>

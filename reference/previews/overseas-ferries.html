@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Overseas ferries</title>
+<style>
+  body { font: 15px/1.4 "Segoe UI", sans-serif; margin: 24px; background: #777; color: #fff; max-width: 900px; }
+  h2 { margin: 22px 0 6px; font-size: 17px; }
+  svg { display: block; width: 100%; background: #E3F3F9; border-radius: 8px; }
+  text { font: 600 14px "Segoe UI", sans-serif; fill: #111; }
+  .ferry { fill: none; stroke: #1B5E9E; stroke-width: 4; stroke-dasharray: 14 8; }
+  .rail { fill: none; stroke: #2E3192; stroke-width: 7; }
+  .dot { fill: #fff; stroke: #2E3192; stroke-width: 2.5; }
+  .box { fill: #fff; stroke: #1B5E9E; stroke-width: 2; }
+</style>
+</head>
+<body>
+<p>A made-up port on the south coast. The white area is England, the blue is sea.</p>
+
+<h2>A: Box at the port</h2>
+<svg viewBox="0 0 860 300">
+  <path fill="#fff" d="M0 0H860V90H520L480 130H330L290 90H0Z"/>
+  <path class="rail" d="M80 60H360L405 105V122"/>
+  <circle class="dot" cx="405" cy="124" r="7"/>
+  <text x="425" y="112">Southhaven</text>
+  <path fill="#1B5E9E" d="M399 138h12v14h8l-14 14-14-14h8z"/>
+  <rect class="box" x="320" y="172" width="170" height="72" rx="8"/>
+  <text x="336" y="196">Ferries to</text>
+  <text x="336" y="215" style="font-weight:400">Caen</text>
+  <text x="336" y="234" style="font-weight:400">Santander</text>
+</svg>
+
+<h2>B: Lines to the map edge</h2>
+<svg viewBox="0 0 860 300">
+  <path fill="#fff" d="M0 0H860V90H520L480 130H330L290 90H0Z"/>
+  <path class="ferry" d="M405 130V180"/><path class="ferry" d="M405 180L335 250V300"/>
+  <path class="ferry" d="M405 180L475 250V300"/>
+  <path class="rail" d="M80 60H360L405 105V122"/>
+  <circle class="dot" cx="405" cy="124" r="7"/>
+  <text x="425" y="112">Southhaven</text>
+  <text x="232" y="284">to Santander</text>
+  <text x="492" y="284">to Caen</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>France colour options</title>
+<style>
+  body { font: 15px/1.4 "Segoe UI", sans-serif; margin: 24px; background: #777; color: #fff; max-width: 900px; }
+  h2 { margin: 22px 0 6px; font-size: 17px; }
+  .pair { display: flex; gap: 12px; }
+  svg { width: 50%; border-radius: 8px; }
+  text { font: 600 13px "Segoe UI", sans-serif; }
+  .light text { fill: #222; } .dark text { fill: #eee; }
+  .light .rail { stroke: #5A6B7A; } .dark .rail { stroke: #9AAAB8; }
+  .rail { fill: none; stroke-width: 4; }
+</style>
+</head>
+<body>
+<p>Rough corner of the map: England at the top, France below. Light mode left, dark right.</p>
+<div id="out"></div>
+<script>
+const france = "M180 215L235 185L262 198L290 150L330 160L360 135L420 120V260H180Z";
+const options = [
+  { name: "A: Soft flag stripes (blue, white, red)", light: ["#C7D0F4","#F7F5F2","#F8C9C6"], dark: ["#2B3158","#45464C","#56302F"] },
+  { name: "B: Soft flag blue", light: ["#C7D0F4"], dark: ["#2B3158"] },
+  { name: "C: Soft flag red", light: ["#F8BDB8"], dark: ["#5A2C2A"] },
+];
+function map(mode, fills, id) {
+  const sea = mode === "light" ? "#E3F3F9" : "#0F1C24";
+  const england = mode === "light" ? "#FFFFFF" : "#33373C";
+  const wales = mode === "light" ? "#F5CFCF" : "#452F33";
+  const islands = mode === "light" ? "#F6EBC8" : "#443D28";
+  const bands = fills.length === 1
+    ? `<path d="${france}" fill="${fills[0]}"/>`
+    : `<clipPath id="${id}"><path d="${france}"/></clipPath><g clip-path="url(#${id})">` +
+      fills.map((f, i) => `<rect x="${180 + i * 80}" y="100" width="80" height="170" fill="${f}"/>`).join("") + "</g>";
+  return `<svg class="${mode}" viewBox="0 0 420 260" style="background:${sea}">
+    <path fill="${england}" d="M60 0H360L390 40L350 80H250L225 95H130L90 125L60 105L110 75L90 40Z"/>
+    <path fill="${wales}" d="M60 0H105L90 40L110 60L60 65Z"/>
+    ${bands}
+    <circle cx="165" cy="190" r="9" fill="${islands}"/><circle cx="185" cy="172" r="6" fill="${islands}"/>
+    <path class="rail" d="M130 80L170 45H300L350 30M300 45L345 75"/>
+    <path class="rail" d="M225 215L260 225H330L380 180M330 225L385 250"/>
+    <text x="150" y="30">England</text><text x="290" y="205">France</text>
+  </svg>`;
+}
+document.getElementById("out").innerHTML = options.map((o, i) =>
+  `<h2>${o.name}</h2><div class="pair">${map("light", o.light, "l" + i)}${map("dark", o.dark, "d" + i)}</div>`).join("");
+</script>
+</body>
+</html>

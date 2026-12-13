@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showing progress</title>
+<style>
+  body { font: 15px/1.4 "Segoe UI", sans-serif; margin: 24px; background: #777; color: #fff; max-width: 900px; }
+  h2 { margin: 22px 0 6px; font-size: 17px; }
+  svg { display: block; width: 100%; background: #fff; border-radius: 8px; }
+  text { font: 600 14px "Segoe UI", sans-serif; fill: #111; }
+  .line { fill: none; stroke: #2E3192; stroke-width: 7; stroke-linecap: round; }
+  .faded { stroke: #C5CDD3; }
+  .dot { fill: #fff; stroke: #2E3192; stroke-width: 2.5; }
+  .grey { stroke: #C5CDD3; }
+  .done { fill: #2E3192; }
+  .half { fill: #fff; stroke: #2E3192; stroke-width: 2.5; stroke-dasharray: 3 2.2; }
+  .glow { fill: none; stroke: #FFC400; stroke-width: 17; stroke-linecap: round; }
+  .tick { fill: none; stroke: #fff; stroke-width: 2; }
+</style>
+</head>
+<body>
+<p>Made-up line. You have travelled Northport to Oakham, stopping at Northport and Oakham
+and passing through Millford. You have not been to Eastby.</p>
+
+<h2>A: Done in colour, the rest faded</h2>
+<svg viewBox="0 0 860 110">
+  <path class="line faded" d="M520 60H780"/><path class="line" d="M80 60H520"/>
+  <circle class="dot done" cx="80" cy="60" r="8"/><circle class="half" cx="300" cy="60" r="8"/>
+  <circle class="dot done" cx="520" cy="60" r="8"/><circle class="dot grey" cx="780" cy="60" r="8"/>
+  <text x="50" y="35">Northport</text><text x="272" y="35">Millford</text>
+  <text x="495" y="35">Oakham</text><text x="755" y="35">Eastby</text>
+</svg>
+
+<h2>B: Normal map, with a highlight behind what you have done</h2>
+<svg viewBox="0 0 860 110">
+  <path class="glow" d="M80 60H520"/><path class="line" d="M80 60H780"/>
+  <circle class="dot done" cx="80" cy="60" r="8"/><circle class="half" cx="300" cy="60" r="8"/>
+  <circle class="dot done" cx="520" cy="60" r="8"/><circle class="dot" cx="780" cy="60" r="8"/>
+  <text x="50" y="35">Northport</text><text x="272" y="35">Millford</text>
+  <text x="495" y="35">Oakham</text><text x="755" y="35">Eastby</text>
+</svg>
+
+<p>In both: a filled circle means visited, a dashed circle means passed through,
+and an empty circle means neither.</p>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zoom stages</title>
+<style>
+  body { font: 15px/1.4 "Segoe UI", sans-serif; margin: 24px; background: #777; color: #fff; max-width: 900px; }
+  h2 { margin: 22px 0 6px; font-size: 17px; }
+  svg { display: block; width: 100%; background: #fff; border-radius: 8px; }
+  text { font: 600 14px "Segoe UI", sans-serif; fill: #111; }
+  .a { stroke: #2E3192; } .b { stroke: #00736E; }
+  .line { fill: none; stroke-width: 7; stroke-linecap: round; }
+  .dot { fill: #fff; stroke-width: 2.5; }
+  .big { fill: #fff; stroke: #111; stroke-width: 3; }
+  .small { fill: #fff; stroke: #5A6B7A; stroke-width: 1.5; }
+  .shared { fill: #fff; stroke: #5A6B7A; stroke-width: 3; }
+</style>
+</head>
+<body>
+<p>Made-up places. Blue and green are two operators. Blue runs two services.</p>
+
+<h2>Stage 1: far out (whole country)</h2>
+<p>One line per operator. Only major stations are named.</p>
+<svg viewBox="0 0 860 120">
+  <path class="line a" d="M80 55H780"/>
+  <path class="line b" d="M80 63H430L480 100"/>
+  <circle class="shared" cx="250" cy="59" r="11"/><circle class="small" cx="600" cy="55" r="4"/>
+  <circle class="big" cx="80" cy="59" r="11"/><circle class="big" cx="780" cy="55" r="11"/>
+  <circle class="small" cx="480" cy="100" r="4"/>
+  <text x="50" y="35">Northport</text><text x="750" y="32">Eastby</text>
+</svg>
+
+<h2>Stage 2: middle (a region)</h2>
+<p>Still one line per operator, now with every station named.</p>
+<svg viewBox="0 0 860 140">
+  <path class="line a" d="M80 55H780"/>
+  <path class="line b" d="M80 63H430L480 112"/>
+  <circle class="shared" cx="250" cy="59" r="11"/><circle class="small" cx="600" cy="55" r="5"/>
+  <circle class="big" cx="80" cy="59" r="11"/><circle class="big" cx="780" cy="55" r="11"/>
+  <circle class="small" cx="480" cy="112" r="5"/>
+  <text x="50" y="35">Northport</text><text x="750" y="32">Eastby</text>
+  <text x="222" y="35">Millford</text><text x="575" y="35">Oakham</text><text x="495" y="125">Seaton</text>
+</svg>
+
+<h2>Stage 3: close in (a town)</h2>
+<p>Every service separately, with stop circles, pills and one-way arrows.</p>
+<svg viewBox="0 0 860 190">
+  <path class="line a" d="M80 55H780"/>
+  <path class="line a" d="M80 69H780"/>
+  <path class="line b" d="M80 83H430Q440 83 447 90L520 163"/>
+  <path fill="#fff" d="M330 51h5l4 4-4 4h-5l4-4zM680 51h5l4 4-4 4h-5l4-4z"/>
+  <rect class="big" x="72" y="45" width="16" height="48" rx="8"/>
+  <circle class="dot a" cx="250" cy="55" r="6"/><circle class="dot b" cx="250" cy="83" r="6"/>
+  <circle class="dot a" cx="600" cy="55" r="6"/><circle class="dot a" cx="600" cy="69" r="6"/>
+  <circle class="dot a" cx="780" cy="55" r="6"/><circle class="dot a" cx="780" cy="69" r="6"/>
+  <circle class="dot b" cx="520" cy="163" r="6"/>
+  <text x="50" y="30">Northport</text><text x="222" y="30">Millford</text>
+  <text x="575" y="30">Oakham</text><text x="750" y="30">Eastby</text><text x="535" y="170">Seaton</text>
+</svg>
+<p>At Millford the second blue service runs straight through without stopping.</p>
+</body>
+</html>
