@@ -55,16 +55,18 @@ ends with a test checklist.
 - Bear in mind earlier: edits made on a phone and on the PC would have to stay in
   step, so publishing and editing should not assume there is only the PC.
 
-## Boxes where lines end
+## Fade and line-end boxes
 
-The owner wants boxes like the ferry ones saying where the lines end. Not yet
-settled: what they name, where they sit, and whether they are written by hand or
-come from the services. Options shown to the owner:
-`reference/previews/line-end-boxes.html` (A one box per route, B fewer boxes with
-lists).
+Built, waiting for the owner's test: the names in `src/map/line-ends.ts` were
+written by Claude and need checking.
 
-The fade and Denmark are on the test website and in the computer app, not yet on
-the real site.
+The owner wants nothing changed on the real website until they publish each
+country. The fade, Denmark's colour and the boxes are on the test website and in
+the computer app only; `npm run web:deploy` has not been run since. Before
+Denmark is published the real site needs that update, which would show Denmark's
+land and the fade at once: ask first.
+
+At step 4, have the boxes take their names from the services.
 
 ## Needed later
 

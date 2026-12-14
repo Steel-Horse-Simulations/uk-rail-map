@@ -3,6 +3,7 @@ import { AttributionControl, LngLat, Map as MapView, NavigationControl, ScaleCon
 import { buildStyle, HATCH, hatchImage } from '../map/style.ts';
 import { constrain, fitZoom } from '../map/constrain.ts';
 import { BOUNDS } from '../import/geo.ts';
+import { lineEnds } from '../map/line-ends.ts';
 import { defaultSwitches, SWITCHES, type Switches } from '../map/layers.ts';
 import type { Bridge } from './preload.ts';
 import type { Changes } from './compare.ts';
@@ -70,6 +71,8 @@ map.once('idle', () => bridge.idle());
 if (view) Object.assign(window, { map });
 Object.assign(window, { debugMap: map });
 
+const drawEnds = lineEnds(map, () => switches.ends);
+
 // ---- switches ----
 for (const { id, label } of SWITCHES) {
   const row = document.createElement('label');
@@ -80,6 +83,7 @@ for (const { id, label } of SWITCHES) {
     switches[id] = box.checked;
     localStorage.setItem('switches', JSON.stringify(switches));
     map.setStyle(style());
+    drawEnds();
   });
   row.append(box, label);
   $('switches').append(row);

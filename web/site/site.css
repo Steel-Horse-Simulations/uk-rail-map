@@ -65,3 +65,10 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
   #where { border-radius: 50%; width: 46px; height: 46px; font-size: 20px; }
   #where .words { display: none; }
 }
+
+/* Boxes saying where lines go past the east of the map. */
+.ends { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.end { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; padding: 4px 9px;
+  background: var(--bg); color: var(--text); border: 1.5px solid var(--track); border-radius: 7px;
+  font-size: 12px; line-height: 1.35; white-space: nowrap; }
+.end[hidden] { display: none; }

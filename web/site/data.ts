@@ -3,7 +3,8 @@
 declare const LIVE: boolean;
 
 interface Feature { properties: { s: string }; geometry: unknown }
-export interface MapData { updated: string | number | null; lines: Feature[]; stations: Feature[] }
+/** `areas` lists what has been published; the test copy has everything. */
+export interface MapData { updated: string | number | null; lines: Feature[]; stations: Feature[]; areas?: string[] }
 
 async function get<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
@@ -21,5 +22,5 @@ export async function loadMap(): Promise<MapData> {
   }
   const { updated, areas } = await get<{ updated: number | null; areas: Record<string, string> }>('api/map', { cache: 'no-store' });
   const parts = await Promise.all(Object.values(areas).map((hash) => get<{ lines: Feature[]; stations: Feature[] }>(`api/area/${hash}`)));
-  return { updated, lines: parts.flatMap((p) => p.lines), stations: parts.flatMap((p) => p.stations) };
+  return { updated, lines: parts.flatMap((p) => p.lines), stations: parts.flatMap((p) => p.stations), areas: Object.keys(areas) };
 }

@@ -7,6 +7,7 @@ import { loadMap } from './data.ts';
 import { findStations, type Found } from '../../src/map/search.ts';
 import { THEMES, type Mode } from '../../src/map/theme.ts';
 import { fadeEast } from './fade.ts';
+import { lineEnds } from '../../src/map/line-ends.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const url = (path: string) => new URL(path, location.href).href;
@@ -79,6 +80,7 @@ map.setMissingStyleImageResolver((id) => {
 });
 map.on('error', (e) => console.error(e.error.message));
 Object.assign(window, { debugMap: map });
+const drawEnds = lineEnds(map, () => switches.ends, published.areas);
 
 // ---- switches ----
 const boxes = new Map<SwitchId, HTMLInputElement>();
@@ -87,6 +89,7 @@ function setSwitch(id: SwitchId, on: boolean) {
   boxes.get(id)!.checked = on;
   localStorage.setItem('switches', JSON.stringify(switches));
   map.setStyle(style());
+  drawEnds();
 }
 for (const { id, label } of SWITCHES) {
   // The street map is a tool for the computer app only.

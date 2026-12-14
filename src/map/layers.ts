@@ -9,6 +9,7 @@ export const SWITCHES = [
   { id: 'disused', label: 'Disused lines', on: true },
   { id: 'removed', label: 'Removed lines', on: false },
   { id: 'closed', label: 'Closed stations', on: false },
+  { id: 'ends', label: 'Where lines go', on: true },
 ] as const;
 
 export type SwitchId = (typeof SWITCHES)[number]['id'];

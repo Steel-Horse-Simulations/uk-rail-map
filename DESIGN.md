@@ -30,8 +30,14 @@ The first goal is the computer app working at a very basic level.
   a station or two past that (to about 11°E, taking in Hamburg, Oslo, Aarhus and
   Würzburg). The computer app has no fade and can be dragged and zoomed to
   everywhere there is data, so services can be added that run into the fade.
-- Boxes say where the lines end, like the ferry boxes (details in
-  `OPEN-ITEMS.md`). Everything beyond the French corner is **main lines and main
+- Boxes at the east say where the lines go, like the ferry boxes. Zoomed out
+  there is one list for each country; closer in they split, until at full zoom
+  each line has its own box. A box with one destination reads "To Oslo", one with
+  more lists them under "Trains to". "Where lines go" switches them off.
+- The names are written by hand for now (`src/map/line-ends.ts`) and are to fill
+  themselves in from the services once services are added (step 4).
+- On the real website a country's boxes appear only when that country has been
+  published. Everything beyond the French corner is **main lines and main
   stations only**, imported automatically with no upkeep.
 - Only land and sea are drawn, each country a single shade. No roads, towns or
   other background detail at any zoom.

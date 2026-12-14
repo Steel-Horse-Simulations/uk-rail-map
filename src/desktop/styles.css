@@ -88,3 +88,10 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 #waiting > * { flex: none; }
 #waiting .ticks { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 10px; }
 #waiting .every { border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+
+/* Boxes saying where lines go past the east of the map. */
+.ends { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.end { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; padding: 4px 9px;
+  background: var(--panel); color: var(--text); border: 1.5px solid var(--soft); border-radius: 7px;
+  font-size: 12px; line-height: 1.35; white-space: nowrap; }
+.end[hidden] { display: none; }
