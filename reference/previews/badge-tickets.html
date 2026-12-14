@@ -30,10 +30,31 @@ const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height=
 const plain = rect(0, 0, 240, 140, '#8d6bd1') + `<text x="100" y="86" font-size="44" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui">★</text>` + star;
 
 // The two custom pictures, made by the owner; kept in reference/badges.
-const picture = (file) => `<image href="../badges/${file}" width="240" height="140" preserveAspectRatio="xMidYMid slice"/>`;
+const picture = (file) => `<image href="../badges/${file}" x="8" y="8" width="224" height="124" preserveAspectRatio="xMidYMin slice"/>`;
 const coo = picture('highlands.png');
 const viaduct = picture('west-highlands.png');
-const [glasgow, edinburgh, thistle] = ['glasgow', 'edinburgh', 'ends-of-the-line'].map((name) => picture(`${name}.png`));
+const [glasgow, edinburgh, thistle, fife, nessie, skye] = ['glasgow', 'edinburgh', 'ends-of-the-line', 'fife', 'nessie', 'skye'].map((name) => picture(`${name}.png`));
+
+// The number goes on the station sign, so one picture serves all three levels.
+const station = (count) => picture('stations.png') + `<text x="169.7" y="72.6" font-size="12" font-weight="800" fill="#1c2f6b" text-anchor="middle" font-family="system-ui">${count}</text>`;
+const LEVELS = [['10', '#c07a45', 'Bronze'], ['100', '#c3cdd5', 'Silver'], ['250', '#e9bb3e', 'Gold']];
+
+// The milepost's head is drawn a little wider, so that the number fits.
+const milepost = (miles) => picture('distance.png') +
+  `<path d="M192 110 V93 Q192 83 207 83 Q222 83 222 93 V110 Z" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/>` +
+  `<g font-family="system-ui" font-weight="800" fill="#111" text-anchor="middle"><text x="207" y="99" font-size="10">${miles}</text><text x="207" y="107" font-size="6">MILES</text></g>`;
+const MILES = [['100', '#c07a45', 'Bronze'], ['500', '#c3cdd5', 'Silver'], ['1,000', '#e9bb3e', 'Gold']];
+
+// A sign hung from the roof carries the number.
+const roofSign = (count) => picture('operators.png') +
+  `<path d="M92 8 V16 M148 8 V16" stroke="#111" stroke-width="1.6"/><rect x="78" y="16" width="84" height="22" rx="3" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/>` +
+  `<text x="120" y="31" font-family="system-ui" font-weight="800" font-size="11" fill="#1c2f6b" text-anchor="middle">${count} OPERATORS</text>`;
+// The country's flag is laid over the blank one, placed in the picture's own pixels.
+const abroad = (country) => picture('abroad.png') +
+  `<svg x="8" y="8" width="224" height="124" viewBox="0 0 1642 958" preserveAspectRatio="xMidYMin slice">` +
+  `<svg x="115" y="68" width="374" height="219" viewBox="0 0 240 140" preserveAspectRatio="none">${FLAGS[country]}</svg>` +
+  `<rect x="115" y="68" width="374" height="219" fill="none" stroke="#111" stroke-width="4"/></svg>`;
+const OPERATORS = [['3', '#c07a45', 'Bronze'], ['5', '#c3cdd5', 'Silver'], ['10', '#e9bb3e', 'Gold']];
 
 // Country tickets: the flag is the base.
 const shade = `<path d="M194 0 H240 V140 H194 Z" fill="#000" opacity=".18"/>`;
@@ -53,13 +74,22 @@ function locked(art, name, progress, how) {
   return `<figure>${ticket(grey + shadow + (how === 'lock' ? padlock : ''), 230, '#8b98a3')}<figcaption><b>${name}</b><br>${progress}</figcaption></figure>`;
 }
 document.getElementById('all').innerHTML =
+  `<h2>First ferry</h2><div class="row">${fig(ticket(picture('ferry.png'), 300), 'First ferry')}${fig(ticket(picture('ferry.png'), 120), 'Small')}</div>` +
+  `<h2>First trip abroad</h2><div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 300), c)).join('')}</div>` +
+  `<div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 120), c)).join('')}</div>` +
+  `<h2>Stations visited</h2><div class="row">${LEVELS.map(([count, edge, name]) => fig(ticket(station(count), 300, edge), `${name}: ${count} stations`)).join('')}</div>` +
+  `<div class="row">${LEVELS.map(([count, edge, name]) => fig(ticket(station(count), 120, edge), name)).join('')}</div>` +
+  `<h2>Distance travelled</h2><div class="row">${MILES.map(([miles, edge, name]) => fig(ticket(milepost(miles), 300, edge), `${name}: ${miles} miles`)).join('')}</div>` +
+  `<div class="row">${MILES.map(([miles, edge, name]) => fig(ticket(milepost(miles), 120, edge), name)).join('')}</div>` +
+  `<h2>Operators used</h2><div class="row">${OPERATORS.map(([count, edge, name]) => fig(ticket(roofSign(count), 300, edge), `${name}: ${count} operators`)).join('')}</div>` +
+  `<div class="row">${OPERATORS.map(([count, edge, name]) => fig(ticket(roofSign(count), 120, edge), name)).join('')}</div>` +
   `<h2>Not yet earned</h2><div class="row">${locked(coo, 'A. Grey', 'Highlands: 12 of 31', '')}${locked(coo, 'B. Grey and faded', 'Highlands: 12 of 31', 'dim')}${locked(viaduct, 'C. Grey with a padlock', 'West Highlands: 0 of 36', 'lock')}${locked(FLAGS.Scotland + shade + star, 'C on a flag', 'Scotland: 140 of 360', 'lock')}</div>` +
-  `<h2>Your custom tickets, and a special one before it has its own picture</h2><div class="row">${fig(ticket(coo, 300), 'Highlands')}${fig(ticket(viaduct, 300), 'West Highlands')}${fig(ticket(glasgow, 300), 'Glasgow')}${fig(ticket(edinburgh, 300), 'Edinburgh')}${fig(ticket(thistle, 300), 'Ends of the Line')}${fig(ticket(plain, 300, '#c9b3f5'), 'Any other special badge')}</div>` +
-  `<h2>Small, as in a list</h2><div class="row">${fig(ticket(coo, 120), 'Highlands')}${fig(ticket(viaduct, 120), 'West Highlands')}${fig(ticket(glasgow, 120), 'Glasgow')}${fig(ticket(edinburgh, 120), 'Edinburgh')}${fig(ticket(thistle, 120), 'Ends of the Line')}${fig(ticket(plain, 120, '#c9b3f5'), 'Special')}</div>` +
+  `<h2>Your custom tickets, and a special one before it has its own picture</h2><div class="row">${fig(ticket(coo, 300), 'Highlands')}${fig(ticket(viaduct, 300), 'West Highlands')}${fig(ticket(glasgow, 300), 'Glasgow')}${fig(ticket(edinburgh, 300), 'Edinburgh')}${fig(ticket(thistle, 300), 'Ends of the Line')}${fig(ticket(fife, 300), 'Fife')}${fig(ticket(nessie, 300), 'Nessie')}${fig(ticket(skye, 300), 'Skye')}${fig(ticket(plain, 300, '#c9b3f5'), 'Any other special badge')}</div>` +
+  `<h2>Small, as in a list</h2><div class="row">${fig(ticket(coo, 120), 'Highlands')}${fig(ticket(viaduct, 120), 'West Highlands')}${fig(ticket(glasgow, 120), 'Glasgow')}${fig(ticket(edinburgh, 120), 'Edinburgh')}${fig(ticket(thistle, 120), 'Ends of the Line')}${fig(ticket(fife, 120), 'Fife')}${fig(ticket(nessie, 120), 'Nessie')}${fig(ticket(skye, 120), 'Skye')}${fig(ticket(plain, 120, '#c9b3f5'), 'Special')}</div>` +
   `<h2>Countries, on their flags</h2><div class="row">${Object.entries(FLAGS).map(([c, art]) => fig(ticket(art + shade + star, 150), c)).join('')}</div>`;
 // An earned custom ticket opens its whole picture.
 const big = document.getElementById('big');
-for (const file of ['highlands.png', 'west-highlands.png', 'glasgow.png', 'edinburgh.png', 'ends-of-the-line.png']) {
+for (const file of ['highlands.png', 'west-highlands.png', 'glasgow.png', 'edinburgh.png', 'ends-of-the-line.png', 'fife.png', 'nessie.png', 'skye.png', 'stations.png', 'distance.png', 'operators.png', 'abroad.png', 'ferry.png']) {
   for (const image of document.querySelectorAll(`image[href="../badges/${file}"]`)) {
     const figure = image.closest('figure');
     if (figure.querySelector('filter')) continue; // not yet earned

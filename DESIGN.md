@@ -462,6 +462,18 @@ mode), invite links, usernames and login. Tracking and friends come later.
 - Tickets with a custom picture have no tear line or star.
 - **Fife** (the Forth Bridge): every station in Fife. **Nessie**: visit both
   Inverness and Fort William, at either end of the Great Glen.
+- **Skye**: travel from Kyle of Lochalsh to Portree by bus, so that bus route is
+  one of those to add.
+- A milestone badge is one picture; the ticket's edge shows bronze, silver or
+  gold, and the app writes the level's number on it (on the station sign for
+  stations visited), on the full picture too.
+- Stations visited: bronze 10, silver 100, gold 250 (the owner may change
+  these).
+- Distance travelled: bronze 100, silver 500, gold 1,000 miles.
+- Operators used: bronze 3, silver 5, gold 10.
+- First trip abroad: the picture flies the flag of the country that first
+  trip abroad by train reached.
+  Abroad means outside the UK (England is not abroad from Scotland).
 - A line or route counts as done when all of it has been travelled, whether
   or not the train stopped everywhere.
 - No record of past journeys to bring in.
