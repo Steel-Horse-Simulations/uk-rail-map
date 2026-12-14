@@ -77,12 +77,14 @@ const features: unknown[] = [];
 // Neighbours shown as land only, so their railway extracts are not needed: just
 // the outline, from OpenStreetMap's search service. Added first, so that the
 // countries with railways are drawn over any sliver where the two overlap.
-// Monaco is drawn as part of France.
-for (const [country, code, drawnAs = country] of [['italy', 'it'], ['spain', 'es'], ['andorra', 'ad'], ['sweden', 'se'],
-  ['czechia', 'cz'], ['poland', 'pl'], ['slovenia', 'si'], ['croatia', 'hr'], ['monaco', 'mc', 'france']]) {
+// Monaco is drawn as part of France. Saxony-Anhalt is here because its extract
+// has lacked a piece of its own border, which would leave a hole in Germany.
+for (const [country, code, drawnAs = country, search = `country=${country}`] of [['italy', 'it'], ['spain', 'es'], ['andorra', 'ad'], ['sweden', 'se'],
+  ['czechia', 'cz'], ['poland', 'pl'], ['slovenia', 'si'], ['croatia', 'hr'], ['monaco', 'mc', 'france'],
+  ['sachsen-anhalt', 'de', 'germany', 'state=Sachsen-Anhalt']]) {
   const saved = join(downloads, `${country}-outline.geojson`);
   if (!existsSync(saved)) {
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?country=${country}&countrycodes=${code}&format=geojson&polygon_geojson=1&polygon_threshold=0.002&limit=1`,
+    const response = await fetch(`https://nominatim.openstreetmap.org/search?${search}&countrycodes=${code}&format=geojson&polygon_geojson=1&polygon_threshold=0.002&limit=1`,
       { headers: { 'User-Agent': 'rail-map-importer/1.0' } });
     if (!response.ok) throw new Error(`Could not get the outline of ${country} (${response.status})`);
     writeFileSync(saved, await response.text());

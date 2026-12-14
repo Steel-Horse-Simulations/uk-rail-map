@@ -18,6 +18,17 @@ on 14 December 2026) has finished.
 
 Request stops and operators are agreed for step 3, which is not started.
 
+## Going live (agreed 14 December 2026)
+
+- Update the real website after the junction faults are fixed and one more
+  checklist passes on the test website.
+- Invite two or three testers first.
+- Done: contact@steelhorsesimulations.app forwards to the owner and is in the
+  privacy note. One SPF record holds both Firebase's and Cloudflare's includes.
+- Done: the Firebase web key is limited to our websites (it is public by design;
+  GitHub's alert about it is expected).
+- Make www.steelhorsesimulations.app go to the site.
+
 ## Build order (approved)
 
 Step 1 is finished and tested. Step 2 (website) has the go-ahead, built in four
@@ -76,13 +87,6 @@ map extension is finished:
 - Added to the app and the test website (main lines and main stations only).
 - Known faults to check: Cologne Deutz may be listed twice; the IJsselmeer draws
   as land.
-
-## Owner-only features in the Android app (step 8)
-
-- Some computer app features in the app, for the owner's account only. Scope when
-  step 8 is reached.
-- Bear in mind earlier: edits made on a phone and on the PC would have to stay in
-  step, so publishing and editing should not assume there is only the PC.
 
 ## Fade and line-end boxes
 

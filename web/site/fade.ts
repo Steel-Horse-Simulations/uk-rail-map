@@ -5,7 +5,7 @@ import type { StyleSpecification } from 'maplibre-gl';
 
 /** Where each fade starts, and where nothing shows any more. */
 const EAST_FROM = 13, EAST_TO = 14.3;
-const SOUTH_FROM = 43.8, SOUTH_TO = 43;
+const SOUTH_FROM = 43.15, SOUTH_TO = 42.6;
 // Far enough that no screen sees past the covers themselves.
 const WEST = -90, EAST = 90, NORTH = 82, SOUTH = 0;
 

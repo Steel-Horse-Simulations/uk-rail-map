@@ -51,7 +51,7 @@ const style = () => fadeEdges(onlyPublished(buildStyle(mode, switches, {
 const HOME: [[number, number], [number, number]] = [[-10.8, 48.8], [7.8, 61]];
 // With the line-end boxes on, it can be dragged a little further than it opens, into the fade where they are.
 // It can be dragged south to Marseille and the Alps, and east to Copenhagen.
-const REACH: typeof HOME = [[HOME[0][0], 43], [13.1, HOME[1][1]]];
+const REACH: typeof HOME = [[HOME[0][0], 42.9], [13.1, HOME[1][1]]];
 const narrow = matchMedia('(max-width: 700px)');
 const MAX_ZOOM = 17;
 const panel = $('panel');

@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Station choices</title>
+<style>
+  body { margin: 0; padding: 20px; font: 14px/1.45 system-ui, "Segoe UI", sans-serif; background: #eef1f4; color: #1d2630; }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 460px)); gap: 14px; margin-bottom: 22px; }
+  .card { background: #fff; border: 1px solid #d5dde5; border-radius: 10px; padding: 12px; }
+  h2 { font-size: 14px; margin: 0 0 8px; }
+  svg { display: block; width: 100%; background: #e9efe6; border-radius: 6px; font: 12px system-ui, sans-serif; }
+  @media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 460px); } }
+</style>
+<h1>1. “Passed through” and “yet to open” both used a dashed circle</h1>
+<div class="grid" id="one"></div>
+<h1>2. Two separate stations you can walk between</h1>
+<div class="grid" id="two"></div>
+<script>
+  const red = '#c4352f', grey = '#8c98a3';
+  const t = (x, y, text) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#1d2630">${text}</text>`;
+  const c = (x, y, attrs, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" stroke-width="3" ${attrs}/>`;
+  const card = (title, body, h = 100) => `<div class="card"><h2>${title}</h2><svg viewBox="0 0 440 ${h}">${body}</svg></div>`;
+  const row = (passed, unopened) => `<line x1="20" y1="45" x2="290" y2="45" stroke="${red}" stroke-width="7"/>
+    <line x1="290" y1="45" x2="425" y2="45" stroke="${grey}" stroke-width="7" stroke-dasharray="4 3"/>
+    ${c(60, 45, `fill="${red}" stroke="${red}"`)}${t(60, 75, 'Visited')}
+    ${passed}${t(150, 75, 'Passed through')}
+    ${c(240, 45, `fill="#fff" stroke="${red}"`)}${t(240, 75, 'Neither')}
+    ${unopened}${t(370, 75, 'Yet to open')}`;
+  const dashed = (x, colour) => c(x, 45, `fill="#fff" stroke="${colour}" stroke-dasharray="4.2 2.9"`);
+  const half = (x) => c(x, 45, `fill="#fff" stroke="${red}"`) + `<path d="M ${x} 36 A 9 9 0 0 0 ${x} 54 Z" fill="${red}"/>`;
+  document.getElementById('one').innerHTML =
+    card('A. Keep both dashed: coloured for passed, grey for unopened', row(dashed(150, red), dashed(370, grey)))
+    + card('B. “Passed through” becomes a half-filled circle', row(half(150), dashed(370, grey)));
+
+  const lines = `<line x1="20" y1="35" x2="420" y2="35" stroke="#1f5fa8" stroke-width="7"/>
+    <line x1="20" y1="100" x2="420" y2="100" stroke="${red}" stroke-width="7"/>`;
+  const dots = c(220, 35, 'fill="#fff" stroke="#1d2630"', 10) + c(220, 100, 'fill="#fff" stroke="#1d2630"', 10)
+    + t(220, 18, 'Wigan Wallgate') + t(220, 128, 'Wigan North Western');
+  document.getElementById('two').innerHTML =
+    card('A. Thin double line between them, like the Tube map', lines
+      + `<line x1="220" y1="35" x2="220" y2="100" stroke="#1d2630" stroke-width="7"/><line x1="220" y1="35" x2="220" y2="100" stroke="#fff" stroke-width="3"/>` + dots, 140)
+    + card('B. Dotted line, meaning a short walk', lines
+      + `<line x1="220" y1="45" x2="220" y2="92" stroke="#1d2630" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>` + dots, 140)
+    + card('C. Nothing drawn', lines + dots, 140);
+</script>

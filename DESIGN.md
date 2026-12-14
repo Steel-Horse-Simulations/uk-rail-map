@@ -27,7 +27,7 @@ The first goal is the computer app working at a very basic level.
   countries go into the computer app and the test website now, and reach the real
   site only when published.
 - Past those edges the website **fades away**: to the east from 13°E, gone by
-  about 14.3°E; to the south from 43.8°N, gone by 43°N. The data carries on a
+  about 14.3°E; to the south from about 43.2°N, below Marseille. The data carries on a
   station or two further (to 14.5°E and 43°N). The computer app has no fade and
   can be dragged and zoomed to everywhere there is data, so services can be added
   that run into the fade.
@@ -209,6 +209,12 @@ Style example: `reference/screenshots/station-style-example.png`.
 - Pick-up only: up arrow in the circle. Set-down only: down arrow. Seen when zoomed
   in close.
 
+- Two separate stations with a walk between them are joined by a thin double
+  line, as on the London Underground map (option A in
+  `reference/previews/station-choices.html`).
+- Which stations are major starts from a suggested list (termini, big
+  interchanges) that the owner corrects.
+
 ### Station names
 
 - Placed automatically; the owner can move any of them.
@@ -247,6 +253,16 @@ Style example: `reference/screenshots/station-style-example.png`.
   rare services are hidden behind a toggle that everyone can use.
 - Shows in the operator's colour, with an optional own colour. Switching the
   own-colour toggle off shows the operator colour.
+
+- A service is named automatically from its operator and end stations (such as
+  "LNER: London King's Cross to Edinburgh"), with an optional note like "via
+  Leeds".
+- A service can also have a route number, as used in much of Europe; it is
+  optional and shown with the name.
+- Its stops are set from a tick list: choose the sections, every station appears
+  in order ticked as a stop, then untick or change them.
+- A variation is made by copying a service and changing it. Each copy is its own.
+- Also recorded: days it runs, seasonal, how often, and sleeper.
 
 ### Service types
 
@@ -366,8 +382,9 @@ mode), invite links, usernames and login. Tracking and friends come later.
 - A station where the user's train stopped is **visited**. One passed without
   stopping is **passed through**, a separate state.
 - On the map, what has been done stays coloured and the rest fades. Visited: filled
-  circle. Passed through: dashed circle. Neither: empty circle. (Option A in
-  `reference/previews/progress-view.html`.)
+  circle. Passed through: half-filled circle. Neither: empty circle. (Option A in
+  `reference/previews/progress-view.html`, with the half-filled circle chosen
+  later so that dashed only ever means yet to open.)
 - Statistics: stations visited and passed through with percentages; distance and
   percentage of track per route; operators and services used; by country, and by
   year where dated.
@@ -392,6 +409,13 @@ mode), invite links, usernames and login. Tracking and friends come later.
 - Works without a signal and syncs later.
 - Location: shows where you are and offers to tick a nearby station, only while the
   app is open.
+- For the owner only (with the authenticator code), the app can edit station
+  details (including moving them and walking links), operators, routes and
+  services, and TSW routes, and can publish as fully as the computer app. Track
+  is drawn and reshaped on the computer only.
+- Edits are kept as small change notes, stored online so phone and computer stay
+  in step, and held on the phone while there is no signal. So the computer app
+  saves edits that way from step 3.
 
 ## Editing lines and stations (step 3, approved)
 
