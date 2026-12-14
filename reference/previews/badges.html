@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Badge styles</title>
+<style>
+  body { margin: 14px; background: #121b22; color: #e8eef3; font: 14px system-ui; }
+  h2 { font-size: 15px; margin: 14px 0 6px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  figure { margin: 0; text-align: center; width: 140px; }
+  figcaption { margin-top: 4px; }
+  small { color: #9daebd; display: block; }
+  svg { display: block; margin: 0 auto; }
+  text { font-family: system-ui; font-weight: 700; text-anchor: middle; }
+</style>
+<div id="all"></div>
+<script>
+const METAL = { bronze: '#c07a45', silver: '#b9c4cd', gold: '#e3b53f', special: '#8d6bd1', locked: '#46535e' };
+const ITEMS = [
+  ['100 stations', 'bronze', '100', 'earned 3 May'], ['250 stations', 'silver', '250', 'earned 9 Aug'],
+  ['500 stations', 'gold', '500', 'earned 2 Dec'], ['Far North', 'special', 'FN', 'special'],
+  ['All of Wales', 'locked', 'CY', '64 of 223'],
+];
+const STYLES = {
+  'A. Medal': (c, t) => `<path d="M38 4 L52 34 L60 28 L68 34 L82 4 L68 4 L60 20 L52 4 Z" fill="#35586e"/><circle cx="60" cy="68" r="40" fill="${c}"/><circle cx="60" cy="68" r="31" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="60" y="76" font-size="22" fill="#fff">${t}</text>`,
+  'B. Station nameboard': (c, t) => `<rect x="24" y="76" width="8" height="32" fill="#8fa0ad"/><rect x="88" y="76" width="8" height="32" fill="#8fa0ad"/><rect x="6" y="28" width="108" height="54" rx="6" fill="#f2f5f7"/><rect x="6" y="28" width="108" height="12" rx="4" fill="${c}"/><rect x="6" y="70" width="108" height="12" rx="4" fill="${c}"/><text x="60" y="63" font-size="22" fill="#16232d">${t}</text>`,
+  'C. Ticket': (c, t) => `<path d="M6 28 H114 V48 A10 10 0 0 0 114 68 V88 H6 V68 A10 10 0 0 0 6 48 Z" fill="${c}"/><path d="M84 32 V84" stroke="#fff" stroke-dasharray="3 4" stroke-width="2"/><text x="46" y="66" font-size="24" fill="#fff">${t}</text><text x="99" y="63" font-size="16" fill="#fff">★</text>`,
+};
+document.getElementById('all').innerHTML = Object.entries(STYLES).map(([name, draw]) =>
+  `<h2>${name}</h2><div class="row">${ITEMS.map(([label, metal, mark, note]) =>
+    `<figure><svg width="120" height="112" viewBox="0 0 120 112" opacity="${metal === 'locked' ? 0.75 : 1}">${draw(METAL[metal], mark)}</svg><figcaption>${label}<small>${note}</small></figcaption></figure>`).join('')}</div>`).join('');
+</script>

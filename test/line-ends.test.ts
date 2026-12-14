@@ -14,8 +14,9 @@ test('only published countries get boxes', () => {
 
 test('a country shows once part of it is published', () => {
   assert.deepEqual(countriesOf(['north-scotland', 'south-scotland', 'london', 'north-east-england', 'east-of-england', 'denmark']),
-    ['scotland', 'england', 'denmark', 'sweden']);
-  // Neighbours with no railways of their own come with the country beside them.
-  assert.deepEqual(countriesOf(['france']), ['france', 'italy', 'spain', 'andorra']);
+    ['scotland', 'england', 'denmark']);
+  // Andorra has no railway, so it comes with France. The rest are published on their own.
+  assert.deepEqual(countriesOf(['france']), ['france', 'andorra']);
+  assert.deepEqual(countriesOf(['italy', 'sweden']), ['italy', 'sweden']);
   assert.equal(countriesOf(AREAS.map(([id]) => id)).every((c) => !c.includes('midlands') && c !== 'london'), true);
 });

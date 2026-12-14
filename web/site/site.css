@@ -38,6 +38,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 #key li { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
 #key i { width: 34px; height: 4px; border-radius: 2px; flex: none; }
 #key .open { background: var(--track); }
+#key .narrow { background: var(--track); height: 2px; }
 #key .tram { height: 8px; border-radius: 0; border-block: 2px solid var(--track); }
 #key .disused { background: var(--disused); }
 #key .removed { background: var(--removed); height: 2px; }
@@ -62,7 +63,8 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
   #updated { display: none; }
   #panel { top: 8px; left: 8px; }
   #switches label { padding: 7px 0; }
-  #where { border-radius: 50%; width: 46px; height: 46px; font-size: 20px; }
+  /* Under the zoom buttons, clear of the south coast. */
+  #where { border-radius: 50%; width: 46px; height: 46px; font-size: 20px; top: 80px; bottom: auto; right: 6px; }
   #where .words { display: none; }
 }
 

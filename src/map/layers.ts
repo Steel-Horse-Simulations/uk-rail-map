@@ -7,7 +7,7 @@ export const SWITCHES = [
   { id: 'heritage', label: 'Heritage railways', on: true },
   { id: 'metro', label: 'Metro and light rail', on: true },
   { id: 'tram', label: 'Trams', on: true },
-  { id: 'miniature', label: 'Miniature railways', on: false },
+  { id: 'miniature', label: 'Miniature and small railways', on: false },
   { id: 'construction', label: 'Under construction', on: true },
   { id: 'disused', label: 'Disused lines', on: true },
   { id: 'removed', label: 'Removed lines', on: false },

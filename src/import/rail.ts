@@ -2,19 +2,28 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readPbf, type Tags } from './pbf.ts';
-import { classifyLine, classifyStation, RAIL_KEYS, type Kind, type LineClass, type StationClass, type Status } from './classify.ts';
+import { classifyLine, classifyStation, isPassenger, isTrack, RAIL_KEYS, type Kind, type LineClass, type StationClass, type Status } from './classify.ts';
 import { curve, inBounds, lengthMetres, metres, project, groundScale, round, simplify, unproject, type LonLat } from './geo.ts';
 import { lowerPlatforms, type Link, type Stop } from './levels.ts';
 import { EXTRACTS } from './download.ts';
 import { countryAt, markTramways, type Country } from './trams.ts';
 import { joinEnd, moveToEnds, reachStations } from './join.ts';
 import { mergeWays, SegmentIndex, type Way } from './merge.ts';
+import { smallRailways, type Piece } from './small.ts';
+import { follow, inLinkBox, LINKS, nearLink, type Track } from './borders.ts';
 
 export interface StationFeature { name: string; k: Kind; s: StationClass['status']; at: LonLat; light?: boolean }
 export interface Meta { fetched: string; km: Record<string, number>; stations: Record<string, number> }
 
 interface Found {
-  lines: Map<number, { cls: LineClass; refs: number[] }>;
+  lines: Map<number, { cls: LineClass; refs: number[]; light: boolean }>;
+  /** Sidings and the like, not drawn, but they still join track up. */
+  links: number[][];
+  /** Nodes where read track carries on along track that was not read. */
+  continues: Set<number>;
+  /** Lesser lines and stations near a border, wanted only if a link goes their way. */
+  spare: Map<number, { cls: LineClass; refs: number[] }>;
+  spareStations: Map<string, StationFeature>;
   stationWays: Map<number, { cls: StationClass; name: string; refs: number[] }>;
   stations: Map<string, StationFeature>;
   nodes: Map<number, LonLat>;
@@ -29,19 +38,35 @@ const mainStation = (s: StationClass) => s.kind === 'national' && s.status === '
 // Abroad, stations keep their own names; "name:en" matters where English is one of the local ones.
 const localName = (t: Tags) => (t.name ?? t['name:en'] ?? '').trim();
 
-function readExtract(path: string, light: boolean, found: Found, progress: (fraction: number) => void) {
+function readExtract(path: string, light: boolean, passenger: boolean, found: Found, progress: (fraction: number) => void) {
   const needed = new Set<number>();
+  // Passenger lines left unread here, and their nodes, until it is known which are near a border.
+  const spare = new Map<number, { cls: LineClass; refs: number[] }>();
+  const spareNodes = new Set<number>(), spareAt = new Map<number, LonLat>();
+  // Where every passenger line is wanted, halts and lesser stations are too.
+  const wanted = (s: StationClass) => !light || mainStation(s) || (passenger && s.kind === 'national' && s.status === 'open');
   readPbf(path, {
     way: (id, tags, refs) => {
       if (!RAIL_KEYS.some((k) => k in tags) || found.lines.has(id) || found.stationWays.has(id)) return;
       const station = classifyStation(tags);
       if (station) {
         const name = light ? localName(tags) : nameOf(tags);
-        if (name && (!light || mainStation(station))) found.stationWays.set(id, { cls: station, name, refs: refs() });
+        if (name && wanted(station)) found.stationWays.set(id, { cls: station, name, refs: refs() });
       } else {
         const cls = classifyLine(tags);
-        if (!cls || (light && !cls.main)) return;
-        found.lines.set(id, { cls, refs: refs() });
+        if (!cls || (light && !cls.main && !(passenger && isPassenger(cls, tags)))) {
+          if (!isTrack(tags)) return;
+          const through = refs();
+          if (light && !passenger && cls && isPassenger(cls, tags)) {
+            spare.set(id, { cls, refs: through });
+            for (const n of through) spareNodes.add(n);
+          }
+          // The full areas are read first, so their nodes are already known.
+          if (!light || (passenger && tags.service)) found.links.push(through);
+          else if (passenger || through.some((n) => found.nodes.has(n))) for (const n of through) found.continues.add(n);
+          return;
+        }
+        found.lines.set(id, { cls, refs: refs(), light: light && !passenger });
       }
       for (const n of found.lines.get(id)?.refs ?? found.stationWays.get(id)?.refs ?? []) needed.add(n);
     },
@@ -51,26 +76,68 @@ function readExtract(path: string, light: boolean, found: Found, progress: (frac
     nodeKeys: RAIL_KEYS,
     node: (id, lon, lat, tags) => {
       if (needed.has(id)) found.nodes.set(id, [lon, lat]);
+      if (spareNodes.has(id)) spareAt.set(id, [lon, lat]);
       if (!tags || !inBounds([lon, lat])) return;
       if (tags.railway === 'stop' && tags.subway !== 'yes' && tags.light_rail !== 'yes' && tags.tram !== 'yes' && nameOf(tags)) {
         found.stops.push({ name: nameOf(tags), at: [lon, lat] });
       }
       const cls = classifyStation(tags);
       const name = cls && (light ? localName(tags) : nameOf(tags));
+      if (light && cls && name && !mainStation(cls) && cls.kind === 'national' && cls.status === 'open' && nearLink([lon, lat])) {
+        found.spareStations.set(`n${id}`, { name, k: cls.kind, s: cls.status, at: [lon, lat], light });
+      }
       // Extracts overlap at borders, and the full one, read first, wins.
-      if (cls && name && (!light || mainStation(cls)) && !found.stations.has(`n${id}`)) {
+      if (cls && name && wanted(cls) && !found.stations.has(`n${id}`)) {
         found.stations.set(`n${id}`, { name, k: cls.kind, s: cls.status, at: [lon, lat], ...(light ? { light } : {}) });
       }
     },
     progress: (f) => progress(0.4 + f * 0.6),
   });
+  for (const [id, way] of spare) {
+    if (!way.refs.some((n) => spareAt.has(n) && nearLink(spareAt.get(n)!))) continue;
+    found.spare.set(id, way);
+    for (const n of way.refs) {
+      const at = spareAt.get(n);
+      if (at) found.nodes.set(n, at);
+    }
+  }
 }
 
-type Group = `${Status}/${Kind}`;
+/** Reads in the rest of each cross-border line, with its stations. Returns any that could not be. */
+function completeLinks(found: Found): string[] {
+  const track = (id: number, refs: number[], drawn: boolean): Track => {
+    const nodes = refs.filter((n) => found.nodes.has(n));
+    return { id, nodes, coords: nodes.map((n) => found.nodes.get(n)!), drawn };
+  };
+  const failed: string[] = [];
+  const added: LonLat[] = [];
+  for (const [name, from, to] of LINKS) {
+    const tracks = [
+      ...[...found.lines].filter(([, l]) => l.cls.kind === 'national' && l.cls.status === 'open')
+        .map(([id, l]) => track(id, l.refs, true)),
+      ...[...found.spare].filter(([id]) => !found.lines.has(id)).map(([id, l]) => track(id, l.refs, false)),
+    ].filter((t) => t.coords.some((at) => inLinkBox(at, from, to)));
+    const ways = follow(tracks, from, to);
+    if (!ways) failed.push(name);
+    for (const id of ways ?? []) {
+      const way = found.spare.get(id)!;
+      found.lines.set(id, { ...way, light: true });
+      added.push(...way.refs.map((n) => found.nodes.get(n)).filter((p): p is LonLat => !!p));
+    }
+  }
+  for (const [key, station] of found.spareStations) {
+    if (!found.stations.has(key) && added.some((at) => metres(at, station.at) < 150)) found.stations.set(key, station);
+  }
+  return failed;
+}
+
+// Narrow gauge is merged apart from standard gauge, so that neither swallows the other.
+type Group = `${Status}/${Kind}${'' | '/narrow'}`;
 const ORDER: Status[] = ['open', 'construction', 'disused', 'removed'];
 const KINDS: Kind[] = ['national', 'heritage', 'metro', 'tram', 'miniature'];
 
-interface Line { k: Kind; s: Status; coords: LonLat[] }
+/** `small`: a short stand-alone piece of national track, shown with the miniature railways. */
+interface Line { k: Kind; s: Status; coords: LonLat[]; narrow?: boolean; small?: boolean }
 
 /** Whether a point (in projected metres) is within a few hundred metres of a mainline station. */
 function nearStations(found: Found): (p: [number, number]) => boolean {
@@ -95,19 +162,29 @@ function nearStations(found: Found): (p: [number, number]) => boolean {
 function buildLines(found: Found, progress: (message: string) => void): Line[] {
   const groups = new Map<Group, Way[]>();
   const miniature: Line[] = [];
-  for (const { cls, refs } of found.lines.values()) {
+  const pieces: (Piece & { kind: Kind; status: Status; narrow?: boolean })[] = [];
+  for (const { cls, refs, light } of found.lines.values()) {
     const nodes: number[] = [], coords: LonLat[] = [];
     for (const n of refs) {
       const at = found.nodes.get(n);
       if (at) { nodes.push(n); coords.push(at); }
     }
     if (coords.length < 2 || !coords.some(inBounds)) continue;
-    if (cls.kind === 'miniature') {
+    pieces.push({ kind: cls.kind, status: cls.status, narrow: cls.narrow, nodes, coords, light });
+  }
+  const stationsAt = [...[...found.stations.values()].map((s) => s.at),
+    ...[...found.stationWays.values()].flatMap(({ refs }) => refs.map((n) => found.nodes.get(n)).filter((p): p is LonLat => !!p))];
+  const small = smallRailways(pieces, found.links, found.continues, stationsAt);
+  for (const piece of pieces) {
+    const { nodes, coords, status } = piece;
+    const kind = small.has(piece) ? 'miniature' : piece.kind;
+    if (kind === 'miniature') {
       const xy = coords.map(project) as [number, number][];
-      miniature.push({ k: cls.kind, s: cls.status, coords: simplify(xy, 3 / groundScale(coords[0][1])).map(unproject) });
+      miniature.push({ k: kind, s: status, coords: simplify(xy, 3 / groundScale(coords[0][1])).map(unproject),
+        small: small.has(piece) });
       continue;
     }
-    const key: Group = `${cls.status}/${cls.kind}`;
+    const key: Group = `${status}/${kind}${piece.narrow ? '/narrow' : ''}`;
     const list = groups.get(key);
     if (list) list.push({ nodes, coords }); else groups.set(key, [{ nodes, coords }]);
   }
@@ -119,14 +196,14 @@ function buildLines(found: Found, progress: (message: string) => void): Line[] {
   const earlier: SegmentIndex[] = [];
   for (const status of ORDER) {
     const added: SegmentIndex[] = [];
-    for (const kind of KINDS) {
-      const ways = groups.get(`${status}/${kind}`);
+    for (const [kind, gauge] of KINDS.flatMap((k) => ([[k, ''], [k, '/narrow']] as const))) {
+      const ways = groups.get(`${status}/${kind}${gauge}`);
       if (!ways) continue;
       progress(`Merging tracks: ${status} ${kind}`);
       const own = new SegmentIndex();
       for (const coords of mergeWays(ways, own, status === 'open' ? [] : [...earlier, ...added],
         kind === 'national' || kind === 'heritage' ? atStation : undefined)) {
-        out.push({ k: kind, s: status, coords });
+        out.push({ k: kind, s: status, coords, ...(gauge ? { narrow: true } : {}) });
       }
       added.push(own);
     }
@@ -170,7 +247,8 @@ function buildStations(found: Found, lines: Line[]): StationFeature[] {
 
   const track: Partial<Record<Kind, SegmentIndex>> = {};
   for (const line of lines) {
-    if (line.s !== 'open') continue;
+    // A small railway takes its stations with it even when it is disused.
+    if (line.s !== 'open' && !line.small) continue;
     (track[line.k] ??= new SegmentIndex()).addLine(line.coords.map(project) as [number, number][]);
   }
   for (const station of all) {
@@ -268,11 +346,15 @@ function stationFeatures(stations: StationFeature[], links: Link[]) {
 
 export function buildRail(paths: string[], outDir: string, progress: (message: string, fraction: number) => void,
   countriesFile?: string): Meta {
-  const found: Found = { lines: new Map(), stationWays: new Map(), stations: new Map(), nodes: new Map(), stops: [] };
+  const found: Found = { lines: new Map(), links: [], continues: new Set(), spare: new Map(), spareStations: new Map(), stationWays: new Map(), stations: new Map(), nodes: new Map(), stops: [] };
   paths.forEach((path, i) => {
-    const light = EXTRACTS.some((e) => e.light && basename(path) === `${e.name}.osm.pbf`);
-    readExtract(path, light, found, (f) => progress(`Reading ${basename(path, '.osm.pbf')}`, (i + f) / paths.length));
+    const extract = EXTRACTS.find((e) => basename(path) === `${e.name}.osm.pbf`);
+    readExtract(path, !!extract?.light, !!extract?.passenger, found, (f) => progress(`Reading ${basename(path, '.osm.pbf')}`, (i + f) / paths.length));
   });
+
+  progress('Following lines across borders', 1);
+  const failed = completeLinks(found);
+  if (failed.length) console.warn(`Could not follow across the border: ${failed.join(', ')}`);
 
   const lines = buildLines(found, (message) => progress(message, 1));
   progress('Sorting stations', 1);
@@ -297,7 +379,7 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
   const collection = (features: unknown[]) => JSON.stringify({ type: 'FeatureCollection', features });
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, 'lines.geojson'), collection(lines.map((l) => ({
-    type: 'Feature', properties: { k: l.k, s: l.s, ...ground(l) },
+    type: 'Feature', properties: { k: l.k, s: l.s, ...(l.narrow ? { n: 1 } : {}), ...ground(l) },
     geometry: { type: 'LineString', coordinates: l.coords.map(round) },
   }))));
   writeFileSync(join(outDir, 'stations.geojson'), collection(stationFeatures(stations, links)));

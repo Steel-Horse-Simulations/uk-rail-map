@@ -1,7 +1,7 @@
 // The map cut up by area, and what differs between two copies of an area.
 import { lengthMetres, metres, type LonLat } from '../import/geo.ts';
 
-export interface LineFeature { type: 'Feature'; properties: { k: string; s: string; g?: string }; geometry: { type: 'LineString'; coordinates: LonLat[] } }
+export interface LineFeature { type: 'Feature'; properties: { k: string; s: string; n?: number; g?: string }; geometry: { type: 'LineString'; coordinates: LonLat[] } }
 export interface StationFeature { type: 'Feature'; properties: { name: string; k: string; s: string; extra?: string; twin?: number }; geometry: { type: 'Point'; coordinates: LonLat } }
 export interface AreaData { lines: LineFeature[]; stations: StationFeature[] }
 
@@ -13,13 +13,13 @@ export function splitByArea(lines: LineFeature[], stations: StationFeature[],
   find: (at: LonLat) => string | undefined): Record<string, AreaData> {
   const out: Record<string, AreaData> = {};
   const area = (id: string) => (out[id] ??= { lines: [], stations: [] });
-  const FALLBACK = 'south-east-england';
-
   for (const line of lines) {
     const all = line.geometry.coordinates;
     const found = all.map(find);
-    // Points at sea go with the last land passed, or the first one reached.
-    let current = found.find((a) => a) ?? FALLBACK;
+    // Points at sea go with the last land passed, or the first one reached. A line
+    // that reaches no land the map knows belongs to no area, so it is left out.
+    let current = found.find((a) => a)!;
+    if (!current) continue;
     let from = 0;
     const cut = (to: number) => {
       area(current).lines.push({ ...line, geometry: { type: 'LineString', coordinates: all.slice(from, to + 1) } });
@@ -32,7 +32,10 @@ export function splitByArea(lines: LineFeature[], stations: StationFeature[],
     }
     cut(all.length - 1);
   }
-  for (const station of stations) area(find(station.geometry.coordinates) ?? FALLBACK).stations.push(station);
+  for (const station of stations) {
+    const id = find(station.geometry.coordinates);
+    if (id) area(id).stations.push(station);
+  }
 
   const order = <T>(list: T[]) => list.map((f) => [JSON.stringify(f), f] as const)
     .sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, f]) => f);
@@ -51,7 +54,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 function trackOnlyIn(a: AreaData, b: AreaData) {
   const key = (l: LineFeature, p: LonLat, q: LonLat) => {
     const ends = [String(p), String(q)].sort();
-    return `${l.properties.k}/${l.properties.s}/${ends[0]}/${ends[1]}`;
+    return `${l.properties.k}/${l.properties.s}/${l.properties.n ?? ''}/${ends[0]}/${ends[1]}`;
   };
   const have = new Set(b.lines.flatMap((l) => l.geometry.coordinates.slice(1).map((q, i) => key(l, l.geometry.coordinates[i], q))));
   let total = 0, longest = 0, at: LonLat | undefined;

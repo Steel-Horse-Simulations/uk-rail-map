@@ -7,7 +7,9 @@ Move an item to `DESIGN.md` once the owner confirms it.
 Kept here so it is not forgotten. Start after the map extension (done by a fork
 on 14 December 2026) has finished.
 
-1. Junction faults in the import (list below).
+1. Junction faults in the import (list below). Order chosen by the owner: hooks
+   first, then rungs and stubs, missing or false track, jagged curves. All four
+   kinds are fixed before the real website is updated.
 2. Heritage and disused off by default; default switches chosen on the settings
    page and saved to the account (DESIGN.md section 8).
 3. Dashed ring for stations yet to open.
@@ -27,7 +29,7 @@ Request stops and operators are agreed for step 3, which is not started.
   privacy note. One SPF record holds both Firebase's and Cloudflare's includes.
 - Done: the Firebase web key is limited to our websites (it is public by design;
   GitHub's alert about it is expected).
-- Make www.steelhorsesimulations.app go to the site.
+- Done: www.steelhorsesimulations.app redirects to the site.
 
 ## Build order (approved)
 
@@ -81,6 +83,11 @@ map extension is finished:
     hooks as in 1 (`10-glasgow-south.webp`).
 11. Kelvindale, north west of Glasgow Central: lines turn at right angles into
     the other track instead of curving (`11-kelvindale.png`).
+12. Channel Tunnel terminal loop near Sandling and Cheriton: small rectangular
+    connector stubs.
+13. In the Channel Tunnel: short parallel crossover strands with hooked ends all
+    along it.
+14. Near Kearsney, north of Dover: a loop-shaped hook at the junction.
 
 ## Germany, Netherlands, Belgium, Luxembourg and Norway
 
@@ -92,10 +99,16 @@ map extension is finished:
 
 Built. The owner accepts the box names in `src/map/line-ends.ts` as stand-ins.
 
-The real website has not been updated since publishing was built
-(`npm run web:deploy` not run): ask first. After that update, countries with
-nothing published stop being drawn (at 14 December 2026 only England, Scotland
-and Wales are published).
+On 14 December 2026, with the owner's approval, a small fix went to the real
+website: countries with nothing published are no longer drawn, and the Channel
+Tunnel is hidden until England and France are both published. The rest of the
+real site is still the older version: ask before updating it. (At that date only
+England, Scotland and Wales were published.)
+
+**Owner to do:** publishing used to put track and stations it could not place
+into South East England, so French, Swiss and German pieces reached the real
+site. This is fixed: install the newest installer, then republish South East
+England.
 
 At step 4, have the boxes take their names from the services.
 
@@ -117,12 +130,19 @@ usernames and the profanity filter (see DESIGN.md).
 
 The owner published the new `firestore.rules` in the console on 14 December 2026.
 
-The real website is still not updated; ask first.
+The real website does not have accounts yet; ask before updating it.
 
 ## The full Eurostar network, Copenhagen and Oslo
 
 Built on 14 December 2026 (see DESIGN.md section 2). Waiting for the owner to
-look, including the colours of the new land-only countries.
+look, including the colours of the newer countries.
+
+Main lines for Italy, Spain, Sweden, Czechia, Poland, Slovenia and Croatia, the
+closer phone opening view, all of Switzerland's passenger lines, thinner narrow
+gauge and the small railways rule were added on 14 December 2026, on the test
+website and in the installer. Waiting for the owner to look. The data stops at
+14.5 degrees east, so only a sliver of Poland and Croatia is there, mostly in or
+past the website's eastern fade.
 
 ## Emails from the site's own domain
 
@@ -155,3 +175,11 @@ legal advice; the ICO's guidance could not be read directly). To do:
 - Map pieces must fit Cloudflare Pages limits (25 MiB a file, 20,000 files).
 - Android developer verification goes global in 2027. A free limited account covers
   20 devices (possibly 50, unconfirmed); a full one costs $25 and needs ID.
+
+## Decided in scoping, 14 December 2026
+
+- The eastern edge of the map data stays at 14.5° east.
+- The first two or three testers concentrate on joining (invite, sign in) and
+  using the map on different phones.
+- Fewer than 20 devices are expected to use the Android app, so Google's free
+  developer account is enough.

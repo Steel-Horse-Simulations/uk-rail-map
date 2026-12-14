@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ticket badges</title>
+<style>
+  body { margin: 14px; background: #121b22; color: #e8eef3; font: 14px system-ui; }
+  h2 { font-size: 15px; margin: 6px 0 8px; }
+  .row { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 18px; flex-wrap: wrap; }
+  figure { margin: 0; text-align: center; }
+  figcaption { margin-top: 4px; }
+  svg { display: block; }
+  [data-full] { cursor: zoom-in; }
+  #big { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+  #big[hidden] { display: none; }
+  #big img { max-width: 94vw; max-height: 92vh; border-radius: 10px; }
+</style>
+<p>Click a custom ticket to see its picture.</p>
+<div id="all"></div>
+<div id="big" hidden><img alt=""></div>
+<script>
+// A ticket 240 by 140: notches at each end and a tear line near the right.
+const TICKET = 'M8 8 H232 V54 A16 16 0 0 0 232 86 V132 H8 V86 A16 16 0 0 0 8 54 Z';
+let n = 0;
+function ticket(art, width, edge = '#fff') {
+  const id = 't' + n++;
+  return `<svg width="${width}" viewBox="0 0 240 140"><clipPath id="${id}"><path d="${TICKET}"/></clipPath><g clip-path="url(#${id})">${art}${art.includes('<image') ? '' : '<path d="M192 12 V128" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-dasharray="5 6"/>'}</g><path d="${TICKET}" fill="none" stroke="${edge}" stroke-width="3"/></svg>`;
+}
+const star = `<text x="204" y="78" font-size="22" fill="#fff" text-anchor="middle">★</text>`;
+const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+
+const plain = rect(0, 0, 240, 140, '#8d6bd1') + `<text x="100" y="86" font-size="44" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui">★</text>` + star;
+
+// The two custom pictures, made by the owner; kept in reference/badges.
+const picture = (file) => `<image href="../badges/${file}" width="240" height="140" preserveAspectRatio="xMidYMid slice"/>`;
+const coo = picture('highlands.png');
+const viaduct = picture('west-highlands.png');
+const [glasgow, edinburgh, thistle] = ['glasgow', 'edinburgh', 'ends-of-the-line'].map((name) => picture(`${name}.png`));
+
+// Country tickets: the flag is the base.
+const shade = `<path d="M194 0 H240 V140 H194 Z" fill="#000" opacity=".18"/>`;
+const FLAGS = {
+  Scotland: rect(0, 0, 240, 140, '#005eb8') + `<path d="M0 0 L240 140 M240 0 L0 140" stroke="#fff" stroke-width="26"/>`,
+  England: rect(0, 0, 240, 140, '#fff') + rect(104, 0, 32, 140, '#ce1124') + rect(0, 54, 240, 32, '#ce1124'),
+  France: rect(0, 0, 80, 140, '#0055a4') + rect(80, 0, 80, 140, '#fff') + rect(160, 0, 80, 140, '#ef4135'),
+  Switzerland: rect(0, 0, 240, 140, '#da291c') + rect(105, 34, 30, 72, '#fff') + rect(84, 55, 72, 30, '#fff'),
+  Germany: rect(0, 0, 240, 47, '#111') + rect(0, 47, 240, 47, '#dd0000') + rect(0, 93, 240, 47, '#ffce00'),
+  Sweden: rect(0, 0, 240, 140, '#006aa7') + rect(70, 0, 28, 140, '#fecc02') + rect(0, 56, 240, 28, '#fecc02'),
+};
+const fig = (svg, label) => `<figure>${svg}<figcaption>${label}</figcaption></figure>`;
+const padlock = `<circle cx="100" cy="70" r="30" fill="#121b22" opacity=".8"/><path d="M90 68 V60 a10 10 0 0 1 20 0 V68" fill="none" stroke="#fff" stroke-width="4.5"/><rect x="85" y="66" width="30" height="22" rx="4" fill="#fff"/>`;
+function locked(art, name, progress, how) {
+  const grey = `<filter id="grey${n}"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#grey${n})">${art}</g>`;
+  const shadow = how === 'dim' ? rect(0, 0, 240, 140, '#121b22').replace('/>', ' opacity=".55"/>') : '';
+  return `<figure>${ticket(grey + shadow + (how === 'lock' ? padlock : ''), 230, '#8b98a3')}<figcaption><b>${name}</b><br>${progress}</figcaption></figure>`;
+}
+document.getElementById('all').innerHTML =
+  `<h2>Not yet earned</h2><div class="row">${locked(coo, 'A. Grey', 'Highlands: 12 of 31', '')}${locked(coo, 'B. Grey and faded', 'Highlands: 12 of 31', 'dim')}${locked(viaduct, 'C. Grey with a padlock', 'West Highlands: 0 of 36', 'lock')}${locked(FLAGS.Scotland + shade + star, 'C on a flag', 'Scotland: 140 of 360', 'lock')}</div>` +
+  `<h2>Your custom tickets, and a special one before it has its own picture</h2><div class="row">${fig(ticket(coo, 300), 'Highlands')}${fig(ticket(viaduct, 300), 'West Highlands')}${fig(ticket(glasgow, 300), 'Glasgow')}${fig(ticket(edinburgh, 300), 'Edinburgh')}${fig(ticket(thistle, 300), 'Ends of the Line')}${fig(ticket(plain, 300, '#c9b3f5'), 'Any other special badge')}</div>` +
+  `<h2>Small, as in a list</h2><div class="row">${fig(ticket(coo, 120), 'Highlands')}${fig(ticket(viaduct, 120), 'West Highlands')}${fig(ticket(glasgow, 120), 'Glasgow')}${fig(ticket(edinburgh, 120), 'Edinburgh')}${fig(ticket(thistle, 120), 'Ends of the Line')}${fig(ticket(plain, 120, '#c9b3f5'), 'Special')}</div>` +
+  `<h2>Countries, on their flags</h2><div class="row">${Object.entries(FLAGS).map(([c, art]) => fig(ticket(art + shade + star, 150), c)).join('')}</div>`;
+// An earned custom ticket opens its whole picture.
+const big = document.getElementById('big');
+for (const file of ['highlands.png', 'west-highlands.png', 'glasgow.png', 'edinburgh.png', 'ends-of-the-line.png']) {
+  for (const image of document.querySelectorAll(`image[href="../badges/${file}"]`)) {
+    const figure = image.closest('figure');
+    if (figure.querySelector('filter')) continue; // not yet earned
+    figure.dataset.full = `../badges/${file}`;
+    figure.onclick = () => { big.querySelector('img').src = figure.dataset.full; big.hidden = false; };
+  }
+}
+big.onclick = () => { big.hidden = true; };
+document.onkeydown = (e) => { if (e.key === 'Escape') big.hidden = true; };
+</script>

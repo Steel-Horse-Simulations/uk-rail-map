@@ -12,15 +12,14 @@ export const AREAS = [
   ['belgium', 'Belgium'], ['netherlands', 'Netherlands'], ['germany', 'Germany'],
   ['luxembourg', 'Luxembourg'], ['norway', 'Norway'], ['denmark', 'Denmark'],
   ['switzerland', 'Switzerland'], ['austria', 'Austria'], ['liechtenstein', 'Liechtenstein'],
+  ['italy', 'Italy'], ['spain', 'Spain'], ['sweden', 'Sweden'], ['czechia', 'Czechia'],
+  ['poland', 'Poland'], ['slovenia', 'Slovenia'], ['croatia', 'Croatia'],
 ] as const;
 
 export const areaLabel = (id: string) => AREAS.find(([a]) => a === id)?.[1] ?? id;
 
-/** Drawn as land only, with no railways of their own; each comes with its neighbours. */
-const COMES_WITH: Record<string, string[]> = {
-  france: ['italy', 'spain', 'andorra'], denmark: ['sweden'], norway: ['sweden'],
-  germany: ['czechia', 'poland'], austria: ['czechia', 'slovenia', 'croatia'],
-};
+/** Drawn as land only, having no railways of its own; it comes with its neighbour. */
+const COMES_WITH: Record<string, string[]> = { france: ['andorra'] };
 const LAND_ONLY = Object.values(COMES_WITH).flat();
 
 /** The countries, as the land is drawn, that have at least one of these areas. */

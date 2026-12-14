@@ -44,9 +44,10 @@ export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpe
   const theme = THEMES[mode];
   const hiddenKinds: string[] = (['heritage', 'metro', 'tram', 'miniature'] as const).filter((k) => !on[k]);
   const hidden = not('k', hiddenKinds);
-  // Heritage railways are drawn at half width, and trams a little thinner still.
+  // Narrow gauge is drawn thinner, heritage railways at half width, trams a little thinner still.
   const scaled = (scale: number) => byZoom(([[5, 1.1], [8, 2.1], [11, 4.2], [14, 7]] as Stops).map(([zoom, width]) =>
-    [zoom, ['match', ['get', 'k'], 'heritage', width * scale * 0.5, 'tram', width * scale * 0.45, width * scale] as unknown as number]));
+    [zoom, ['case', is('n', 1), width * scale * 0.6,
+      ['match', ['get', 'k'], 'heritage', width * scale * 0.5, 'tram', width * scale * 0.45, width * scale]] as unknown as number]));
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
   const shownIf = (visible: boolean) => (visible ? 'visible' : 'none');
 

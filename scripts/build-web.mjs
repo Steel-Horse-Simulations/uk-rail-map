@@ -37,13 +37,22 @@ if (live) {
   cpSync('web/coming-soon/index.html', `${out}/coming-soon.html`);
   rmSync(`${out}/data`, { recursive: true });
 } else {
-  // Removed railways are a file of their own, to stay under the size limit.
+  // The lines are cut into several files, to stay under the size limit. Removed
+  // railways are kept apart, being left out until they are switched on.
   const lines = JSON.parse(readFileSync(join(data, 'lines.geojson'), 'utf8'));
-  const part = (name, removed) => writeFileSync(`${out}/data/${name}`,
-    JSON.stringify({ ...lines, features: lines.features.filter((f) => (f.properties.s === 'removed') === removed) }));
-  part('lines.geojson', false);
-  part('removed.geojson', true);
-  for (const file of ['stations.geojson', 'meta.json']) cpSync(join(data, file), `${out}/data/${file}`);
+  const parts = [];
+  for (const [name, removed] of [['lines', false], ['removed', true]]) {
+    const features = lines.features.filter((f) => (f.properties.s === 'removed') === removed);
+    const count = Math.ceil(Buffer.byteLength(JSON.stringify(features)) / (20 * 1024 * 1024));
+    const size = Math.ceil(features.length / count);
+    for (let i = 0; i < count; i++) {
+      parts.push(`${name}-${i + 1}.geojson`);
+      writeFileSync(`${out}/data/${parts.at(-1)}`, JSON.stringify({ ...lines, features: features.slice(i * size, (i + 1) * size) }));
+    }
+  }
+  const meta = JSON.parse(readFileSync(join(data, 'meta.json'), 'utf8'));
+  writeFileSync(`${out}/data/meta.json`, JSON.stringify({ ...meta, parts }));
+  cpSync(join(data, 'stations.geojson'), `${out}/data/stations.geojson`);
 }
 
 writeFileSync(`${out}/robots.txt`, 'User-agent: *\nDisallow: /\n');

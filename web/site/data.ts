@@ -15,10 +15,10 @@ async function get<T>(path: string, init?: RequestInit): Promise<T> {
 export async function loadMap(): Promise<MapData> {
   type Part = { features: Feature[] };
   if (!LIVE) {
-    const { fetched } = await get<{ fetched: string }>('data/meta.json', { cache: 'no-cache' });
+    const { fetched, parts } = await get<{ fetched: string; parts: string[] }>('data/meta.json', { cache: 'no-cache' });
     const file = (name: string) => get<Part>(`data/${name}?v=${encodeURIComponent(fetched)}`).then((c) => c.features);
-    const [lines, removed, stations] = await Promise.all(['lines.geojson', 'removed.geojson', 'stations.geojson'].map(file));
-    return { updated: fetched, lines: lines.concat(removed), stations };
+    const [stations, ...lines] = await Promise.all(['stations.geojson', ...parts].map(file));
+    return { updated: fetched, lines: lines.flat(), stations };
   }
   const { updated, areas } = await get<{ updated: number | null; areas: Record<string, string> }>('api/map', { cache: 'no-store' });
   const parts = await Promise.all(Object.values(areas).map((hash) => get<{ lines: Feature[]; stations: Feature[] }>(`api/area/${hash}`)));

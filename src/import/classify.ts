@@ -5,8 +5,8 @@ export type Kind = 'national' | 'heritage' | 'metro' | 'tram' | 'miniature';
 export type Status = 'open' | 'construction' | 'disused' | 'removed';
 export type StationStatus = 'open' | 'construction' | 'closed';
 
-/** `main`: an open main line, the only track read in "light" areas. */
-export interface LineClass { kind: Kind; status: Status; main: boolean }
+/** `main`: an open main line, the only track read in "light" areas. `narrow`: narrow gauge, drawn thinner. */
+export interface LineClass { kind: Kind; status: Status; main: boolean; narrow?: boolean }
 
 const TRACK: Record<string, Kind> = {
   rail: 'national', narrow_gauge: 'national', preserved: 'heritage', funicular: 'heritage',
@@ -39,6 +39,16 @@ function stage(t: Tags): { value: string; status: Status } | null {
   return null;
 }
 
+/** Track of some kind, whether or not it is drawn. */
+export function isTrack(t: Tags) {
+  const s = stage(t);
+  return !!s && (s.value === 'yes' || s.value in TRACK);
+}
+
+/** An open passenger line of any importance, standard or narrow gauge. */
+export const isPassenger = (c: LineClass, t: Tags) =>
+  c.kind === 'national' && c.status === 'open' && !['industrial', 'military', 'freight', 'test'].includes(t.usage);
+
 export function classifyLine(t: Tags): LineClass | null {
   const s = stage(t);
   if (!s) return null;
@@ -49,7 +59,10 @@ export function classifyLine(t: Tags): LineClass | null {
   // Yards, sidings, spurs, crossovers and works railways are left off the map.
   if (t.service || (s.value === 'narrow_gauge' && (t.usage === 'industrial' || t.usage === 'military'))) return null;
   const main = kind === 'national' && s.status === 'open' && (t.usage === 'main' || t.highspeed === 'yes');
-  return { kind, status: s.status, main };
+  // Metre gauge and the like. Dual gauge counts as standard.
+  const narrow = kind === 'national' &&
+    (s.value === 'narrow_gauge' || (!!t.gauge && t.gauge.split(';').every((g) => Number(g) < 1400)));
+  return { kind, status: s.status, main, ...(narrow ? { narrow } : {}) };
 }
 
 export interface StationClass { kind: Kind; status: StationStatus; halt: boolean }

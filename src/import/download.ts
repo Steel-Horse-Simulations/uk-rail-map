@@ -12,7 +12,7 @@ const from = (server: string, light: boolean, areas: string[]) =>
   areas.map((area) => ({ name: area.split('/').pop()!, url: `${server}/${area}-latest.osm.pbf`, light }));
 
 // "Light" areas lie beyond the French corner: only their main lines and main stations are read.
-export const EXTRACTS = [
+const AREAS = [
   ...from(MIRROR, false, ['united_kingdom', 'ireland', 'france/bretagne', 'france/basse_normandie',
     'france/haute_normandie', 'france/picardie', 'france/nord_pas_de_calais', 'france/ile_de_france']),
   ...from(GEOFABRIK, false, ['isle-of-man', 'guernsey-jersey']),
@@ -26,8 +26,19 @@ export const EXTRACTS = [
     'germany/baden-wuerttemberg', 'germany/bayern', 'germany/hessen', 'germany/thueringen',
     'germany/schleswig-holstein', 'germany/hamburg', 'germany/bremen', 'liechtenstein',
     // Eastern Germany, as far as the website goes to reach Copenhagen.
-    'germany/mecklenburg-vorpommern', 'germany/brandenburg', 'germany/berlin', 'germany/sachsen', 'germany/sachsen-anhalt']),
+    'germany/mecklenburg-vorpommern', 'germany/brandenburg', 'germany/berlin', 'germany/sachsen', 'germany/sachsen-anhalt',
+    'italy/nord-ovest', 'slovenia', 'croatia']),
+  // The rest of the neighbours, as far as the map reaches.
+  ...from(MIRROR, true, ['italy/veneto', 'italy/toscana', 'italy/emilia_romagna', 'italy/marche', 'italy/umbria',
+    'italy/trentino_alto_adige', 'italy/friuli_venezia_giulia',
+    'spain/cantabria', 'spain/asturias', 'spain/galicia', 'spain/castilla_y_leon', 'spain/euskadi', 'spain/comunidad_foral_de_navarra',
+    'sweden/skane', 'sweden/blekinge', 'sweden/halland', 'sweden/kronoberg', 'sweden/jonkoping', 'sweden/vastra_gotaland',
+    'sweden/orebro', 'sweden/varmland', 'sweden/dalarna',
+    'czech_republic', 'poland/zachodniopomorskie', 'poland/lubuskie']),
 ];
+
+// Switzerland's mountain lines are not main lines, so all its passenger lines and stations are read.
+export const EXTRACTS = AREAS.map((a) => ({ ...a, passenger: a.name === 'switzerland' }));
 
 const AGENT = { 'User-Agent': 'rail-map-importer/1.0' };
 

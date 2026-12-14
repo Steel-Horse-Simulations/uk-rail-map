@@ -31,10 +31,17 @@ The first goal is the computer app working at a very basic level.
   station or two further (to 14.5°E and 43°N). The computer app has no fade and
   can be dragged and zoomed to everywhere there is data, so services can be added
   that run into the fade.
-- Italy, Spain, Andorra, Sweden, Czechia, Poland, Slovenia and Croatia are
-  **land only**, with no railways, so nothing looks like sea. On the real website
-  each appears when a neighbour is published (France, Denmark or Norway,
-  Germany, Austria).
+- Italy, Spain, Sweden, Czechia, Poland, Slovenia and Croatia have their **main
+  lines and main stations**, as far as the map reaches (no empty countries). Each
+  is its own publish area, so on the real website it stays hidden until it is
+  published. Andorra has no railway: it is land only and appears with France.
+- On a phone the **Where am I** button sits under the zoom buttons, clear of the
+  south coast.
+- The **Channel Tunnel is hidden** until both England and France are published.
+- On a phone (a narrow screen) the website **opens closer in**, with Britain and
+  Ireland filling the width: from about 49.6°N, 10.6°W to 60.9°N, 1.9°E (the
+  owner's choice, option B). It can still be zoomed out as far as before. Wider
+  screens open as before.
 - The "To …" boxes saying where lines go past the east are **hidden** (too
   cluttered), on the website and in the computer app. The code is kept:
   `LINE_ENDS` in `src/map/layers.ts` brings them back, with their switch and a
@@ -43,8 +50,13 @@ The first goal is the computer app working at a very basic level.
 - On the real website a country does not show at all, land or boxes, until at
   least part of it has been published.
 - France south of the northern regions, Belgium, the Netherlands, Germany,
-  Luxembourg, Switzerland, Austria, Liechtenstein, Denmark and Norway are **main
+  Luxembourg, Switzerland, Austria, Liechtenstein, Denmark, Norway and the
+  countries above are **main
   lines and main stations only**, imported automatically with no upkeep.
+- A lesser passenger line that **crosses a border** into a main-lines-only area is
+  still shown, through to where it joins the drawn network (for example the
+  Centovalli line to Domodossola, and Tirano). They are listed in
+  `src/import/borders.ts`; the neighbours' other branch lines are not read.
 - Only land and sea are drawn, each country a single shade. No roads, towns or
   other background detail at any zoom.
 - Stations and lines are imported from OpenStreetMap; the owner then corrects,
@@ -124,6 +136,12 @@ The first goal is the computer app working at a very basic level.
 - National network (passenger and freight-only), heritage, metro, light rail, tram,
   miniature, closed and under-construction lines.
 - **One line per railway:** parallel tracks are merged.
+- **Narrow gauge** (metre gauge and the like) passenger lines are drawn thinner,
+  at 0.6 of the standard width, everywhere. Heritage, tram and metro lines are
+  unchanged. It is in the key.
+- **Switzerland** has all its passenger lines and stations, not only the main
+  ones, so the mountain lines and resorts show. No sidings, industrial,
+  military or freight-only lines.
 - All former railways are imported. Disused lines and removed lines are each behind
   a toggle, off by default.
 - Sidings, yards and depots are not shown at all, and short loose pieces of line
@@ -166,7 +184,12 @@ The first goal is the computer app working at a very basic level.
 - It stays grey after services are added.
 - Under-construction style: `reference/screenshots/under-construction-style.png`.
 - Separate on/off switches: heritage, metro, tram, disused, removed, under
-  construction, closed stations, miniature (off by default).
+  construction, closed stations, miniature and small railways (off by default).
+- **Small railways:** a stand-alone piece of national track (open, disused or
+  under construction, joined to no longer network) under 1 km is shown with the
+  miniature railways, along with its stations. Heritage (cliff lifts included),
+  tram and metro are not touched, nor is anything in the areas where only main
+  lines are read. Sidings count as joining track up.
 - Unserved stations have grey names. In the first version, stations are small
   white dots with a grey edge and there are no major dots yet.
 
@@ -244,6 +267,13 @@ Style example: `reference/screenshots/station-style-example.png`.
 ### Services
 
 - Every railway service is to be added, by hand. (The owner may add more detail.)
+  In the UK all by hand. Elsewhere mostly automatic: suggested from
+  OpenStreetMap, for the owner to approve.
+- Suggestions are approved an operator at a time: untick the wrong ones and
+  accept the rest. A later OpenStreetMap change is listed to accept or ignore.
+- Station names abroad are the local ones; searching an English name still finds
+  them. Each person chooses miles (the default), kilometres, or each country's own
+  unit (miles in the UK, kilometres elsewhere).
 - A service is assigned to routes, then narrowed to sections within them.
 - Each station is marked **passed**, **stop**, **pick-up only** or **set-down only**.
 - Entered once for both directions, except where marked one-way or where a stop
@@ -290,7 +320,8 @@ Style example: `reference/screenshots/station-style-example.png`.
 
 - Operators for each are added in their own menu sections, with the same details as
   train operators.
-- Buses: major connections, chosen by the owner. Dotted line. Stops are placed by
+- Buses: major connections, chosen by the owner from routes imported from
+  OpenStreetMap, with missing ones drawn by hand. Dotted line. Stops are placed by
   hand, snapped to the road centre; the app follows the road between them, with via
   points to correct it.
 - Ferries: dashed line. Imported from OpenStreetMap; the owner picks which to show
@@ -370,6 +401,14 @@ mode), invite links, usernames and login. Tracking and friends come later.
   invites with cancel, who has joined (username, join date, last sign-in),
   removal, and publish history.
 - Visitors see only a small "Map updated" date.
+- Members have a **what's new** list they can open; nothing is sent to them.
+- The owner's edits are backed up automatically each day, with one copy online;
+  any day can be restored.
+- Clicking a station shows the services and operators calling there, and your
+  own history there.
+- Members can **report a mistake**; reports are listed with the spot on the
+  admin page. Only the owner invites people.
+- A link to a station or a route can be shared, and opens for anyone.
 - Approved layouts: `reference/previews/website-map.html` (computer and phone,
   light mode) and `website-accounts.html` (sign in, invite, admin).
 
@@ -388,6 +427,44 @@ mode), invite links, usernames and login. Tracking and friends come later.
 - Statistics: stations visited and passed through with percentages; distance and
   percentage of track per route; operators and services used; by country, and by
   year where dated.
+- Logged journeys are kept as a list with dates, which can be edited or deleted;
+  the ticks follow from it.
+- A journey that matches no service is made by picking start, end and any via
+  stations, then unticking the stops passed through.
+- A journey can also record the train type or number.
+- Friends are compared by figures side by side, and a friend's map can be opened
+  on its own.
+- Ticks and journeys are kept when a station closes or a service stops.
+- Percentages are of a chosen area: the UK, one country, or everything.
+- Ferry and bus trips can be logged too, with their own figures.
+- Progress bars, and **badges** for completing an area or country, for
+  milestones (such as 100 stations), and special ones the owner makes up.
+- Milestone badges have bronze, silver and gold levels; place badges are
+  earned or not. A badge stays earned when a new station opens, showing what is
+  left to visit. The owner makes special badges from a list of stations, lines
+  or services. Accepted friends see them; unearned ones show greyed with
+  progress.
+- Badges are **tickets** (`reference/previews/badge-tickets.html`). A country's
+  ticket has its flag as the base. A special badge is a plain purple ticket
+  until it has its own picture. The first two: **Highlands**, a Highland cow;
+  **West Highlands**, a Black 5 steam engine on Glenfinnan viaduct.
+- Highlands covers Inverness to Wick and Thurso, to Kyle of Lochalsh, south to
+  Blair Atholl and east to Forres. West Highlands covers Glasgow to Oban, and
+  to Fort William and Mallaig. Custom pictures are to be cartoon style; the
+  owner may supply them (12:7 landscape, clear of the right fifth and the
+  middle of both ends).
+- A ticket not yet earned is grey with a padlock. The Highland cow looks over a
+  drystone wall.
+- Clicking an earned custom ticket opens its whole picture, not as a ticket.
+- **Ends of the Line** (a thistle): Thurso, Wick, Kyle of Lochalsh, Mallaig,
+  Oban, Stranraer, North Berwick and Tweedbank. **Glasgow** and **Edinburgh**
+  badges cover each city and its suburbs.
+- Tickets with a custom picture have no tear line or star.
+- **Fife** (the Forth Bridge): every station in Fife. **Nessie**: visit both
+  Inverness and Fort William, at either end of the Great Glen.
+- A line or route counts as done when all of it has been travelled, whether
+  or not the train stopped everywhere.
+- No record of past journeys to bring in.
 
 ## 10. Train Sim World view
 
@@ -400,6 +477,7 @@ mode), invite links, usernames and login. Tracking and friends come later.
   until then, and become normal automatically. Users can record a pre-order where
   one is available.
 - Users track routes owned, and sections driven (pick two stations on a route).
+- A whole route can also be marked driven in one go. No driving history is kept.
 
 ## 11. Android app
 
@@ -432,4 +510,10 @@ Built after the website. Picture: `reference/previews/edit-mode.html`.
   `reference/previews/request-stops.html`). Stations that OpenStreetMap tags as
   request stops are marked to start with, for the owner to correct.
 - Update keeps the owner's version and lists what OpenStreetMap changed.
+- Clicking a line selects one stretch, junction to junction; clicking again
+  nearby adds the next.
+- A **tidy this** tool for messy junctions: drag a box round them, and it suggests
+  clean joins to accept or reject.
+- Dragging a box selects everything inside, to delete at once.
+- Details of the selected station or line are in a panel down the right.
 - Operators follow after this.

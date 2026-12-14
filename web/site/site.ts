@@ -7,6 +7,7 @@ import { loadMap } from './data.ts';
 import { findStations, type Found } from '../../src/map/search.ts';
 import { THEMES, type Mode } from '../../src/map/theme.ts';
 import { fadeEdges } from './fade.ts';
+import { hideTunnel } from '../../src/publish/tunnel.ts';
 import { countriesOf } from '../../src/publish/areas.ts';
 import type { FillLayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { lineEnds } from '../../src/map/line-ends.ts';
@@ -20,6 +21,9 @@ const published = await loadMap();
 if (published.updated !== null) {
   $('updated').textContent = `Map updated ${new Date(published.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
 }
+// The Channel Tunnel waits until both of its ends are on the map.
+const shown = published.areas && countriesOf(published.areas);
+if (shown && !(shown.includes('england') && shown.includes('france'))) published.lines = hideTunnel(published.lines);
 // MapLibre takes addresses, so the collections are handed over as local ones.
 const collection = (features: unknown[]) =>
   URL.createObjectURL(new Blob([JSON.stringify({ type: 'FeatureCollection', features })], { type: 'application/json' }));
@@ -53,6 +57,8 @@ const HOME: [[number, number], [number, number]] = [[-10.8, 48.8], [7.8, 61]];
 // It can be dragged south to Marseille and the Alps, and east to Copenhagen.
 const REACH: typeof HOME = [[HOME[0][0], 42.9], [13.1, HOME[1][1]]];
 const narrow = matchMedia('(max-width: 700px)');
+// A phone opens closer in, with Britain and Ireland filling its width. It can still be zoomed out to HOME.
+const PHONE: typeof HOME = [[-10.6, 49.6], [1.9, 60.9]];
 const MAX_ZOOM = 17;
 const panel = $('panel');
 panel.hidden = narrow.matches;
@@ -68,8 +74,8 @@ const frame = (): Frame => ({
 const map = new MapView({
   container: 'map',
   style: style(),
-  bounds: HOME,
-  fitBoundsOptions: { padding: { left: frame().left, top: 10, right: 0, bottom: 10 } },
+  bounds: narrow.matches ? PHONE : HOME,
+  fitBoundsOptions: { padding: narrow.matches ? 0 : { left: frame().left, top: 10, right: 0, bottom: 10 } },
   // You can only drag towards parts of the map that are off the screen.
   transformConstrain: (centre, zoom) => {
     const view = frame();
@@ -151,7 +157,7 @@ const loadStations = () => stations ??= fetch(stationsUrl)
 
 const query = $<HTMLInputElement>('query');
 const results = $<HTMLUListElement>('results');
-const KIND: Record<string, string> = { heritage: 'Heritage', metro: 'Underground or metro', tram: 'Tram', miniature: 'Miniature' };
+const KIND: Record<string, string> = { heritage: 'Heritage', metro: 'Underground or metro', tram: 'Tram', miniature: 'Miniature or small' };
 let matches: Found[] = [];
 let chosen = 0;
 
