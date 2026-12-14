@@ -2,11 +2,13 @@
 import { AttributionControl, LngLat, Map as MapView, Marker, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
 import { buildStyle, HATCH, hatchImage } from '../../src/map/style.ts';
 import { constrain, fitZoom, type Frame } from '../../src/map/constrain.ts';
-import { defaultSwitches, SWITCHES, type SwitchId, type Switches } from '../../src/map/layers.ts';
+import { LINE_ENDS, defaultSwitches, SWITCHES, type SwitchId, type Switches } from '../../src/map/layers.ts';
 import { loadMap } from './data.ts';
 import { findStations, type Found } from '../../src/map/search.ts';
 import { THEMES, type Mode } from '../../src/map/theme.ts';
-import { fadeEast } from './fade.ts';
+import { fadeEdges } from './fade.ts';
+import { countriesOf } from '../../src/publish/areas.ts';
+import type { FillLayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { lineEnds } from '../../src/map/line-ends.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -29,16 +31,27 @@ const switches: Switches = { ...defaultSwitches(), ...JSON.parse(localStorage.ge
 let mode: Mode = localStorage.getItem('mode') === 'dark' ? 'dark' : 'light';
 document.documentElement.dataset.mode = mode;
 
-const style = () => fadeEast(buildStyle(mode, switches, {
+// On the real site a country's land appears only once some of it has been published.
+function onlyPublished(style: StyleSpecification): StyleSpecification {
+  if (!published.areas) return style;
+  const land = style.layers.find((l) => l.id === 'countries') as FillLayerSpecification;
+  land.filter = ['in', ['get', 'country'], ['literal', countriesOf(published.areas)]];
+  return style;
+}
+
+const style = () => fadeEdges(onlyPublished(buildStyle(mode, switches, {
   countries: url('land/countries.geojson'),
   sea: url('land/sea.geojson'),
   lines: switches.removed ? (allLines ??= collection(published.lines)) : openLines,
   stations: stationsUrl,
   // Built by hand: URL() would escape the braces MapLibre fills in.
   glyphs: `${url('.')}fonts/{fontstack}/{range}.pbf`,
-}), THEMES[mode].sea);
+})), THEMES[mode].sea);
 
 const HOME: [[number, number], [number, number]] = [[-10.8, 48.8], [7.8, 61]];
+// With the line-end boxes on, it can be dragged a little further than it opens, into the fade where they are.
+// It can be dragged south to Marseille and the Alps, and east to Copenhagen.
+const REACH: typeof HOME = [[HOME[0][0], 43], [13.1, HOME[1][1]]];
 const narrow = matchMedia('(max-width: 700px)');
 const MAX_ZOOM = 17;
 const panel = $('panel');
@@ -61,7 +74,7 @@ const map = new MapView({
   transformConstrain: (centre, zoom) => {
     const view = frame();
     const z = Math.min(MAX_ZOOM, Math.max(fitZoom(HOME, view), zoom));
-    return { center: new LngLat(...constrain([centre.lng, centre.lat], z, HOME, view)), zoom: z };
+    return { center: new LngLat(...constrain([centre.lng, centre.lat], z, REACH, view)), zoom: z };
   },
   minZoom: 0,
   maxZoom: MAX_ZOOM,
@@ -80,7 +93,13 @@ map.setMissingStyleImageResolver((id) => {
 });
 map.on('error', (e) => console.error(e.error.message));
 Object.assign(window, { debugMap: map });
-const drawEnds = lineEnds(map, () => switches.ends, published.areas);
+const drawEnds = lineEnds(map, () => LINE_ENDS && switches.ends, published.areas);
+
+// Accounts are only there once there is a Firebase project, and load after the map.
+if (FIREBASE) void import('./account/ui.ts').then((ui) => {
+  // A signed-in person's light or dark follows them from device to device.
+  saveMode = ui.accounts($<HTMLButtonElement>('account'), setMode);
+});
 
 // ---- switches ----
 const boxes = new Map<SwitchId, HTMLInputElement>();
@@ -106,12 +125,18 @@ for (const { id, label } of SWITCHES) {
 $('menu').addEventListener('click', () => { panel.hidden = !panel.hidden; });
 narrow.addEventListener('change', () => { panel.hidden = narrow.matches; });
 
-$('mode').addEventListener('click', () => {
-  mode = mode === 'dark' ? 'light' : 'dark';
+let saveMode: ((mode: Mode) => void) | undefined;
+function setMode(wanted: Mode) {
+  if (wanted === mode) return;
+  mode = wanted;
   localStorage.setItem('mode', mode);
   document.documentElement.dataset.mode = mode;
   if (map.hasImage(HATCH)) map.updateImage(HATCH, hatchImage(mode));
   map.setStyle(style());
+}
+$('mode').addEventListener('click', () => {
+  setMode(mode === 'dark' ? 'light' : 'dark');
+  saveMode?.(mode);
 });
 
 // ---- search ----
@@ -121,7 +146,7 @@ const loadStations = () => stations ??= fetch(stationsUrl)
   .then((r) => r.json())
   .then((json: { features: Feature[] }) => json.features
     // Stations past the east edge cannot be scrolled to, so they are not offered.
-    .filter((f) => !f.properties.extra && f.properties.s !== 'closed' && f.geometry.coordinates[0] <= HOME[1][0])
+    .filter((f) => !f.properties.extra && f.properties.s !== 'closed' && f.geometry.coordinates[0] <= REACH[1][0] && f.geometry.coordinates[1] >= REACH[0][1])
     .map((f) => ({ ...f.properties, at: f.geometry.coordinates })));
 
 const query = $<HTMLInputElement>('query');
@@ -186,7 +211,7 @@ $('where').addEventListener('click', () => {
   say('Finding you…');
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     const at: [number, number] = [coords.longitude, coords.latitude];
-    const [[west, south], [east, north]] = HOME;
+    const [[west, south], [east, north]] = REACH;
     if (at[0] < west || at[0] > east || at[1] < south || at[1] > north) return say('You are outside the area of the map.');
     $('notice').hidden = true;
     marker?.remove();

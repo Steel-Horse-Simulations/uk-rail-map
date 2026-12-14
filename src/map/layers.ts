@@ -1,4 +1,7 @@
 // The on/off switches.
+/** The "To …" boxes past the east of the map. Hidden for now; set to true to bring them back. */
+export const LINE_ENDS: boolean = false;
+
 export const SWITCHES = [
   { id: 'streets', label: 'Street map (needs internet)', on: false },
   { id: 'heritage', label: 'Heritage railways', on: true },
@@ -9,7 +12,8 @@ export const SWITCHES = [
   { id: 'disused', label: 'Disused lines', on: true },
   { id: 'removed', label: 'Removed lines', on: false },
   { id: 'closed', label: 'Closed stations', on: false },
-  { id: 'ends', label: 'Where lines go', on: true },
+  // Listed only while the boxes are wanted: see LINE_ENDS.
+  ...(LINE_ENDS ? [{ id: 'ends', label: 'Where lines go', on: true } as const] : []),
 ] as const;
 
 export type SwitchId = (typeof SWITCHES)[number]['id'];

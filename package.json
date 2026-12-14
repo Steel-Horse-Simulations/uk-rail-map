@@ -14,7 +14,8 @@
     "installer": "npm run build && electron-builder --win nsis --publish never",
     "web:build": "node scripts/build-web.mjs",
     "web:preview": "npm run web:build && wrangler deploy --config wrangler.preview.jsonc",
-    "web:deploy": "node scripts/build-web.mjs --live && wrangler deploy"
+    "web:deploy": "node scripts/build-web.mjs --live && wrangler deploy",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-rail-map \"node --test test/rules/*.test.ts\""
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
@@ -22,8 +23,10 @@
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "firebase": "^13.5.0",
     "maplibre-gl": "^6.22.0",
     "pbf": "^5.2.1",
+    "qrcode-generator": "^2.0.4",
     "typescript": "^7.0.2",
     "wrangler": "^4.173.1"
   },

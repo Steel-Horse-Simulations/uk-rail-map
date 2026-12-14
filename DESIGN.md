@@ -21,24 +21,30 @@ The first goal is the computer app working at a very basic level.
 - The part of France visible in the bottom right corner when fully zoomed out is
   included in full, like the UK: every line and station, editable, with French
   operators and services. France has its own soft colour.
-- The map extends east to take in Eurostar's destinations as far as Germany:
-  Paris, Belgium, the Netherlands, Luxembourg, and Cologne to Dortmund. The
-  website does not scroll further. These countries go into the computer app
-  and the test website now, and reach the real site only when published.
-- Zoomed out, wide screens see past that edge. On the website the map **fades
-  away towards the right only**, gone by about Hamburg. The data carries on only
-  a station or two past that (to about 11°E, taking in Hamburg, Oslo, Aarhus and
-  Würzburg). The computer app has no fade and can be dragged and zoomed to
-  everywhere there is data, so services can be added that run into the fade.
-- Boxes at the east say where the lines go, like the ferry boxes. Zoomed out
-  there is one list for each country; closer in they split, until at full zoom
-  each line has its own box. A box with one destination reads "To Oslo", one with
-  more lists them under "Trains to". "Where lines go" switches them off.
-- The names are written by hand for now (`src/map/line-ends.ts`) and are to fill
-  themselves in from the services once services are added (step 4).
-- On the real website a country's boxes appear only when that country has been
-  published. Everything beyond the French corner is **main lines and main
-  stations only**, imported automatically with no upkeep.
+- The map covers the Eurostar network and reaches Copenhagen and Oslo. The
+  website opens on the same view as before and can be **dragged south to
+  Marseille and the Alps, and east to just past Copenhagen** (about 13°E). These
+  countries go into the computer app and the test website now, and reach the real
+  site only when published.
+- Past those edges the website **fades away**: to the east from 13°E, gone by
+  about 14.3°E; to the south from 43.8°N, gone by 43°N. The data carries on a
+  station or two further (to 14.5°E and 43°N). The computer app has no fade and
+  can be dragged and zoomed to everywhere there is data, so services can be added
+  that run into the fade.
+- Italy, Spain, Andorra, Sweden, Czechia, Poland, Slovenia and Croatia are
+  **land only**, with no railways, so nothing looks like sea. On the real website
+  each appears when a neighbour is published (France, Denmark or Norway,
+  Germany, Austria).
+- The "To …" boxes saying where lines go past the east are **hidden** (too
+  cluttered), on the website and in the computer app. The code is kept:
+  `LINE_ENDS` in `src/map/layers.ts` brings them back, with their switch and a
+  website. Their positions were set for the old fade at 8°E, so they would need
+  moving out to the new one.
+- On the real website a country does not show at all, land or boxes, until at
+  least part of it has been published.
+- France south of the northern regions, Belgium, the Netherlands, Germany,
+  Luxembourg, Switzerland, Austria, Liechtenstein, Denmark and Norway are **main
+  lines and main stations only**, imported automatically with no upkeep.
 - Only land and sea are drawn, each country a single shade. No roads, towns or
   other background detail at any zoom.
 - Stations and lines are imported from OpenStreetMap; the owner then corrects,
@@ -64,6 +70,18 @@ The first goal is the computer app working at a very basic level.
 | Germany | `#DEDBD5` | `#403C38` |
 | Luxembourg | `#D5E5BF` | `#35422A` |
 | Norway | `#EBD3EA` | `#4A2E48` |
+| Denmark | `#C3E8E2` | `#1E4341` |
+| Switzerland | `#F4CCDB` | `#4B2836` |
+| Austria | `#E0E7BC` | `#404424` |
+| Liechtenstein | `#CBE0F4` | `#29405A` |
+| Italy | `#D3EBCB` | `#2C4228` |
+| Spain | `#F7E3B5` | `#4D3F1A` |
+| Andorra | `#E3D3F0` | `#3C2D4E` |
+| Sweden | `#CFE0F7` | `#243752` |
+| Czechia | `#F9D4CC` | `#4F2F28` |
+| Poland | `#E8E3C3` | `#45401F` |
+| Slovenia | `#D0EDD8` | `#234533` |
+| Croatia | `#EFD5E4` | `#4A2A3D` |
 | Track grey | `#5A6B7A` | `#9AAAB8` |
 
 ### Light and dark mode
@@ -106,8 +124,8 @@ The first goal is the computer app working at a very basic level.
 - National network (passenger and freight-only), heritage, metro, light rail, tram,
   miniature, closed and under-construction lines.
 - **One line per railway:** parallel tracks are merged.
-- All former railways are imported. Disused lines whose track or route is still
-  there show by default; removed lines are behind a toggle.
+- All former railways are imported. Disused lines and removed lines are each behind
+  a toggle, off by default.
 - Sidings, yards and depots are not shown at all, and short loose pieces of line
   are removed.
 - Lines are drawn fairly wide (about 4 px at city zoom).
@@ -142,7 +160,7 @@ The first goal is the computer app working at a very basic level.
 |---|---|---|
 | Open | Solid track grey | Yes |
 | Under construction | Grey outline with diagonal hatching | Yes |
-| Disused, track or route still there | Lighter grey | Yes |
+| Disused, track or route still there | Lighter grey | No |
 | Removed | Faint thin grey | No |
 
 - It stays grey after services are added.
@@ -170,6 +188,9 @@ Exact switching points are to be tuned on the working map.
   of a major dot, with a grey border instead of black.
 - Up to 4 operators sit side by side. With more than 4, a single line: black
   (`#000000`) in light mode, off-white (`#F2F2F2`) in dark mode.
+
+A station yet to open is drawn as a dashed ring (option B in
+`reference/previews/request-stops.html`).
 
 ### Stations, stage 3
 
@@ -201,6 +222,10 @@ Style example: `reference/screenshots/station-style-example.png`.
   colour.
 - Countries group the menus, filter the website and break down statistics.
 - Each operator has a default service type, which a service can override.
+- Also recorded: a short name (such as LNER), a logo the owner adds, and whether
+  it is a past operator (kept for old statistics).
+- In step 3 operators are only a list. Lines are not coloured by operator until
+  services are added.
 
 ### Routes and sections
 
@@ -267,13 +292,36 @@ Style example: `reference/screenshots/station-style-example.png`.
 - The owner makes one-time invite links on the website, on an admin page only the
   owner can use, and removes accounts there.
 - Login: Google, or email and password.
-- Usernames are unique and fixed; only the owner can change one.
+- Usernames are unique and fixed; only the owner can change one. 3 to 20 letters,
+  numbers or underscores; capitals do not make a name different.
+- The owner can **reserve usernames** on the admin page and send one with an
+  invite. The person sees it filled in and may change it; if they do, it stays
+  reserved. Only the invite it was sent with can take a reserved name.
+- A **strict profanity filter** on usernames: rude words are refused anywhere in
+  a name, including number swaps. The database rules enforce it. A name the
+  owner sends with an invite is allowed whatever it is.
+- Pressing your username opens a **settings page**: light or dark, two-step
+  sign-in, sign out, delete account. Light or dark is saved to the account, from
+  that page or the moon button, and follows you to any device.
+- A message says when an account has been signed out, however it happened,
+  including when the owner removes it.
 - A short privacy note, and a way to delete an account.
 - Deleting or removing an account erases its records at once. The username stays
   reserved until the owner releases it on the admin page.
+- When the owner removes someone, the owner deletes their sign-in (email
+  address) by hand in the Firebase console; the admin page says which one. No
+  secret key is kept on the server for it.
 - Two-step sign-in with an authenticator app (not text messages): required for
   the owner, optional for everyone else. The owner does not need Google sign-in.
 - Until the first publish, the site shows a plain "Coming soon" page.
+
+- Heritage railways and disused lines are off by default, on the website and in
+  the computer app.
+- On the website's settings page a person chooses which switches start on. It is
+  saved to their account and restored every time the map is opened; changes made
+  on the map last until it is closed. The Android app is to do the same. The
+  computer app has no sign-in and keeps remembering its switches as now.
+  Visitors without an account get the usual defaults each time.
 
 ### Sharing
 
@@ -356,5 +404,8 @@ Built after the website. Picture: `reference/previews/edit-mode.html`.
 - Stations: add, remove, move (sticks to lines; a key places freely), rename, set
   kind, state and request stop, link or unlink two dots. Stations move with a
   reshaped line.
+- A request stop is a smaller dot with × after the name (option C in
+  `reference/previews/request-stops.html`). Stations that OpenStreetMap tags as
+  request stops are marked to start with, for the owner to correct.
 - Update keeps the owner's version and lists what OpenStreetMap changed.
 - Operators follow after this.

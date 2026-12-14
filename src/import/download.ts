@@ -16,11 +16,17 @@ export const EXTRACTS = [
   ...from(MIRROR, false, ['united_kingdom', 'ireland', 'france/bretagne', 'france/basse_normandie',
     'france/haute_normandie', 'france/picardie', 'france/nord_pas_de_calais', 'france/ile_de_france']),
   ...from(GEOFABRIK, false, ['isle-of-man', 'guernsey-jersey']),
-  ...from(MIRROR, true, ['france/champagne_ardenne', 'france/lorraine', 'france/alsace', 'belgium', 'netherlands',
-    'luxembourg', 'germany/nordrhein_westfalen', 'norway', 'denmark']),
+  ...from(MIRROR, true, ['france/champagne_ardenne', 'france/lorraine', 'france/alsace',
+    // The south of France, for the Eurostar network down to Marseille and the Alps.
+    'france/auvergne', 'france/limousin', 'france/poitou_charentes', 'france/aquitaine', 'france/midi_pyrenees',
+    'france/languedoc_roussillon', 'france/rhone_alpes', 'france/provence_alpes_cote_d_azur',
+    'france/pays_de_la_loire', 'france/centre', 'france/bourgogne', 'france/franche_comte', 'belgium', 'netherlands',
+    'luxembourg', 'germany/nordrhein_westfalen', 'norway', 'denmark', 'switzerland', 'austria']),
   ...from(GEOFABRIK, true, ['germany/rheinland-pfalz', 'germany/saarland', 'germany/niedersachsen',
     'germany/baden-wuerttemberg', 'germany/bayern', 'germany/hessen', 'germany/thueringen',
-    'germany/schleswig-holstein', 'germany/hamburg', 'germany/bremen']),
+    'germany/schleswig-holstein', 'germany/hamburg', 'germany/bremen', 'liechtenstein',
+    // Eastern Germany, as far as the website goes to reach Copenhagen.
+    'germany/mecklenburg-vorpommern', 'germany/brandenburg', 'germany/berlin', 'germany/sachsen', 'germany/sachsen-anhalt']),
 ];
 
 const AGENT = { 'User-Agent': 'rail-map-importer/1.0' };

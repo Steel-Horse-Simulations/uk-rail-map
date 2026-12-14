@@ -12,11 +12,19 @@ const out = live ? 'dist/live' : 'dist/web';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/data`, { recursive: true });
 
+// The public settings of the Firebase project (not a secret), or null while there
+// is none. RAILMAP_EMULATOR=1 builds against the emulator on this computer.
+const emulator = !live && process.env.RAILMAP_EMULATOR === '1';
+const firebase = emulator
+  ? { apiKey: 'test', authDomain: 'demo-rail-map.firebaseapp.com', projectId: 'demo-rail-map', appId: 'test' }
+  : JSON.parse(readFileSync('web/firebase-config.json', 'utf8'));
+
 await build({
-  entryPoints: ['web/site/site.ts'], outfile: `${out}/site.js`,
-  bundle: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, logLevel: 'warning', define: { LIVE: String(live) },
+  entryPoints: firebase ? ['web/site/site.ts', 'web/site/admin.ts', 'web/site/settings.ts'] : ['web/site/site.ts'], outdir: out,
+  bundle: true, splitting: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, logLevel: 'warning',
+  define: { LIVE: String(live), FIREBASE: JSON.stringify(firebase), EMULATOR: String(emulator) },
 });
-for (const file of ['index.html', 'site.css', 'favicon.svg']) cpSync(`web/site/${file}`, `${out}/${file}`);
+for (const file of ['index.html', 'site.css', 'account.css', 'privacy.html', 'favicon.svg', ...(firebase ? ['admin.html', 'settings.html'] : [])]) cpSync(`web/site/${file}`, `${out}/${file}`);
 const maplibre = 'node_modules/maplibre-gl/dist';
 for (const file of readdirSync(maplibre)) {
   if (/^maplibre-gl-(worker|shared)\.mjs$|^maplibre-gl\.css$/.test(file)) cpSync(`${maplibre}/${file}`, `${out}/${file}`);
@@ -39,11 +47,19 @@ if (live) {
 }
 
 writeFileSync(`${out}/robots.txt`, 'User-agent: *\nDisallow: /\n');
+// Signing in talks to Google, and its pop-up needs a script and a frame of theirs.
+const google = firebase ? {
+  script: ' https://apis.google.com',
+  connect: ' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com'
+    + (emulator ? ' http://127.0.0.1:9095 http://127.0.0.1:8185' : ''),
+  frame: `; frame-src https://${firebase.authDomain}${emulator ? ' http://127.0.0.1:9095' : ''}`,
+} : { script: '', connect: '', frame: '' };
+
 writeFileSync(`${out}/_headers`, `/*
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
-  Referrer-Policy: no-referrer
-  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob:; frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self'${google.script}${google.frame}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' data: blob:${google.connect}; frame-ancestors 'none'
 `);
 
 // Cloudflare will not take a file over 25 MiB.

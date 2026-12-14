@@ -5,8 +5,8 @@ import type { Map as MapView } from 'maplibre-gl';
 
 export interface End { area: 'norway' | 'denmark' | 'germany'; lat: number; to: string[] }
 
-/** Where the website stops scrolling, and where the boxes sit when there is room. */
-const EDGE = 7.8, BESIDE = 10.4;
+/** Where the fade starts. A box only ever shows east of this. */
+const FADE = 7.8;
 
 const end = (area: End['area'], lat: number, ...to: string[]): End => ({ area, lat, to });
 
@@ -19,43 +19,44 @@ const BY_COUNTRY: End[] = [
 
 /** Closer in: one box for each direction. */
 const BY_DIRECTION: End[] = [
-  end('norway', 60.53, 'Oslo'),
-  end('norway', 58.18, 'Kristiansand', 'Oslo'),
+  end('norway', 60.55, 'Oslo'),
+  end('norway', 58.55, 'Oslo'),
   end('denmark', 55.48, 'Copenhagen'),
   end('germany', 53.1, 'Bremen', 'Hamburg'),
   end('germany', 52.0, 'Hannover', 'Berlin'),
   end('germany', 51.45, 'Kassel'),
-  end('germany', 50.3, 'Frankfurt'),
+  end('germany', 50.35, 'Frankfurt'),
   end('germany', 49.3, 'Stuttgart', 'Munich'),
 ];
 
-/** Closest: a box for each line, at the point where it crosses the edge. */
+/** Closest: a box for each line, where it runs into the fade (at 8.2°E). */
 const BY_LINE: End[] = [
-  end('norway', 60.53, 'Oslo'),
-  end('norway', 58.182, 'Kristiansand', 'Oslo'),
-  // No Danish line reaches the edge itself; this one is level with Esbjerg.
+  end('norway', 60.533, 'Oslo'),
+  end('norway', 58.505, 'Oslo'),
+  // No Danish line reaches this far west; this one is level with Esbjerg.
   end('denmark', 55.48, 'Copenhagen'),
-  end('germany', 53.218, 'Bremen', 'Hamburg'),
+  end('germany', 53.148, 'Bremen', 'Hamburg'),
+  end('germany', 52.341, 'Bremen', 'Hamburg'),
   end('germany', 52.26, 'Hannover', 'Berlin'),
-  end('germany', 52.064, 'Bremen', 'Hamburg'),
-  end('germany', 51.695, 'Hannover', 'Berlin'),
-  end('germany', 51.553, 'Paderborn', 'Kassel'),
-  end('germany', 51.478, 'Arnsberg', 'Kassel'),
-  end('germany', 51.256, 'Siegen'),
-  end('germany', 50.794, 'Siegen'),
-  end('germany', 50.446, 'Frankfurt'),
-  end('germany', 50.312, 'Gießen'),
-  end('germany', 50.044, 'Mainz', 'Frankfurt'),
-  end('germany', 49.811, 'Bad Kreuznach', 'Mainz'),
-  end('germany', 49.699, 'Mainz'),
-  end('germany', 49.457, 'Mannheim', 'Stuttgart'),
-  end('germany', 49.207, 'Landau', 'Karlsruhe'),
-  end('germany', 48.575, 'Stuttgart', 'Munich'),
+  end('germany', 51.84, 'Hannover', 'Berlin'),
+  end('germany', 51.612, 'Paderborn', 'Kassel'),
+  end('germany', 51.348, 'Kassel'),
+  end('germany', 50.806, 'Gießen'),
+  end('germany', 50.405, 'Gießen'),
+  end('germany', 50.348, 'Frankfurt'),
+  end('germany', 50.048, 'Frankfurt'),
+  end('germany', 49.364, 'Mannheim', 'Stuttgart'),
+  end('germany', 49.079, 'Karlsruhe'),
 ];
+
+/** How far into the fade each set of boxes starts. */
+const LON = new Map([[BY_COUNTRY, 8.6], [BY_DIRECTION, 8.4], [BY_LINE, 8.2]]);
+
+const level = (zoom: number) => (zoom < 6 ? BY_COUNTRY : zoom < 7.5 ? BY_DIRECTION : BY_LINE);
 
 /** The boxes for a zoom level, leaving out countries that are not on show. */
 export function endsAt(zoom: number, areas?: string[]): End[] {
-  const list = zoom < 5.5 ? BY_COUNTRY : zoom < 7.5 ? BY_DIRECTION : BY_LINE;
+  const list = level(zoom);
   return areas ? list.filter((e) => areas.includes(e.area)) : list;
 }
 
@@ -83,15 +84,16 @@ export function lineEnds(map: MapView, shown: () => boolean, areas?: string[]) {
     const next = shown() ? endsAt(map.getZoom(), areas) : [];
     if (next.length !== list.length || next.some((e, i) => e !== list[i])) build(next);
     const { clientWidth: width, clientHeight: height } = map.getContainer();
+    const lon = LON.get(level(map.getZoom()))!;
     let below = 0;
     // North to south, so that boxes which would overlap are moved down.
     list.map((e, i) => [e, boxes[i]] as const).sort((a, b) => b[0].lat - a[0].lat).forEach(([e, box]) => {
-      const at = map.project([EDGE, e.lat]);
-      const visible = at.x > 0 && at.x <= width + 20 && at.y > 0 && at.y < height;
-      box.hidden = !visible;
-      if (!visible) return;
-      // Past the fade if the window shows that far, otherwise against its right side.
-      const x = Math.min(map.project([BESIDE, e.lat]).x, width - box.offsetWidth - 48);
+      const at = map.project([lon, e.lat]);
+      box.hidden = false;
+      // Nudged in from the side of the window if need be, but never off the fade.
+      const x = Math.min(at.x, width - box.offsetWidth - 4);
+      box.hidden = !(at.x <= width && at.y > 0 && at.y < height && x > 0 && x >= map.project([FADE, e.lat]).x);
+      if (box.hidden) return;
       const y = Math.max(below, at.y - box.offsetHeight / 2);
       box.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
       below = y + box.offsetHeight + 4;

@@ -4,7 +4,7 @@ import { buildStyle, HATCH, hatchImage } from '../map/style.ts';
 import { constrain, fitZoom } from '../map/constrain.ts';
 import { BOUNDS } from '../import/geo.ts';
 import { lineEnds } from '../map/line-ends.ts';
-import { defaultSwitches, SWITCHES, type Switches } from '../map/layers.ts';
+import { LINE_ENDS, defaultSwitches, SWITCHES, type Switches } from '../map/layers.ts';
 import type { Bridge } from './preload.ts';
 import type { Changes } from './compare.ts';
 import { publishing } from './publish-view.ts';
@@ -71,7 +71,7 @@ map.once('idle', () => bridge.idle());
 if (view) Object.assign(window, { map });
 Object.assign(window, { debugMap: map });
 
-const drawEnds = lineEnds(map, () => switches.ends);
+const drawEnds = lineEnds(map, () => LINE_ENDS && switches.ends);
 
 // ---- switches ----
 for (const { id, label } of SWITCHES) {

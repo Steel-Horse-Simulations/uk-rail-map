@@ -2,7 +2,7 @@
 // relations (which include territorial waters), with the sea painted on top.
 //
 //   node scripts/make-land.ts <folder of .osm.pbf extracts> <water_polygons.shp>
-import { closeSync, mkdirSync, openSync, readSync, fstatSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, fstatSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readPbf, type Member, type Tags } from '../src/import/pbf.ts';
 import { BOUNDS, groundScale, project, round, simplify, unproject, type LonLat } from '../src/import/geo.ts';
@@ -46,6 +46,9 @@ function countryOf(t: Tags): string | null {
   if (level === '4' && iso?.startsWith('NO-')) return 'norway';
   if (level === '4' && iso?.startsWith('DK-')) return 'denmark';
   if (level === '2' && t['ISO3166-1'] === 'LU') return 'luxembourg';
+  if (level === '4' && iso?.startsWith('CH-')) return 'switzerland';
+  if (level === '4' && iso?.startsWith('AT-')) return 'austria';
+  if (level === '2' && t['ISO3166-1'] === 'LI') return 'liechtenstein';
   return null;
 }
 
@@ -70,6 +73,30 @@ function rings(ways: number[][]): number[][] {
 }
 
 const features: unknown[] = [];
+
+// Neighbours shown as land only, so their railway extracts are not needed: just
+// the outline, from OpenStreetMap's search service. Added first, so that the
+// countries with railways are drawn over any sliver where the two overlap.
+// Monaco is drawn as part of France.
+for (const [country, code, drawnAs = country] of [['italy', 'it'], ['spain', 'es'], ['andorra', 'ad'], ['sweden', 'se'],
+  ['czechia', 'cz'], ['poland', 'pl'], ['slovenia', 'si'], ['croatia', 'hr'], ['monaco', 'mc', 'france']]) {
+  const saved = join(downloads, `${country}-outline.geojson`);
+  if (!existsSync(saved)) {
+    const response = await fetch(`https://nominatim.openstreetmap.org/search?country=${country}&countrycodes=${code}&format=geojson&polygon_geojson=1&polygon_threshold=0.002&limit=1`,
+      { headers: { 'User-Agent': 'rail-map-importer/1.0' } });
+    if (!response.ok) throw new Error(`Could not get the outline of ${country} (${response.status})`);
+    writeFileSync(saved, await response.text());
+    await new Promise((r) => setTimeout(r, 1500)); // the service allows one request a second
+  }
+  const { type, coordinates } = JSON.parse(readFileSync(saved, 'utf8')).features[0].geometry;
+  const polygons = (type === 'Polygon' ? [coordinates] : coordinates) as LonLat[][][];
+  // Outer rings only: the small states inside Italy would otherwise look like sea.
+  const outer = polygons.map(([ring]) => ring)
+    .filter((ring) => ring.some(([x, y]) => x >= BOUNDS[0] - 1 && x <= BOUNDS[2] + 1 && y >= BOUNDS[1] - 1 && y <= BOUNDS[3] + 1))
+    .map((ring) => thin(ring, 150)).filter((ring) => ring.length > 3);
+  features.push({ type: 'Feature', properties: { country: drawnAs }, geometry: { type: 'MultiPolygon', coordinates: outer.map((o) => [o]) } });
+}
+
 const done = new Set<number>();
 for (const { name } of EXTRACTS) {
   const path = join(downloads, `${name}.osm.pbf`);
@@ -154,7 +181,7 @@ function sea(path: string): unknown[] {
     readSync(fd, head, 0, 52, pos);
     const length = head.readInt32BE(4) * 2;
     const box = [12, 20, 28, 36].map((o) => head.readDoubleLE(o));
-    if (head.readInt32LE(8) === 5 && box[0] < 16.5 &&box[2] > -14 && box[1] < 65 && box[3] > 46) {
+    if (head.readInt32LE(8) === 5 && box[0] < 16.5 &&box[2] > -14 && box[1] < 65 && box[3] > 42) {
       const body = Buffer.alloc(length);
       readSync(fd, body, 0, length, pos + 8);
       const parts = body.readInt32LE(36), points = body.readInt32LE(40);
@@ -189,7 +216,7 @@ const write = (file: string, list: unknown[]) => {
   console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${list.length} features`);
 };
 for (const wanted of ['england', 'scotland', 'wales', 'northern-ireland', 'ireland', 'isle-of-man', 'channel-islands', 'france',
-  'belgium', 'netherlands', 'germany', 'luxembourg', 'norway', 'denmark']) {
+  'belgium', 'netherlands', 'germany', 'luxembourg', 'norway', 'denmark', 'switzerland', 'austria', 'liechtenstein', 'italy', 'spain', 'andorra', 'sweden', 'czechia', 'poland', 'slovenia', 'croatia']) {
   if (!features.some((f) => (f as { properties: { country: string } }).properties.country === wanted)) console.warn('MISSING ' + wanted);
 }
 const isRegion = (f: unknown) => (f as { properties: { country: string } }).properties.country.startsWith('region:');

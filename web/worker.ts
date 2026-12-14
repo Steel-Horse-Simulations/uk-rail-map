@@ -1,6 +1,7 @@
 // The website's server side: hands out the published map and takes new ones
 // from the computer app. The publish key is a secret set on Cloudflare.
 import * as schedule from '../src/publish/schedule.ts';
+import firebase from './firebase-config.json';
 
 interface Store {
   get(key: string, type: 'stream'): Promise<ReadableStream | null>;
@@ -69,6 +70,20 @@ async function isOwner(request: Request, key: string | undefined) {
 
 const HASH = /^[0-9a-f]{64}$/;
 
+/**
+ * Whether this is the owner, signed in with the authenticator code. The database
+ * is asked, with the person's own sign-in, and its rules give the answer.
+ */
+async function isSiteOwner(request: Request) {
+  const project = (firebase as { projectId?: string } | null)?.projectId;
+  const authorization = request.headers.get('authorization');
+  if (!project || !authorization) return false;
+  const answer = await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/ownerCheck/x`,
+    { headers: { authorization } });
+  // There is nothing there, so "not found" means reading it was allowed.
+  return answer.status === 200 || answer.status === 404;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -94,6 +109,12 @@ export default {
         headers: { 'content-type': 'application/json', 'content-encoding': 'gzip', 'cache-control': 'public, max-age=31536000, immutable' },
         encodeBody: 'manual',
       } as ResponseInit);
+    }
+
+    if (path === '/api/admin/history' && request.method === 'GET') {
+      if (!await isSiteOwner(request)) return json({ error: 'not allowed' }, 401);
+      const { history } = await (await state(env, 'read')).json() as schedule.State;
+      return json(history);
     }
 
     if (!path.startsWith('/api/owner/')) return json({ error: 'not found' }, 404);

@@ -1,28 +1,41 @@
-// The website cannot be dragged past its east edge. Wide screens see beyond it
-// when zoomed out, so the land and lines there fade away into the sea.
+// The website cannot be dragged far past its east or south edges. Wide or tall
+// screens see beyond them when zoomed out, so the land and lines there fade
+// away into the sea.
 import type { StyleSpecification } from 'maplibre-gl';
 
-/** Where the fade starts, and where nothing shows any more. */
-const FROM = 8, TO = 10.2;
-// Far enough that no screen sees past the cover itself.
-const EAST = 90, NORTH = 82, SOUTH = 20;
+/** Where each fade starts, and where nothing shows any more. */
+const EAST_FROM = 13, EAST_TO = 14.3;
+const SOUTH_FROM = 43.8, SOUTH_TO = 43;
+// Far enough that no screen sees past the covers themselves.
+const WEST = -90, EAST = 90, NORTH = 82, SOUTH = 0;
 
-export function fadeEast(style: StyleSpecification, sea: string): StyleSpecification {
+/** Height on the map, which is not even from one latitude to the next. */
+const mercator = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+
+/** A strip of the sea colour that thickens over its first `solid` of the way, then stays. */
+function ramp(colour: string, solid: number, down: boolean): string {
+  const LENGTH = 1000;
   const canvas = document.createElement('canvas');
-  canvas.width = (EAST - FROM) * 10;
-  canvas.height = 2;
+  canvas.width = down ? 2 : LENGTH;
+  canvas.height = down ? LENGTH : 2;
   const paint = canvas.getContext('2d')!;
-  paint.fillStyle = sea;
-  for (let x = 0; x < canvas.width; x++) {
-    const t = Math.min(1, x / ((TO - FROM) * 10));
+  paint.fillStyle = colour;
+  for (let i = 0; i < LENGTH; i++) {
+    const t = Math.min(1, i / (solid * LENGTH));
     paint.globalAlpha = t * t * (3 - 2 * t); // eases in and out, so neither end shows as a line
-    paint.fillRect(x, 0, 1, canvas.height);
+    paint.fillRect(down ? 0 : i, down ? i : 0, down ? 2 : 1, down ? 1 : 2);
   }
-  style.sources.fade = {
-    type: 'image', url: canvas.toDataURL(),
-    coordinates: [[FROM, NORTH], [EAST, NORTH], [EAST, SOUTH], [FROM, SOUTH]],
+  return canvas.toDataURL();
+}
+
+export function fadeEdges(style: StyleSpecification, sea: string): StyleSpecification {
+  const add = (id: string, url: string, west: number, north: number) => {
+    style.sources[id] = { type: 'image', url, coordinates: [[west, north], [EAST, north], [EAST, SOUTH], [west, SOUTH]] };
+    // Last, so that it covers station names as well.
+    style.layers.push({ id, type: 'raster', source: id, paint: { 'raster-fade-duration': 0 } });
   };
-  // Last, so that it covers station names as well.
-  style.layers.push({ id: 'fade', type: 'raster', source: 'fade', paint: { 'raster-fade-duration': 0 } });
+  add('fade-east', ramp(sea, (EAST_TO - EAST_FROM) / (EAST - EAST_FROM), false), EAST_FROM, NORTH);
+  add('fade-south', ramp(sea, (mercator(SOUTH_FROM) - mercator(SOUTH_TO)) / (mercator(SOUTH_FROM) - mercator(SOUTH)), true),
+    WEST, SOUTH_FROM);
   return style;
 }

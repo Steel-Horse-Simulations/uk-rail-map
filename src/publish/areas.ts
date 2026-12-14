@@ -11,9 +11,23 @@ export const AREAS = [
   ['isle-of-man', 'Isle of Man'], ['channel-islands', 'Channel Islands'], ['france', 'France'],
   ['belgium', 'Belgium'], ['netherlands', 'Netherlands'], ['germany', 'Germany'],
   ['luxembourg', 'Luxembourg'], ['norway', 'Norway'], ['denmark', 'Denmark'],
+  ['switzerland', 'Switzerland'], ['austria', 'Austria'], ['liechtenstein', 'Liechtenstein'],
 ] as const;
 
 export const areaLabel = (id: string) => AREAS.find(([a]) => a === id)?.[1] ?? id;
+
+/** Drawn as land only, with no railways of their own; each comes with its neighbours. */
+const COMES_WITH: Record<string, string[]> = {
+  france: ['italy', 'spain', 'andorra'], denmark: ['sweden'], norway: ['sweden'],
+  germany: ['czechia', 'poland'], austria: ['czechia', 'slovenia', 'croatia'],
+};
+const LAND_ONLY = Object.values(COMES_WITH).flat();
+
+/** The countries, as the land is drawn, that have at least one of these areas. */
+export const countriesOf = (areas: string[]) => [...new Set(areas.flatMap((id) => [id, ...(COMES_WITH[id] ?? [])]).map((id) => {
+  if (id.endsWith('-scotland')) return 'scotland';
+  return id.endsWith('england') || ['london', 'yorkshire-and-the-humber', 'east-midlands', 'west-midlands'].includes(id) ? 'england' : id;
+}))];
 
 export interface Shape {
   properties: { country?: string; region?: string };
@@ -62,7 +76,7 @@ function tester(shape: Shape) {
 
 /** Which area a point is in, or nothing if it is out at sea. */
 export function areaFinder(countries: Shape[], regions: Shape[]): (at: LonLat) => string | undefined {
-  const lands = countries.map((c) => ({ name: c.properties.country!, has: tester(c) }));
+  const lands = countries.filter((c) => !LAND_ONLY.includes(c.properties.country!)).map((c) => ({ name: c.properties.country!, has: tester(c) }));
   const parts = regions.map((r) => ({ name: slug(r.properties.region!), has: tester(r), shape: r }));
   const edge = parts.flatMap(({ name, shape }) => {
     const { type, coordinates } = shape.geometry;
