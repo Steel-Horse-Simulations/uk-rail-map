@@ -20,14 +20,17 @@ ends with a test checklist.
 ## Website (step 2, being built)
 
 - Stages 1 and 2 are live and tested (the map is on the unlisted preview
-  address until the first publish). Stage 3, publishing, is next.
+  address until the first publish). Stage 3 is below.
 - Owner asked for two-step sign-in without Google. Authenticator app codes need
   the free upgrade to Firebase Authentication with Identity Platform (3,000 daily
   users on the free plan). Confirm in the console that no payment details are
   asked.
-- Check current free limits first. Believed: Firebase file storage and Cloudflare
-  R2 both need payment details, so map files should use another free option.
-- Still to ask: how publishing should look.
+- Stage 3, publishing, is finished: the owner tested all seven checks and they
+  work. Storage: Workers KV `shs-rail-map-data` and a Durable Object, both free
+  plan. The publish key is in `%APPDATA%\Rail Map\publish-key`, never in the
+  repository. `npm run web:deploy` updates the real site, `npm run web:preview`
+  the test copy.
+- Believed: Firebase file storage and Cloudflare R2 need payment details.
 
 ## Request stops (step 3)
 
@@ -39,11 +42,11 @@ ends with a test checklist.
 
 - Junction and station faults to be fixed by hand with the editor.
 
-## Germany and Norway: on hold until the website works
+## Germany, Netherlands, Belgium, Luxembourg and Norway
 
-- Built, not merged, on the owner's instruction.
-- In `%APPDATA%\Rail Map Extension`. Faults: Cologne Deutz listed twice; the
-  IJsselmeer draws as land; some station names in English.
+- Added to the app and the test website (main lines and main stations only).
+- Known faults to check: Cologne Deutz may be listed twice; the IJsselmeer draws
+  as land.
 
 ## Owner-only features in the Android app (step 8)
 
@@ -51,6 +54,17 @@ ends with a test checklist.
   step 8 is reached.
 - Bear in mind earlier: edits made on a phone and on the PC would have to stay in
   step, so publishing and editing should not assume there is only the PC.
+
+## Boxes where lines end
+
+The owner wants boxes like the ferry ones saying where the lines end. Not yet
+settled: what they name, where they sit, and whether they are written by hand or
+come from the services. Options shown to the owner:
+`reference/previews/line-end-boxes.html` (A one box per route, B fewer boxes with
+lists).
+
+The fade and Denmark are on the test website and in the computer app, not yet on
+the real site.
 
 ## Needed later
 

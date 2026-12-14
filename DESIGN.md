@@ -22,9 +22,16 @@ The first goal is the computer app working at a very basic level.
   included in full, like the UK: every line and station, editable, with French
   operators and services. France has its own soft colour.
 - The map extends east to take in Eurostar's destinations as far as Germany:
-  Paris, Belgium, the Netherlands, Luxembourg, and Cologne to Dortmund. It does
-  not scroll further. The part of Norway inside that rectangle (Bergen to
-  Stavanger and beyond) is included too. Everything beyond the French corner is **main lines and main
+  Paris, Belgium, the Netherlands, Luxembourg, and Cologne to Dortmund. The
+  website does not scroll further. These countries go into the computer app
+  and the test website now, and reach the real site only when published.
+- Zoomed out, wide screens see past that edge. On the website the map **fades
+  away towards the right only**, gone by about Hamburg. The data carries on only
+  a station or two past that (to about 11°E, taking in Hamburg, Oslo, Aarhus and
+  Würzburg). The computer app has no fade and can be dragged and zoomed to
+  everywhere there is data, so services can be added that run into the fade.
+- Boxes say where the lines end, like the ferry boxes (details in
+  `OPEN-ITEMS.md`). Everything beyond the French corner is **main lines and main
   stations only**, imported automatically with no upkeep.
 - Only land and sea are drawn, each country a single shade. No roads, towns or
   other background detail at any zoom.
@@ -69,13 +76,23 @@ The first goal is the computer app working at a very basic level.
   group by group.
 - Publishing is delayed by 1 hour. Each new publish restarts the hour, so several
   rounds of changes go out as one update and mistakes can be caught.
-- Areas in the change list are country and region (for example Scotland, North West
-  England, Yorkshire), assigned automatically.
+- Areas in the change list are assigned automatically: England's nine official
+  regions, Scotland in two (split by a line from
+  Helensburgh to Stonehaven, Perth and Dundee being South; option A in
+  `reference/previews/scotland-split.html`), and Wales, Northern Ireland,
+  Ireland, the Isle of Man, the Channel Islands and France one each.
 - A group that is not confirmed stays in the editor and appears in the next list.
 - Confirmed changes upload straight away, stay hidden online and go live after the
   hour, so this works with the PC off.
-- During the wait the owner sees a countdown and what is waiting, and can cancel or
-  publish now.
+- During the wait the owner sees a countdown and what is waiting.
+- **Cancel** pauses the countdown; the owner ticks what to cancel, and the rest
+  carries on from the time that was left. If the app is closed while paused, it
+  stays paused until the owner returns.
+- **Publish now** lets the owner tick which changes go immediately.
+- The list of changes is down the left side, with the map in view; clicking a
+  change flies to it (option A in `reference/previews/publish.html`).
+- Areas start unticked.
+- The first publish is also confirmed area by area.
 - **First version:** views the whole map with zoom and pan. No editing yet.
 
 ### Imported data

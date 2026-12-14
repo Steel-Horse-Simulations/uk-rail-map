@@ -2,7 +2,7 @@
 export type LonLat = [number, number];
 
 /** What is imported. It reaches past the opening view so French lines run to where the French land ends. */
-export const BOUNDS: [number, number, number, number] = [-11.2, 46.5, 4.5, 61.0];
+export const BOUNDS: [number, number, number, number] = [-11.2, 46.5, 11.0, 61.0];
 
 export const inBounds = ([x, y]: LonLat) => x >= BOUNDS[0] && x <= BOUNDS[2] && y >= BOUNDS[1] && y <= BOUNDS[3];
 

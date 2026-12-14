@@ -5,11 +5,12 @@ import { readPbf, type Tags } from './pbf.ts';
 import { classifyLine, classifyStation, RAIL_KEYS, type Kind, type LineClass, type StationClass, type Status } from './classify.ts';
 import { curve, inBounds, lengthMetres, metres, project, groundScale, round, simplify, unproject, type LonLat } from './geo.ts';
 import { lowerPlatforms, type Link, type Stop } from './levels.ts';
+import { EXTRACTS } from './download.ts';
 import { countryAt, markTramways, type Country } from './trams.ts';
 import { joinEnd, moveToEnds, reachStations } from './join.ts';
 import { mergeWays, SegmentIndex, type Way } from './merge.ts';
 
-export interface StationFeature { name: string; k: Kind; s: StationClass['status']; at: LonLat }
+export interface StationFeature { name: string; k: Kind; s: StationClass['status']; at: LonLat; light?: boolean }
 export interface Meta { fetched: string; km: Record<string, number>; stations: Record<string, number> }
 
 interface Found {
@@ -23,18 +24,23 @@ interface Found {
 
 const nameOf = (t: Tags) => (t['name:en'] ?? t.name ?? t['disused:name'] ?? t.old_name ?? '').trim();
 
-function readExtract(path: string, found: Found, progress: (fraction: number) => void) {
+// In "light" areas: main lines, and open mainline stations that are not halts.
+const mainStation = (s: StationClass) => s.kind === 'national' && s.status === 'open' && !s.halt;
+// Abroad, stations keep their own names; "name:en" matters where English is one of the local ones.
+const localName = (t: Tags) => (t.name ?? t['name:en'] ?? '').trim();
+
+function readExtract(path: string, light: boolean, found: Found, progress: (fraction: number) => void) {
   const needed = new Set<number>();
   readPbf(path, {
     way: (id, tags, refs) => {
       if (!RAIL_KEYS.some((k) => k in tags) || found.lines.has(id) || found.stationWays.has(id)) return;
       const station = classifyStation(tags);
       if (station) {
-        const name = nameOf(tags);
-        if (name) found.stationWays.set(id, { cls: station, name, refs: refs() });
+        const name = light ? localName(tags) : nameOf(tags);
+        if (name && (!light || mainStation(station))) found.stationWays.set(id, { cls: station, name, refs: refs() });
       } else {
         const cls = classifyLine(tags);
-        if (!cls) return;
+        if (!cls || (light && !cls.main)) return;
         found.lines.set(id, { cls, refs: refs() });
       }
       for (const n of found.lines.get(id)?.refs ?? found.stationWays.get(id)?.refs ?? []) needed.add(n);
@@ -50,8 +56,11 @@ function readExtract(path: string, found: Found, progress: (fraction: number) =>
         found.stops.push({ name: nameOf(tags), at: [lon, lat] });
       }
       const cls = classifyStation(tags);
-      const name = cls && nameOf(tags);
-      if (cls && name) found.stations.set(`n${id}`, { name, k: cls.kind, s: cls.status, at: [lon, lat] });
+      const name = cls && (light ? localName(tags) : nameOf(tags));
+      // Extracts overlap at borders, and the full one, read first, wins.
+      if (cls && name && (!light || mainStation(cls)) && !found.stations.has(`n${id}`)) {
+        found.stations.set(`n${id}`, { name, k: cls.kind, s: cls.status, at: [lon, lat], ...(light ? { light } : {}) });
+      }
     },
     progress: (f) => progress(0.4 + f * 0.6),
   });
@@ -178,7 +187,9 @@ function buildStations(found: Found, lines: Line[]): StationFeature[] {
   all.sort((a, b) => rank[a.s] - rank[b.s] || KINDS.indexOf(a.k) - KINDS.indexOf(b.k));
   const byName = new Map<string, StationFeature[]>();
   const out: StationFeature[] = [];
-  for (const station of all) {
+  // In "light" areas a station has to sit on one of the main lines drawn there.
+  const onMainLine = (s: StationFeature) => !!track.national?.nearest(project(s.at), 150 / groundScale(s.at[1]));
+  for (const station of all.filter((s) => !s.light || (s.k === 'national' && onMainLine(s)))) {
     const key = station.name.toLowerCase().replace(/\b(railway |train |tube )?(station|halt)\b/g, '').replace(/[^a-z0-9]+/g, '');
     const same = byName.get(key) ?? [];
     // A closed station beside an open one of the same name is usually its old site.
@@ -259,7 +270,8 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
   countriesFile?: string): Meta {
   const found: Found = { lines: new Map(), stationWays: new Map(), stations: new Map(), nodes: new Map(), stops: [] };
   paths.forEach((path, i) => {
-    readExtract(path, found, (f) => progress(`Reading ${basename(path, '.osm.pbf')}`, (i + f) / paths.length));
+    const light = EXTRACTS.some((e) => e.light && basename(path) === `${e.name}.osm.pbf`);
+    readExtract(path, light, found, (f) => progress(`Reading ${basename(path, '.osm.pbf')}`, (i + f) / paths.length));
   });
 
   const lines = buildLines(found, (message) => progress(message, 1));

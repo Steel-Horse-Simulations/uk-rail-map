@@ -1,18 +1,20 @@
-// Bundles the website into dist/web, with the map data from the computer app.
+// Bundles the website. dist/web is the test copy, with the computer app's map
+// built in; dist/live is the real site, which shows only what has been published.
 //
-//   node scripts/build-web.mjs [data folder]
+//   node scripts/build-web.mjs [--live] [data folder]
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const data = process.argv[2] ?? join(process.env.APPDATA, 'Rail Map', 'data');
-const out = 'dist/web';
+const live = process.argv.includes('--live');
+const data = process.argv.slice(2).find((a) => a !== '--live') ?? join(process.env.APPDATA, 'Rail Map', 'data');
+const out = live ? 'dist/live' : 'dist/web';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/data`, { recursive: true });
 
 await build({
   entryPoints: ['web/site/site.ts'], outfile: `${out}/site.js`,
-  bundle: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, logLevel: 'warning',
+  bundle: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, logLevel: 'warning', define: { LIVE: String(live) },
 });
 for (const file of ['index.html', 'site.css', 'favicon.svg']) cpSync(`web/site/${file}`, `${out}/${file}`);
 const maplibre = 'node_modules/maplibre-gl/dist';
@@ -22,12 +24,19 @@ for (const file of readdirSync(maplibre)) {
 cpSync('assets/land', `${out}/land`, { recursive: true });
 cpSync('assets/fonts', `${out}/fonts`, { recursive: true });
 
-// Removed railways go in a second file, fetched only when they are switched on.
-const lines = JSON.parse(readFileSync(join(data, 'lines.geojson'), 'utf8'));
-writeFileSync(`${out}/data/lines-all.geojson`, JSON.stringify(lines));
-lines.features = lines.features.filter((f) => f.properties.s !== 'removed');
-writeFileSync(`${out}/data/lines.geojson`, JSON.stringify(lines));
-for (const file of ['stations.geojson', 'meta.json']) cpSync(join(data, file), `${out}/data/${file}`);
+if (live) {
+  // Shown until the first publish.
+  cpSync('web/coming-soon/index.html', `${out}/coming-soon.html`);
+  rmSync(`${out}/data`, { recursive: true });
+} else {
+  // Removed railways are a file of their own, to stay under the size limit.
+  const lines = JSON.parse(readFileSync(join(data, 'lines.geojson'), 'utf8'));
+  const part = (name, removed) => writeFileSync(`${out}/data/${name}`,
+    JSON.stringify({ ...lines, features: lines.features.filter((f) => (f.properties.s === 'removed') === removed) }));
+  part('lines.geojson', false);
+  part('removed.geojson', true);
+  for (const file of ['stations.geojson', 'meta.json']) cpSync(join(data, file), `${out}/data/${file}`);
+}
 
 writeFileSync(`${out}/robots.txt`, 'User-agent: *\nDisallow: /\n');
 writeFileSync(`${out}/_headers`, `/*
@@ -43,4 +52,4 @@ for (const file of readdirSync(out, { recursive: true })) {
   const { size } = statSync(join(out, file));
   if (size > LIMIT) throw new Error(`${file} is ${(size / 1048576).toFixed(1)} MiB, over the 25 MiB limit`);
 }
-for (const file of readdirSync(`${out}/data`)) console.log(file, (statSync(`${out}/data/${file}`).size / 1048576).toFixed(1), 'MiB');
+for (const file of live ? [] : readdirSync(`${out}/data`)) console.log(file, (statSync(`${out}/data/${file}`).size / 1048576).toFixed(1), 'MiB');

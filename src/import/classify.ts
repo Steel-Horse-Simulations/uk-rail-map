@@ -5,7 +5,8 @@ export type Kind = 'national' | 'heritage' | 'metro' | 'tram' | 'miniature';
 export type Status = 'open' | 'construction' | 'disused' | 'removed';
 export type StationStatus = 'open' | 'construction' | 'closed';
 
-export interface LineClass { kind: Kind; status: Status }
+/** `main`: an open main line, the only track read in "light" areas. */
+export interface LineClass { kind: Kind; status: Status; main: boolean }
 
 const TRACK: Record<string, Kind> = {
   rail: 'national', narrow_gauge: 'national', preserved: 'heritage', funicular: 'heritage',
@@ -47,10 +48,11 @@ export function classifyLine(t: Tags): LineClass | null {
   if ((kind === 'national' || kind === 'metro') && isHeritage(t)) kind = 'heritage';
   // Yards, sidings, spurs, crossovers and works railways are left off the map.
   if (t.service || (s.value === 'narrow_gauge' && (t.usage === 'industrial' || t.usage === 'military'))) return null;
-  return { kind, status: s.status };
+  const main = kind === 'national' && s.status === 'open' && (t.usage === 'main' || t.highspeed === 'yes');
+  return { kind, status: s.status, main };
 }
 
-export interface StationClass { kind: Kind; status: StationStatus; stop: boolean }
+export interface StationClass { kind: Kind; status: StationStatus; halt: boolean }
 
 const STATION_VALUES = new Set(['station', 'halt', 'tram_stop']);
 
@@ -66,5 +68,5 @@ export function classifyStation(t: Tags): StationClass | null {
   else if (t.station === 'miniature' || t.miniature === 'yes') kind = 'miniature';
   else if (t.station === 'funicular' || isHeritage(t)) kind = 'heritage';
   const status: StationStatus = s.status === 'open' ? 'open' : s.status === 'construction' ? 'construction' : 'closed';
-  return { kind, status, stop: true };
+  return { kind, status, halt: value === 'halt' };
 }

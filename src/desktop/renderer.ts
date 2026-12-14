@@ -2,9 +2,11 @@
 import { AttributionControl, LngLat, Map as MapView, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
 import { buildStyle, HATCH, hatchImage } from '../map/style.ts';
 import { constrain, fitZoom } from '../map/constrain.ts';
+import { BOUNDS } from '../import/geo.ts';
 import { defaultSwitches, SWITCHES, type Switches } from '../map/layers.ts';
 import type { Bridge } from './preload.ts';
 import type { Changes } from './compare.ts';
+import { publishing } from './publish-view.ts';
 
 const bridge = (window as unknown as { railmap: Bridge }).railmap;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -28,7 +30,9 @@ const style = () => {
 };
 
 // The panel sits over the Atlantic, so the map is framed to its right.
-const HOME: [[number, number], [number, number]] = [[-10.8, 49.0], [2.4, 61]];
+const HOME: [[number, number], [number, number]] = [[-10.8, 48.8], [7.8, 61]];
+// The editor can be dragged to everywhere there is data, beyond what the website shows.
+const REACH: [[number, number], [number, number]] = [[BOUNDS[0], BOUNDS[1]], [BOUNDS[2], BOUNDS[3]]];
 const PANEL = 270;
 const MAX_ZOOM = 17;
 
@@ -39,9 +43,10 @@ const map = new MapView({
   // You can only drag towards parts of the map that are off the screen.
   transformConstrain: (centre, zoom) => {
     const { clientWidth: width, clientHeight: height } = $('map');
-    const frame = { width, height, left: $('panel').hidden ? 0 : PANEL, top: 10, bottom: 10 };
+    const left = !$('publish').hidden ? PANEL + 50 : $('panel').hidden ? 0 : PANEL;
+    const frame = { width, height, left, top: 10, bottom: 10 };
     const z = Math.min(MAX_ZOOM, Math.max(fitZoom(HOME, frame), zoom));
-    return { center: new LngLat(...constrain([centre.lng, centre.lat], z, HOME, frame)), zoom: z };
+    return { center: new LngLat(...constrain([centre.lng, centre.lat], z, REACH, frame)), zoom: z };
   },
   minZoom: 0,
   maxZoom: MAX_ZOOM,
@@ -153,3 +158,7 @@ const closeReview = async (action: () => Promise<void>) => {
 $('apply').addEventListener('click', () => closeReview(async () => { await bridge.apply(); await reload(); }));
 $('discard').addEventListener('click', () => closeReview(() => bridge.discard()));
 $('review').addEventListener('cancel', () => { void bridge.discard(); });
+
+// ---- publishing ----
+// The list covers the left of the window, so places are shown to its right.
+publishing(bridge, (at) => { map.flyTo({ center: at, zoom: 12.5, offset: [150, 0], duration: 800 }); });

@@ -11,7 +11,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", sans-serif; }
 #map { position: absolute; inset: 0; }
 
-#panel {
+#panel, #publish {
   position: absolute; top: 12px; left: 12px; bottom: 12px; width: 250px; overflow-y: auto;
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
 }
@@ -63,3 +63,28 @@ dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; ma
 
 .maplibregl-ctrl.maplibregl-ctrl-attrib, .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--soft); }
 .maplibregl-ctrl.maplibregl-ctrl-scale { background: rgba(24, 31, 38, 0.85); border-color: var(--soft); color: var(--text); }
+
+#publish { width: 300px; display: flex; flex-direction: column; overflow: hidden; }
+#publish[hidden] { display: none; }
+#publish header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; }
+#publish-note { padding: 0 14px; }
+#publish-list { flex: 1; overflow-y: auto; }
+#publish menu, #waiting menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; }
+#publish menu { padding: 10px 14px; border-top: 1px solid var(--line); }
+.area { display: flex; align-items: flex-start; gap: 9px; padding: 8px 14px; border-top: 1px solid var(--line); }
+.area > input { margin-top: 4px; }
+.area details { flex: 1; min-width: 0; }
+.area summary { cursor: pointer; }
+.area small { display: block; color: var(--soft); }
+.area ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.area li button { background: none; border: 0; padding: 2px 0; text-align: left; color: var(--accent); }
+
+#waiting {
+  position: absolute; right: 12px; bottom: 56px; width: 270px; max-height: 70vh; display: flex; flex-direction: column; padding: 12px 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+}
+#clock { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+#waiting[hidden] { display: none; }
+#waiting > * { flex: none; }
+#waiting .ticks { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 10px; }
+#waiting .every { border-bottom: 1px solid var(--line); margin-bottom: 4px; }

@@ -5,7 +5,7 @@
 import { closeSync, mkdirSync, openSync, readSync, fstatSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readPbf, type Member, type Tags } from '../src/import/pbf.ts';
-import { groundScale, project, round, simplify, unproject, type LonLat } from '../src/import/geo.ts';
+import { BOUNDS, groundScale, project, round, simplify, unproject, type LonLat } from '../src/import/geo.ts';
 import { EXTRACTS } from '../src/import/download.ts';
 
 const [downloads, waterShp] = process.argv.slice(2);
@@ -22,8 +22,14 @@ const thin = (line: LonLat[], tolerance: number): LonLat[] => {
   return out.map(unproject).map(round);
 };
 
-/** Which country a boundary relation stands for. */
+const REGIONS = ['North East England', 'North West England', 'Yorkshire and the Humber', 'East Midlands',
+  'West Midlands', 'East of England', 'South East England', 'South West England'];
+
+/** Which country or English region a boundary relation stands for. */
 function countryOf(t: Tags): string | null {
+  // England's regions are mapped as statistical areas; London is only an administrative one.
+  if (t.boundary === 'statistical' && REGIONS.includes(t.name ?? '')) return `region:${t.name}`;
+  if (t.boundary === 'administrative' && t.admin_level === '5' && t.name === 'Greater London') return 'region:London';
   if (t.boundary !== 'administrative') return null;
   const iso = t['ISO3166-2'], level = t.admin_level;
   if (iso === 'GB-ENG') return 'england';
@@ -34,6 +40,12 @@ function countryOf(t: Tags): string | null {
   if (t['ISO3166-1'] === 'IM') return 'isle-of-man';
   if (t['ISO3166-1'] === 'JE' || t['ISO3166-1'] === 'GG') return 'channel-islands';
   if (level === '6' && t['ref:INSEE']) return 'france';
+  if (level === '4' && iso?.startsWith('BE-')) return 'belgium';
+  if (level === '4' && iso?.startsWith('NL-')) return 'netherlands';
+  if (level === '4' && iso?.startsWith('DE-')) return 'germany';
+  if (level === '4' && iso?.startsWith('NO-')) return 'norway';
+  if (level === '4' && iso?.startsWith('DK-')) return 'denmark';
+  if (level === '2' && t['ISO3166-1'] === 'LU') return 'luxembourg';
   return null;
 }
 
@@ -113,6 +125,10 @@ for (const { name } of EXTRACTS) {
       return (a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0] ? !odd : odd;
     }, false);
     done.add(id);
+    // Areas wholly off the map (northern Norway) are not needed.
+    const onMap = (ring: LonLat[]) => ring.some(([x, y]) =>
+      x >= BOUNDS[0] - 1 && x <= BOUNDS[2] + 1 && y >= BOUNDS[1] - 1 && y <= BOUNDS[3] + 1);
+    if (!outer.some(onMap)) continue;
     features.push({
       type: 'Feature', properties: { country },
       geometry: { type: 'MultiPolygon', coordinates: outer.map((o) => [o, ...inner.filter((h) => inside(h[0], o))]) },
@@ -138,7 +154,7 @@ function sea(path: string): unknown[] {
     readSync(fd, head, 0, 52, pos);
     const length = head.readInt32BE(4) * 2;
     const box = [12, 20, 28, 36].map((o) => head.readDoubleLE(o));
-    if (head.readInt32LE(8) === 5 && box[0] < 5 && box[2] > -14 && box[1] < 63 && box[3] > 46) {
+    if (head.readInt32LE(8) === 5 && box[0] < 16.5 &&box[2] > -14 && box[1] < 65 && box[3] > 46) {
       const body = Buffer.alloc(length);
       readSync(fd, body, 0, length, pos + 8);
       const parts = body.readInt32LE(36), points = body.readInt32LE(40);
@@ -172,8 +188,14 @@ const write = (file: string, list: unknown[]) => {
   writeFileSync(join('assets/land', file), text);
   console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${list.length} features`);
 };
-for (const wanted of ['england', 'scotland', 'wales', 'northern-ireland', 'ireland', 'isle-of-man', 'channel-islands', 'france']) {
+for (const wanted of ['england', 'scotland', 'wales', 'northern-ireland', 'ireland', 'isle-of-man', 'channel-islands', 'france',
+  'belgium', 'netherlands', 'germany', 'luxembourg', 'norway', 'denmark']) {
   if (!features.some((f) => (f as { properties: { country: string } }).properties.country === wanted)) console.warn('MISSING ' + wanted);
 }
-write('countries.geojson', features);
+const isRegion = (f: unknown) => (f as { properties: { country: string } }).properties.country.startsWith('region:');
+const regions = (features.filter(isRegion) as { properties: { country: string }; geometry: unknown }[])
+  .map((f) => ({ type: 'Feature', properties: { region: f.properties.country.slice(7) }, geometry: f.geometry }));
+if (regions.length !== 9) console.warn(`expected 9 English regions, found ${regions.map((r) => r.properties.region).join(', ')}`);
+write('regions.geojson', regions);
+write('countries.geojson', features.filter((f) => !isRegion(f)));
 write('sea.geojson', sea(waterShp));

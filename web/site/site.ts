@@ -3,34 +3,41 @@ import { AttributionControl, LngLat, Map as MapView, Marker, NavigationControl, 
 import { buildStyle, HATCH, hatchImage } from '../../src/map/style.ts';
 import { constrain, fitZoom, type Frame } from '../../src/map/constrain.ts';
 import { defaultSwitches, SWITCHES, type SwitchId, type Switches } from '../../src/map/layers.ts';
+import { loadMap } from './data.ts';
 import { findStations, type Found } from '../../src/map/search.ts';
-import type { Mode } from '../../src/map/theme.ts';
+import { THEMES, type Mode } from '../../src/map/theme.ts';
+import { fadeEast } from './fade.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const url = (path: string) => new URL(path, location.href).href;
 
 setWorkerUrl(url('maplibre-gl-worker.mjs'));
 
-const meta = await fetch('data/meta.json', { cache: 'no-cache' }).then((r) => r.json()) as { fetched: string };
-const version = encodeURIComponent(meta.fetched);
-const data = (file: string) => url(`data/${file}`) + `?v=${version}`;
-$('updated').textContent = `Map updated ${new Date(meta.fetched).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+const published = await loadMap();
+if (published.updated !== null) {
+  $('updated').textContent = `Map updated ${new Date(published.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+}
+// MapLibre takes addresses, so the collections are handed over as local ones.
+const collection = (features: unknown[]) =>
+  URL.createObjectURL(new Blob([JSON.stringify({ type: 'FeatureCollection', features })], { type: 'application/json' }));
+const stationsUrl = collection(published.stations);
+const openLines = collection(published.lines.filter((l) => l.properties.s !== 'removed'));
+let allLines: string | undefined;
 
 const switches: Switches = { ...defaultSwitches(), ...JSON.parse(localStorage.getItem('switches') ?? '{}'), streets: false };
 let mode: Mode = localStorage.getItem('mode') === 'dark' ? 'dark' : 'light';
 document.documentElement.dataset.mode = mode;
 
-// Removed railways are a large share of the data, so they are only fetched when wanted.
-const style = () => buildStyle(mode, switches, {
+const style = () => fadeEast(buildStyle(mode, switches, {
   countries: url('land/countries.geojson'),
   sea: url('land/sea.geojson'),
-  lines: data(switches.removed ? 'lines-all.geojson' : 'lines.geojson'),
-  stations: data('stations.geojson'),
+  lines: switches.removed ? (allLines ??= collection(published.lines)) : openLines,
+  stations: stationsUrl,
   // Built by hand: URL() would escape the braces MapLibre fills in.
   glyphs: `${url('.')}fonts/{fontstack}/{range}.pbf`,
-});
+}), THEMES[mode].sea);
 
-const HOME: [[number, number], [number, number]] = [[-10.8, 49.0], [2.4, 61]];
+const HOME: [[number, number], [number, number]] = [[-10.8, 48.8], [7.8, 61]];
 const narrow = matchMedia('(max-width: 700px)');
 const MAX_ZOOM = 17;
 const panel = $('panel');
@@ -107,10 +114,11 @@ $('mode').addEventListener('click', () => {
 // ---- search ----
 interface Feature { properties: { name: string; k: string; s: string; extra?: string }; geometry: { coordinates: [number, number] } }
 let stations: Promise<Found[]> | undefined;
-const loadStations = () => stations ??= fetch(data('stations.geojson'))
+const loadStations = () => stations ??= fetch(stationsUrl)
   .then((r) => r.json())
   .then((json: { features: Feature[] }) => json.features
-    .filter((f) => !f.properties.extra && f.properties.s !== 'closed')
+    // Stations past the east edge cannot be scrolled to, so they are not offered.
+    .filter((f) => !f.properties.extra && f.properties.s !== 'closed' && f.geometry.coordinates[0] <= HOME[1][0])
     .map((f) => ({ ...f.properties, at: f.geometry.coordinates })));
 
 const query = $<HTMLInputElement>('query');

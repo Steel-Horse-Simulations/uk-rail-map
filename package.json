@@ -13,7 +13,8 @@
     "import": "npm run build && node --max-old-space-size=8192 dist/import/cli.cjs",
     "installer": "npm run build && electron-builder --win nsis --publish never",
     "web:build": "node scripts/build-web.mjs",
-    "web:preview": "npm run web:build && wrangler deploy --config wrangler.preview.jsonc"
+    "web:preview": "npm run web:build && wrangler deploy --config wrangler.preview.jsonc",
+    "web:deploy": "node scripts/build-web.mjs --live && wrangler deploy"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",

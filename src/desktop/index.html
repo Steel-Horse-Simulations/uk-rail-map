@@ -38,7 +38,21 @@
     <progress id="bar" max="1" hidden></progress>
     <p id="status" role="status"></p>
   </section>
+  <section>
+    <h2>Website</h2>
+    <button id="publish-open" class="primary">Publish…</button>
+  </section>
 </aside>
+<aside id="publish" hidden>
+  <header><h1>Publish changes</h1><button id="publish-all" title="Tick or untick every area">All</button></header>
+  <p id="publish-note" role="status"></p>
+  <div id="publish-list"></div>
+  <menu>
+    <button id="publish-close">Close</button>
+    <button id="publish-send" class="primary" disabled>Publish ticked</button>
+  </menu>
+</aside>
+<div id="waiting" hidden></div>
 <button id="expand" hidden>Show panel</button>
 
 <dialog id="review">

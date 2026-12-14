@@ -8,11 +8,19 @@ import { pipeline } from 'node:stream/promises';
 const MIRROR = 'https://download.openstreetmap.fr/extracts/europe';
 const GEOFABRIK = 'https://download.geofabrik.de/europe';
 
+const from = (server: string, light: boolean, areas: string[]) =>
+  areas.map((area) => ({ name: area.split('/').pop()!, url: `${server}/${area}-latest.osm.pbf`, light }));
+
+// "Light" areas lie beyond the French corner: only their main lines and main stations are read.
 export const EXTRACTS = [
-  ...['united_kingdom', 'ireland', 'france/bretagne', 'france/basse_normandie', 'france/haute_normandie',
-    'france/picardie', 'france/nord_pas_de_calais', 'france/ile_de_france']
-    .map((area) => ({ name: area.split('/').pop()!, url: `${MIRROR}/${area}-latest.osm.pbf` })),
-  ...['isle-of-man', 'guernsey-jersey'].map((name) => ({ name, url: `${GEOFABRIK}/${name}-latest.osm.pbf` })),
+  ...from(MIRROR, false, ['united_kingdom', 'ireland', 'france/bretagne', 'france/basse_normandie',
+    'france/haute_normandie', 'france/picardie', 'france/nord_pas_de_calais', 'france/ile_de_france']),
+  ...from(GEOFABRIK, false, ['isle-of-man', 'guernsey-jersey']),
+  ...from(MIRROR, true, ['france/champagne_ardenne', 'france/lorraine', 'france/alsace', 'belgium', 'netherlands',
+    'luxembourg', 'germany/nordrhein_westfalen', 'norway', 'denmark']),
+  ...from(GEOFABRIK, true, ['germany/rheinland-pfalz', 'germany/saarland', 'germany/niedersachsen',
+    'germany/baden-wuerttemberg', 'germany/bayern', 'germany/hessen', 'germany/thueringen',
+    'germany/schleswig-holstein', 'germany/hamburg', 'germany/bremen']),
 ];
 
 const AGENT = { 'User-Agent': 'rail-map-importer/1.0' };

@@ -4,6 +4,7 @@ import { appendFileSync, existsSync, readFileSync, rmSync, renameSync, writeFile
 import { join, normalize, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compare, type Changes } from './compare.ts';
+import { publisher } from './publish.ts';
 
 const root = join(__dirname, '..', '..');
 const data = () => join(app.getPath('userData'), 'data');
@@ -77,6 +78,21 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   serve();
   let window = createWindow();
+
+  const publish = publisher({
+    // The variables are for trying publishing against a copy of the website on this computer.
+    site: process.env.RAILMAP_SITE ?? 'https://steelhorsesimulations.app',
+    keyFile: process.env.RAILMAP_KEY_FILE ?? join(app.getPath('userData'), 'publish-key'),
+    data: data(),
+    land: join(root, 'assets', 'land'),
+  });
+  ipcMain.handle('publish:status', () => publish.status());
+  ipcMain.handle('publish:check', () => publish.check());
+  ipcMain.handle('publish:send', (_, ids) => publish.send(ids, (m) => window.webContents.send('publish:progress', m)));
+  ipcMain.handle('publish:pause', () => publish.pause());
+  ipcMain.handle('publish:resume', () => publish.resume());
+  ipcMain.handle('publish:cancel', (_, ids) => publish.cancel(ids));
+  ipcMain.handle('publish:now', (_, ids) => publish.now(ids));
 
   ipcMain.handle('data:info', () => readMeta(data()));
   ipcMain.handle('data:update', async () => {
