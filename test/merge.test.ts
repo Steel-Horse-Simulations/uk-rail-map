@@ -80,3 +80,37 @@ test('a shallow crossing keeps both lines on their real paths', () => {
     assert.ok(Math.abs(x - 0.02) < 0.0015, 'at the crossing');
   }
 });
+
+test('a branch that ends beside the line it joins comes in at a shallow angle, not in a hook', () => {
+  const main = way(eastward(56));
+  // Comes down from the north and ends 14 m short of the main line, as at a turnout on its far track.
+  const branch = way([[-2.962, 56.003], [-2.972, 56.00018], [-2.98, 56.00013]]);
+  const out = mergeWays([main, branch], new SegmentIndex());
+  assert.equal(out.length, 2);
+  const [b, a] = out[1].slice(-2);
+  assert.ok(Math.abs(a[1] - 56) < 0.00002, 'ends on the main line');
+  const angle = Math.atan2(Math.abs(b[1] - a[1]) * 111, Math.abs(b[0] - a[0]) * 62) * (180 / Math.PI);
+  assert.ok(angle < 20, `joins at ${angle.toFixed(0)} degrees`);
+});
+
+test('easing a join never leaves another line stranded', () => {
+  const main = way(eastward(56));
+  const nodes = [901, 902, 903, 904];
+  const branch = way([[-2.962, 56.003], [-2.9723, 56.00027], [-2.973, 56.00017], [-2.98, 56.00013]], nodes);
+  // Leaves the branch in the stretch that easing would otherwise take away.
+  const spur = way([[-2.9723, 56.00027], [-2.976, 56.002], [-2.979, 56.004]], [902, 905, 906]);
+  const own = new SegmentIndex();
+  const out = mergeWays([main, branch, spur], own);
+  // A later set, drawn against the first, joins what is actually there.
+  const later = mergeWays([way([[-2.9735, 56.00019], [-2.974, 55.997]])], new SegmentIndex(), [own]);
+  const metres = ([x, y]: LonLat, [a, b]: LonLat, [c, d]: LonLat) => {
+    const px = (x - a) * 62000, py = (y - b) * 111000, dx = (c - a) * 62000, dy = (d - b) * 111000;
+    const t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+    return Math.hypot(px - t * dx, py - t * dy);
+  };
+  for (const line of [out[out.length - 1], ...later]) {
+    const nearest = Math.min(...[line[0], line.at(-1)!].flatMap((end) =>
+      out.filter((o) => o !== line).flatMap((o) => o.slice(1).map((b, i) => metres(end, o[i], b)))));
+    assert.ok(nearest < 4, `stranded ${nearest.toFixed(0)} m from the rest`);
+  }
+});

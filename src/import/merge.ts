@@ -21,6 +21,10 @@ const MIN_KEPT = 160;
 const MET = 5;
 const FOLLOW = 300;
 const CELL = 128;
+/** A join is eased in over at least this far, and over this many times the gap it has to cross. */
+const EASE = 40;
+const SLOPE = 8;
+const WIDEST = 30;
 
 export class SegmentIndex {
   private cells = new Map<string, number[]>();
@@ -39,17 +43,21 @@ export class SegmentIndex {
     }
   }
 
+  /** How much has been added so far, for searching only what came before. */
+  get mark() { return this.segments.length; }
+
   addLine(line: XY[]) {
     for (let i = 1; i < line.length; i++) this.add(line[i - 1], line[i]);
   }
 
   /** Nearest point within `radius`, optionally only on segments heading the same way. */
-  nearest(p: XY, radius: number, heading?: number): { point: XY; distance: number } | null {
+  nearest(p: XY, radius: number, heading?: number, before = Infinity): { point: XY; distance: number } | null {
     let best: { point: XY; distance: number } | null = null;
     const s = this.segments;
     for (let x = Math.floor((p[0] - radius) / CELL); x <= Math.floor((p[0] + radius) / CELL); x++) {
       for (let y = Math.floor((p[1] - radius) / CELL); y <= Math.floor((p[1] + radius) / CELL); y++) {
         for (const at of this.cells.get(`${x},${y}`) ?? []) {
+          if (at >= before) continue;
           const dx = s[at + 2] - s[at], dy = s[at + 3] - s[at + 1];
           if (heading !== undefined) {
             let turn = Math.abs(Math.atan2(dy, dx) - heading) % Math.PI;
@@ -138,9 +146,53 @@ function smooth(flags: boolean[], value: boolean, min: number) {
   }
 }
 
+const between = (a: XY, b: XY) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+/** How far back along `line` from point `from` it takes to cover `distance`, but no further than `least`. */
+function back(line: XY[], from: number, distance: number, least: number) {
+  let i = from;
+  for (let walked = 0; i > least && walked < distance; i--) walked += between(line[i], line[i - 1]);
+  return i;
+}
+
+/**
+ * The last point of a run is where it has been joined to its neighbour, often
+ * straight across the gap between two tracks, which draws a hook. This takes
+ * the run back a little and brings it in at a shallow angle instead.
+ */
+function ease(run: XY[], scale: number, near: (p: XY, heading?: number) => { point: XY; distance: number } | null,
+  free: (stretch: XY[]) => boolean): XY[] {
+  const last = run.length - 2;
+  if (last < 1) return run;
+  const gap = between(run[last], run[last + 1]) * scale;
+  // A wider jump than between two tracks is not a hook.
+  if (gap < 1.5 || gap > WIDEST) return run;
+  // As far back as asked, or less where the two have not yet come alongside that far out.
+  for (let length = Math.max(EASE, SLOPE * gap) / scale; length >= (2 * gap) / scale; length *= 0.7) {
+    const at = back(run, last, length, 1);
+    let removed = 0;
+    for (let i = at; i < last; i++) removed += between(run[i], run[i + 1]);
+    if (removed < length * 0.95 || !free(run.slice(at))) continue;
+    // Only track that was running alongside may be taken off: nothing that has gone its own way.
+    if (run.slice(at, last + 1).some((p) => (near(p)?.distance ?? Infinity) * scale > gap * 1.5 + 5)) continue;
+    const from = run[back(run, at, EASE / scale, 0)], a = run[at];
+    const size = between(from, a);
+    if (!size) continue;
+    const dx = (a[0] - from[0]) / size, dy = (a[1] - from[1]) / size;
+    // Only where the two run much the same way: a real turn is left as it is.
+    const beside = near(a, Math.atan2(dy, dx));
+    if (!beside) continue;
+    const join = near([beside.point[0] + dx * length, beside.point[1] + dy * length]);
+    const ahead = join && (join.point[0] - a[0]) * dx + (join.point[1] - a[1]) * dy > 0;
+    if (!join || !ahead || between(join.point, run[last + 1]) > length) continue;
+    return [...run.slice(0, at + 1), join.point];
+  }
+  return run;
+}
+
 /** The parts of one chain that are not already drawn. */
 function uncovered(line: XY[], against: SegmentIndex[], scale: number, atStation: (p: XY) => boolean,
-  dead: (p: XY) => boolean): XY[][] {
+  dead: (p: XY) => boolean): { run: XY[]; head: boolean; tail: boolean }[] {
   const step = STEP / scale;
   const radius = (p: XY) => (atStation(p) ? AT_STATION : PARALLEL) / scale;
   // An end at buffer stops must not be joined across to the track beside it.
@@ -188,23 +240,22 @@ function uncovered(line: XY[], against: SegmentIndex[], scale: number, atStation
     return [...tail.slice(0, keep), hit.point];
   };
 
-  const runs: XY[][] = [];
+  const runs: { run: XY[]; head: boolean; tail: boolean }[] = [];
   for (let i = 0; i < points.length;) {
     if (covered[i]) { i++; continue; }
     let j = i;
     while (j < points.length && !covered[j]) j++;
-    const run = points.slice(i, j);
+    let run = points.slice(i, j);
     // A stub left over at the end of a covered stretch is noise.
     const stub = (i > 0 || j < points.length) && run.length * STEP < MIN_COVERED / 2;
     if (!stub) {
       // At the track's own ends, only join up if it really does carry on.
       const joinStart = i === 0 && !deadStart ? reach(points[0]) : null;
       const joinEnd = j === points.length && !deadEnd ? reach(points[points.length - 1]) : null;
-      if (i > 0) run.unshift(...follow(i, -1).reverse());
-      else if (joinStart) run.unshift(joinStart.point);
-      if (j < points.length) run.push(...follow(j - 1, 1));
-      else if (joinEnd) run.push(joinEnd.point);
-      if (run.length > 1) runs.push(run);
+      const head = i > 0 ? follow(i, -1).reverse() : joinStart ? [joinStart.point] : [];
+      const tail = j < points.length ? follow(j - 1, 1) : joinEnd ? [joinEnd.point] : [];
+      run = [...head, ...run, ...tail];
+      if (run.length > 1) runs.push({ run, head: head.length > 0, tail: tail.length > 0 });
     }
     i = j;
   }
@@ -236,13 +287,77 @@ export function mergeWays(ways: Way[], own: SegmentIndex, against: SegmentIndex[
     })
     .sort((a, b) => b.length - a.length);
 
-  const out: LonLat[][] = [];
+  // This set's own lines, kept apart until their joins have been eased.
+  const built = new SegmentIndex();
+  const pieces: { run: XY[]; head: boolean; tail: boolean; scale: number; line: XY[]; mark: number }[] = [];
   for (const { xy, scale } of chains) {
-    for (const run of uncovered(xy, [own, ...against], scale, atStation, dead)) {
-      const line = simplify(run, 3 / scale);
-      own.addLine(line);
-      out.push(line.map(unproject));
+    for (const piece of uncovered(xy, [built, own, ...against], scale, atStation, dead)) {
+      const line = simplify(piece.run, 3 / scale);
+      pieces.push({ ...piece, scale, line, mark: built.mark });
+      built.addLine(line);
     }
   }
-  return out;
+  easeJoins(pieces, [own, ...against], built, atStation);
+  for (const { line } of pieces) own.addLine(line);
+  return pieces.map(({ line }) => line.map(unproject));
+}
+
+/**
+ * Eases the hooks once every line exists, so that no stretch another line ends
+ * on is taken away. Latest first: a branch moves before the line it joins.
+ */
+function easeJoins(pieces: { run: XY[]; head: boolean; tail: boolean; scale: number; line: XY[]; mark: number }[],
+  others: SegmentIndex[], built: SegmentIndex, atStation: (p: XY) => boolean) {
+  const ends = new Map<string, { p: XY; of: number }[]>();
+  const key = (x: number, y: number) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+  const note = (of: number) => {
+    const { line } = pieces[of];
+    for (const p of [line[0], line[line.length - 1]]) {
+      const list = ends.get(key(p[0], p[1]));
+      if (list) list.push({ p, of }); else ends.set(key(p[0], p[1]), [{ p, of }]);
+    }
+  };
+  pieces.forEach((_, i) => note(i));
+
+  for (let n = pieces.length - 1; n >= 0; n--) {
+    const { run, head, tail, scale, mark } = pieces[n];
+    const reach = 4 / scale;
+    /** Whether no other line ends along this stretch, short of where it already meets its neighbour. */
+    const free = (stretch: XY[]) => {
+      const foot = stretch[stretch.length - 1];
+      for (let i = 1; i < stretch.length; i++) {
+        const a = stretch[i - 1], b = stretch[i];
+        for (let x = Math.floor((Math.min(a[0], b[0]) - reach) / CELL); x <= Math.floor((Math.max(a[0], b[0]) + reach) / CELL); x++) {
+          for (let y = Math.floor((Math.min(a[1], b[1]) - reach) / CELL); y <= Math.floor((Math.max(a[1], b[1]) + reach) / CELL); y++) {
+            for (const { p, of } of ends.get(`${x},${y}`) ?? []) {
+              const line = pieces[of].line;
+              // An end since moved by easing no longer counts.
+              if (of === n || (p !== line[0] && p !== line[line.length - 1])) continue;
+              if (distanceTo(p, a, b) <= reach && between(p, foot) > reach / 2) return false;
+            }
+          }
+        }
+      }
+      return true;
+    };
+    const beside = (p: XY, heading?: number) => {
+      const r = ((atStation(p) ? AT_STATION : PARALLEL) * 1.5) / scale;
+      let best = built.nearest(p, r, heading, mark);
+      for (const index of others) {
+        const hit = index.nearest(p, r, heading);
+        if (hit && (!best || hit.distance < best.distance)) best = hit;
+      }
+      return best;
+    };
+    let drawn = tail ? ease(run, scale, beside, free) : run;
+    if (head) drawn = ease([...drawn].reverse(), scale, beside, free).reverse();
+    pieces[n].line = simplify(drawn, 3 / scale);
+    note(n);
+  }
+}
+
+function distanceTo(p: XY, a: XY, b: XY) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2)) : 0;
+  return between(p, [a[0] + t * dx, a[1] + t * dy]);
 }

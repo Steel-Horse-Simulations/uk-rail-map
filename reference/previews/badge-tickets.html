@@ -30,6 +30,67 @@ const rect = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height=
 const plain = rect(0, 0, 240, 140, '#8d6bd1') + `<text x="100" y="86" font-size="44" font-weight="700" fill="#fff" text-anchor="middle" font-family="system-ui">★</text>` + star;
 
 // The two custom pictures, made by the owner; kept in reference/badges.
+// Rough drawings for cities, standing in until the owner's pictures arrive.
+const box = (x, y, w, h, fill, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+const oval = (cx, cy, rx, ry, fill, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`;
+const shape = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const line = (d, colour, width) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ink = 'stroke="#111" stroke-width="2" stroke-linejoin="round"';
+const sky = box(0, 0, 240, 140, '#52b8f2');
+const grass = shape('M0 110 Q70 96 130 110 T240 106 V140 H0Z', '#57b847', ink);
+const water = box(0, 108, 240, 32, '#1767c4') + line('M26 120 h16 M90 126 h18 M160 118 h16 M196 128 h14', '#9fd0ff', 2);
+const CITY_ART = {
+  London: sky + water + box(64, 40, 26, 70, '#c9b48f', ink) + box(150, 40, 26, 70, '#c9b48f', ink) +
+    shape('M62 40 L77 18 L92 40Z M148 40 L163 18 L178 40Z', '#4a5568', ink) + box(90, 56, 60, 7, '#2f80c9', ink) + box(16, 92, 208, 8, '#2f80c9', ink) +
+    line('M18 92 Q48 82 64 48 M176 48 Q192 82 222 92', '#2f80c9', 4) + box(72, 60, 10, 14, '#24303f') + box(158, 60, 10, 14, '#24303f'),
+  Birmingham: sky + grass + shape('M62 66 Q70 40 112 46 Q150 36 166 62 L184 50 Q196 70 178 86 L172 114 H158 L154 92 L106 94 L100 114 H86 L82 88 Q60 84 62 66Z', '#8a5a2b', ink) +
+    shape('M66 58 Q40 58 40 80 Q42 100 62 96 L80 80Z', '#8a5a2b', ink) + line('M52 60 Q34 52 36 34 M70 56 Q84 46 80 30', '#f4ead0', 6) + oval(52, 74, 4, 4, '#111') + line('M184 56 q16 -8 12 -26', '#8a5a2b', 5),
+  Manchester: sky + grass + oval(96, 44, 26, 20, '#eaf6ff', ink) + oval(136, 40, 24, 22, '#eaf6ff', ink) + oval(120, 78, 50, 34, '#f5c518', ink) +
+    shape('M112 45 Q102 78 112 111 H126 Q116 78 126 45Z M142 49 Q134 78 144 107 L156 102 Q150 76 156 56Z', '#1c1c1c') + oval(74, 74, 20, 20, '#1c1c1c') + oval(68, 70, 4, 5, '#fff') + line('M68 56 Q58 40 48 42 M82 55 Q84 36 74 30', '#111', 3),
+  Liverpool: sky + box(92, 96, 50, 44, '#d8d2c4', ink) + box(104, 84, 26, 12, '#d8d2c4', ink) +
+    shape('M118 46 Q96 14 56 18 Q70 26 62 30 Q76 36 70 42 Q88 48 92 60 L112 66Z', '#3f9d7a', ink) + shape('M128 46 Q150 14 188 20 Q174 28 182 32 Q168 36 174 44 Q156 48 150 60 L134 66Z', '#3f9d7a', ink) +
+    shape('M110 52 Q110 30 128 30 Q142 30 140 44 L152 46 L138 52 Q140 76 130 84 H112 Q104 68 110 52Z', '#4fb48d', ink) + oval(130, 40, 3, 3, '#111') + line('M150 48 q4 14 -6 20', '#2c6b46', 4),
+  Leeds: sky + line('M34 116 H206', '#7a4a22', 9) + shape('M84 42 L86 16 L104 30 Q120 24 136 30 L154 16 L156 42 Q170 70 154 98 Q138 116 120 116 Q96 114 86 98 Q70 70 84 42Z', '#9a6b3f', ink) +
+    oval(102, 52, 17, 17, '#fff', ink) + oval(138, 52, 17, 17, '#fff', ink) + oval(104, 53, 7, 7, '#111') + oval(136, 53, 7, 7, '#111') + shape('M120 62 L111 74 L120 84 L129 74Z', '#f5a623', ink) + oval(120, 100, 20, 12, '#d9b98c'),
+  Sheffield: box(0, 0, 240, 140, '#2b2f45') + shape('M52 20 H112 L104 66 H60Z', '#6d7687', ink) + line('M82 20 V2', '#6d7687', 6) + shape('M104 26 Q136 30 134 104 H122 Q122 46 100 40Z', '#ffb000') +
+    shape('M92 104 H178 L168 132 H102Z', '#5a6272', ink) + oval(135, 105, 40, 8, '#ff7a00') + line('M150 90 l18 -20 M158 98 l30 -10 M118 90 l-22 -12 M146 82 l6 -26', '#ffe066', 3),
+  Bristol: sky + water + shape('M0 76 L42 64 L58 140 H0Z M240 72 L190 64 L176 140 H240Z', '#57b847', ink) + box(44, 34, 14, 56, '#c9b48f', ink) + box(176, 34, 14, 56, '#c9b48f', ink) +
+    box(36, 84, 162, 6, '#4a5568', ink) + line('M12 82 L50 36 Q116 106 184 36 L228 80', '#333', 3) + line('M78 66 V84 M100 76 V84 M132 76 V84 M156 66 V84', '#333', 1.5) +
+    oval(118, 34, 20, 24, '#e8443a', ink) + oval(118, 34, 7, 24, '#ffd23f') + line('M104 50 L114 64 M132 50 L122 64', '#333', 1.5) + box(112, 62, 12, 8, '#8a5a2b', ink),
+  Newcastle: sky + water + box(28, 62, 24, 50, '#d8c49a', ink) + box(188, 62, 24, 50, '#d8c49a', ink) + line('M44 104 Q120 -22 196 104', '#3f9d5a', 9) + line('M50 104 Q120 14 190 104', '#3f9d5a', 4) +
+    line('M70 68 V88 M95 48 V88 M120 42 V88 M145 48 V88 M170 68 V88 M58 86 L70 68 L95 72 L120 42 L145 72 L170 68 L182 86', '#2e7a44', 2.5) + box(10, 86, 220, 8, '#3f9d5a', ink),
+  York: sky + grass + box(56, 52, 28, 62, '#e6d5ab', ink) + box(152, 52, 28, 62, '#e6d5ab', ink) + shape('M84 66 L118 42 L152 66 V114 H84Z', '#efe1bd', ink) +
+    shape('M56 52 V40 L62 48 L70 36 L78 48 L84 40 V52Z M152 52 V40 L158 48 L166 36 L174 48 L180 40 V52Z', '#e6d5ab', ink) + oval(118, 70, 13, 13, '#3a5a8c', ink) +
+    shape('M106 114 V98 Q118 84 130 98 V114Z', '#6b4a2b', ink) + line('M70 66 V98 M166 66 V98', '#3a5a8c', 7),
+  Nottingham: sky + grass + oval(52, 60, 30, 36, '#2f8a3a', ink) + box(47, 92, 10, 22, '#7a4a22', ink) + line('M160 22 Q214 66 160 110', '#7a4a22', 6) + line('M160 22 V110', '#f4f4f4', 1.5) +
+    line('M96 66 H190', '#5a3a1a', 3.5) + shape('M190 59 L206 66 L190 73Z', '#888', ink) + shape('M96 66 L82 56 H94 L104 66 L94 76 H82Z', '#e8443a', ink) +
+    shape('M80 46 Q102 6 128 42 L152 46 Q130 56 76 50Z', '#3f7d2e', ink) + line('M112 28 Q132 4 158 8', '#e8443a', 5),
+  Aberdeen: sky + grass + box(30, 66, 52, 52, '#aeb7c2', ink) + box(154, 62, 56, 56, '#aeb7c2', ink) + box(82, 50, 72, 68, '#c6ced8', ink) +
+    shape('M26 66 L56 42 L86 66Z M150 62 L182 38 L214 62Z', '#4a5568', ink) + box(100, 22, 36, 28, '#c6ced8', ink) + shape('M96 22 L118 4 L140 22Z', '#4a5568', ink) + oval(118, 36, 9, 9, '#fff', ink) +
+    line('M44 80 v12 M66 80 v12 M44 100 v10 M66 100 v10 M98 64 v14 M118 64 v14 M138 64 v14 M170 76 v12 M194 76 v12 M170 98 v10 M194 98 v10', '#2f4a68', 7) + box(108, 94, 20, 24, '#6b4a2b', ink),
+  Dundee: sky + water + shape('M36 88 H196 L178 116 H56Z', '#1c1c1c', ink) + line('M44 98 H188', '#d8a63f', 4) + line('M36 88 L14 72', '#6b4a2b', 4) +
+    line('M70 88 V20 M118 88 V12 M164 88 V24', '#6b4a2b', 4) + line('M54 36 H86 M50 56 H90 M100 30 H136 M96 52 H140 M150 40 H178 M146 60 H182', '#6b4a2b', 2.5) +
+    line('M14 72 L70 20 L118 12 L164 24 L196 88', '#333', 1) + box(104, 70, 30, 18, '#f4ead0', ink),
+  Cardiff: box(0, 0, 240, 70, '#f4f4f4') + box(0, 70, 240, 70, '#2f9e44') + shape('M64 96 Q40 84 46 62 L32 68 L42 52 Q56 68 78 74 Q86 56 104 54 L86 18 Q112 30 118 24 Q124 38 136 30 Q138 46 134 56 Q150 54 154 40 Q150 24 168 22 L180 10 L180 26 L200 34 L184 40 L198 50 L176 48 Q172 66 152 74 L166 96 L178 112 H156 L142 90 L116 90 L100 112 H80 L96 88 L90 82 Q78 96 64 96Z', '#d62828', ink) + oval(174, 32, 3, 3, '#fff'),
+  Swansea: sky + water + shape('M50 112 Q70 82 118 86 Q166 78 186 112Z', '#8b8172', ink) + shape('M102 88 L108 34 H132 L138 88Z', '#fff', ink) + box(105, 58, 30, 11, '#e8443a') +
+    box(106, 22, 28, 13, '#ffe066', ink) + shape('M104 22 L120 8 L136 22Z', '#1c1c1c', ink) + line('M142 26 L190 14 M142 32 L192 40 M98 26 L54 14', '#fff3b0', 4) + box(115, 72, 10, 14, '#24303f'),
+  Belfast: sky + water + line('M42 108 V36 M86 108 V36 M36 38 H92', '#f2b705', 10) + line('M132 108 V20 M188 108 V20 M124 22 H196', '#f2b705', 12) +
+    line('M64 40 V72 M160 24 V66', '#333', 1.5) + box(58, 72, 12, 8, '#e8443a', ink) + box(152, 66, 16, 10, '#2f80c9', ink) + box(24, 106, 192, 8, '#8b8f98', ink),
+  Dublin: sky + water + box(14, 76, 30, 34, '#b9a98a', ink) + box(196, 76, 30, 34, '#b9a98a', ink) + line('M32 88 Q120 30 208 88', '#f8f8f8', 8) + line('M32 74 Q120 14 208 74', '#f8f8f8', 4) +
+    line('M56 62 V76 M78 52 V66 M100 46 V60 M140 46 V60 M162 52 V66 M184 62 V76', '#f8f8f8', 2.5) + line('M92 48 V34 Q120 6 148 34 V48', '#333', 2.5) + box(114, 14, 12, 12, '#ffe066', ink),
+  Cork: sky + grass + '<g transform="translate(0 14)">' + box(96, 56, 46, 58, '#b5523b', ink) + box(119, 56, 23, 58, '#e6d5ab', ink) + box(104, 38, 30, 18, '#d8c49a', ink) + oval(119, 72, 11, 11, '#fff', ink) + line('M119 72 V65 M119 72 H125', '#111', 2) +
+    shape('M108 38 Q119 18 130 38Z', '#3f9d7a', ink) + line('M119 26 V14', '#333', 2.5) + shape('M100 12 Q116 0 134 11 L148 4 L144 18 L134 14 Q118 24 100 12Z', '#f2b705', ink) + oval(108, 11, 2, 2, '#111') + box(112, 94, 14, 20, '#6b4a2b', ink) + '</g>',
+  Brighton: sky + water + box(22, 76, 196, 9, '#c9b48f', ink) + line('M40 86 V122 M68 86 V122 M96 86 V122 M124 86 V122 M152 86 V122 M180 86 V122 M208 86 V122', '#4a5568', 4) + box(96, 54, 70, 22, '#fff', ink) +
+    shape('M104 54 Q131 18 158 54Z', '#2fb5a8', ink) + line('M131 36 V24', '#333', 2) + oval(56, 52, 24, 24, 'none', 'stroke="#e8443a" stroke-width="4"') + line('M56 28 V76 M32 52 H80 M39 35 L73 69 M73 35 L39 69', '#e8443a', 2),
+  Bath: sky + box(20, 92, 200, 48, '#d8c49a', ink) + box(40, 96, 160, 34, '#4f9e8a', ink) + line('M56 108 h18 M110 118 h22 M160 106 h18', '#bfe8dc', 2) + shape('M36 44 L120 16 L204 44Z', '#efe1bd', ink) +
+    box(40, 44, 160, 9, '#e6d5ab', ink) + box(52, 53, 13, 39, '#efe1bd', ink) + box(88, 53, 13, 39, '#efe1bd', ink) + box(139, 53, 13, 39, '#efe1bd', ink) + box(175, 53, 13, 39, '#efe1bd', ink),
+  Galway: sky + grass + water.replace('y="108"', 'y="108"') + shape('M50 98 H178 Q170 122 146 122 H76 Q56 118 50 98Z', '#1c1c1c', ink) + line('M112 98 V14', '#6b4a2b', 4) +
+    shape('M116 18 Q166 40 172 88 H116Z', '#b5332b', ink) + shape('M107 30 L60 88 H107Z', '#c94a32', ink) + line('M50 98 L28 76', '#6b4a2b', 3.5),
+};
+// The marker tells ticket() this is a picture, so it has no tear line.
+const city = (name) => '<!-- <image -->' + CITY_ART[name];
+const CITIES = Object.keys(CITY_ART);
+
 const picture = (file) => `<image href="../badges/${file}" x="8" y="8" width="224" height="124" preserveAspectRatio="xMidYMin slice"/>`;
 const coo = picture('highlands.png');
 const viaduct = picture('west-highlands.png');
@@ -74,6 +135,7 @@ function locked(art, name, progress, how) {
   return `<figure>${ticket(grey + shadow + (how === 'lock' ? padlock : ''), 230, '#8b98a3')}<figcaption><b>${name}</b><br>${progress}</figcaption></figure>`;
 }
 document.getElementById('all').innerHTML =
+  `<h2>City badges: rough drawings until your pictures arrive</h2><div class="row">${CITIES.map((c) => fig(ticket(city(c), 200), c)).join('')}</div>` +
   `<h2>First ferry</h2><div class="row">${fig(ticket(picture('ferry.png'), 300), 'First ferry')}${fig(ticket(picture('ferry.png'), 120), 'Small')}</div>` +
   `<h2>First trip abroad</h2><div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 300), c)).join('')}</div>` +
   `<div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 120), c)).join('')}</div>` +

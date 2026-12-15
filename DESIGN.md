@@ -474,6 +474,16 @@ mode), invite links, usernames and login. Tracking and friends come later.
 - First trip abroad: the picture flies the flag of the country that first
   trip abroad by train reached.
   Abroad means outside the UK (England is not abroad from Scotland).
+- City badges count the city and its suburbs. Pictures agreed: Birmingham
+  (Bullring bull), Manchester and Salford (worker bee), Liverpool (Liver Bird),
+  Leeds (owl), Sheffield (molten steel), Bristol (suspension bridge and
+  balloon), Newcastle (Tyne Bridge), York (Minster), Nottingham (Robin Hood),
+  Aberdeen (granite buildings), Dundee (RRS Discovery).
+- London has four, by kind of travel: main terminus stations, Underground, DLR
+  and trams, everything else. Pictures: Tower Bridge, Big Ben, red double-decker
+  bus, Tube train.
+  Pairing: terminus stations Big Ben, Underground Tube train, DLR and trams
+  Tower Bridge, everything else the bus.
 - A line or route counts as done when all of it has been travelled, whether
   or not the train stopped everywhere.
 - No record of past journeys to bring in.

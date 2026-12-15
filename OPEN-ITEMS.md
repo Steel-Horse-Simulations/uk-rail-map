@@ -89,6 +89,13 @@ map extension is finished:
     along it.
 14. Near Kearsney, north of Dover: a loop-shaped hook at the junction.
 
+Hooks (faults 1, 4, 9, 10, 14) fixed in the import on 15 December 2026, awaiting
+the owner's look; not yet in the test site, installer or real website. A detector
+counts about 2,700 hook-shaped bends before and 800 after (590 and 210 in the
+UK and Ireland). Those left include ones where easing would strand another line,
+such as one south of Glasgow Central. Rungs, missing or false track and jagged
+curves are still to do.
+
 ## Germany, Netherlands, Belgium, Luxembourg and Norway
 
 - Added to the app and the test website (main lines and main stations only).
@@ -183,3 +190,38 @@ legal advice; the ICO's guidance could not be read directly). To do:
   using the map on different phones.
 - Fewer than 20 devices are expected to use the Android app, so Google's free
   developer account is enough.
+
+## City badges (proposed, not yet agreed)
+
+Glasgow and Edinburgh are done. Each counts the city and its suburbs. The owner
+will collect pictures; prompts come later.
+
+- England: Bath (Roman Baths), Birmingham (Bullring bull), Bradford (City Hall
+  clock tower), Brighton (Palace Pier), Bristol (suspension bridge and balloons),
+  Cambridge (punting), Canterbury (pilgrim), Carlisle (castle), Chelmsford (early
+  radio mast), Chester (Eastgate Clock), Chichester (Market Cross), Colchester
+  (Roman soldier), Coventry (Lady Godiva), Derby (ram), Doncaster (green express
+  steam engine), Durham (cathedral above the river), Ely (eel), Exeter (quayside),
+  Gloucester (tall ships in the docks), Hereford (Hereford cow), Hull (Humber
+  Bridge), Lancaster (Ashton Memorial), Leeds (owl), Leicester (fox), Lichfield
+  (three spires), Lincoln (Lincoln Imp), Liverpool (Liver Bird), London (Tower
+  Bridge), Manchester and Salford (worker bee), Milton Keynes (concrete cows),
+  Newcastle (Tyne Bridge), Norwich (canary), Nottingham (Robin Hood), Oxford
+  (Radcliffe Camera), Peterborough (cathedral), Plymouth (Smeaton's Tower),
+  Portsmouth (Spinnaker Tower), Preston (Harris building), Salisbury (spire),
+  Sheffield (molten steel), Southampton (ocean liner), Southend (pier train),
+  St Albans (clock tower), Stoke-on-Trent (bottle kilns), Sunderland (Roker
+  lighthouse), Truro (Cornish pasty), Wakefield (rhubarb), Winchester (Round
+  Table), Wolverhampton (wolf), Worcester (swans), York (Minster)
+- Scotland: Aberdeen (dolphin), Dundee (RRS Discovery), Dunfermline (abbey),
+  Inverness (castle by the river), Perth (Stone of Destiny), Stirling (Wallace
+  Monument)
+- Wales: Bangor (pier), Cardiff (red dragon), Newport (Transporter Bridge),
+  Swansea (Mumbles lighthouse), Wrexham (Pontcysyllte aqueduct)
+- Northern Ireland: Belfast (yellow shipyard cranes), Bangor (marina), Derry
+  (Peace Bridge), Lisburn (linen loom), Newry (Craigmore viaduct)
+- Ireland: Dublin (Ha'penny Bridge), Cork (Shandon bell tower), Limerick (King
+  John's Castle), Galway (red-sailed hooker boat), Waterford (cut glass),
+  Kilkenny (castle)
+- Left out for having no railway station: Ripon, Wells, St Davids, St Asaph,
+  Armagh
