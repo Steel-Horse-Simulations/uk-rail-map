@@ -128,6 +128,25 @@ scratchpad):
   300 m, e.g. Liverpool James Street) because they snap to the nearest track and
   the tracks changed. Worth a look.
 
+Third pass, 15 December 2026 (before and after pictures `faults-*.png` in the
+scratchpad; the new data is in the computer app's data folder only, old data in
+`%APPDATA%\\Rail Map\\data-before-faults`; not in the test site, installer or real website):
+
+- 7 Inverness: the two lines now join 25 m before the station dot instead of both
+  running into it (also done at any terminus where two lines come in from the same
+  side). A small change.
+- 10 Glasgow south: the small U hook at the lower left is gone. A different small
+  hook on the north-south line further left remains.
+- 12 and 13 Coquelles: both square-ended strands now taper into the main line.
+- 5 Waverley: the dead-end stub is REAL bay-platform track (about 100 m), keep it. The kink is an invented ~50 m connector where the import merges the north platform line with the main line (raw tracks run alongside for ~900 m); fix in merge after the station fix, queued.
+- 8 East of Inverness: NOT fixed, way to draw it now CONFIRMED (join at both ends, X as a crossing; queued after the station fix). Owner says one line joins the other, runs alongside it a bit, then leaves; the two must be connected at the join and at the leave (the X seen in faults-east-inverness.png is where they swap sides). Needs a confirmed way to draw it.
+- 2 Camelon, 6 Newcraighall: nothing to fix in this data.
+- Hook detector: 556 before, 248 now (UK and Ireland 158 before, 116 now).
+- Stations: none lost by name. Stations that moved more than 30 m: 150 before this
+  pass, now 21 (largest are in Germany and Belgium, e.g. Crailsheim 568 m).
+- Cause of the wide hooks: easing a join only worked for gaps up to 30 m; it now
+  copes with gaps up to 90 m, and with track that was running alongside within 30 m.
+
 ## Germany, Netherlands, Belgium, Luxembourg and Norway
 
 - Added to the app and the test website (main lines and main stations only).
@@ -227,3 +246,33 @@ legal advice; the ICO's guidance could not be read directly). To do:
 ## Capital city and RhB badges (owner wants these after the UK ones)
 - Which capitals: only those inside the mapped area (e.g. London, Edinburgh, Cardiff, Belfast, Dublin, Paris, Brussels, Amsterdam, Copenhagen, Oslo, Bern ...) or every European capital?
 - RhB lines: one ticket per named line (Albula, Bernina, Arosa, Landquart-Davos, Engadine ...) or per scenic route (Glacier Express, Bernina Express)? Does the badge need the whole line ridden?
+
+## Bridge and crossing markers (PC app only)
+- Owner wants to mark where one track goes over another, so routes do not change line there. Hidden on the website and Android app.
+- Confirmed: click the crossing point with a Bridge tool; marked manually (no automatic marking); saved in the shared map data, hidden, so the Android app can route with them. Was open: whether the marks are saved with the map data the website uses (hidden) or only in the PC app. This belongs to a later step, not built yet.
+
+Station fix, 15 December 2026 (new data in the computer app's data folder only; the data before
+this fix is in `%APPDATA%\Rail Map\data-before-station-fix`; not in the test site, installer or real website):
+
+- Cause of stations jumping 100 to 300 m (Liverpool James Street, Earlestown, Heathrow T2&3,
+  Hither Green, Crystal Palace, Watford Junction, Helsby, Shipley, Virginia Water, Crailsheim,
+  Neunkirchen, Dortmund and others): `lowerPlatforms` in `src/import/levels.ts` moved a station
+  to where a second line crosses its own, up to 300 m away, and cut the line back to it. Once
+  track joined up better there were many more such crossings, and most were just other
+  junctions. It is now limited to 100 m. `moveToEnds` was not the cause and is unchanged.
+- Against the raw OSM station positions (UK and Ireland, 2,763 stations with a raw node): more than
+  30 m away 166 before the rungs work, 168 before this fix, 151 now; more than 100 m 42, 54, 35.
+  Only two are more than 30 m worse than before the rungs work (Liverpool Central 3 to 42 m,
+  St Pancras 33 to 63 m); 13 are better. The 142 that remain over 30 m are mostly stations drawn
+  at the end of their platforms, which is intended.
+- The station count of 15,436 rising to 15,454 was not duplicates: main station dots are 15,201 in
+  every version. The difference is second-level platform dots, which were disappearing when dots
+  moved (now 15,557 including platform dots and name points).
+- Not done: the remaining 142 stations over 30 m, and continental stations (not compared with raw).
+
+## Mockups made 2026-12-15 (website sign-in and settings, the accounts page and PC services and routes approved; the rest still being reviewed)
+- reference/previews/website-signin-settings.html: sign-in, signed in with no invite, invite link, used invite, signed-out message, settings page (heritage and disused off by default, dashed ring for yet to open, privacy note, Google only contacted on pressing the button).
+- reference/previews/website-badges-profile.html: profile totals, milestone tickets with progress, earned and greyed place badges using the pictures received so far.
+- reference/previews/pc-services-routes.html: adding a service, finding a route, and the Bridge tool (PC app only; markers hidden in the shared map data).
+- reference/previews/android-screens.html: map, station sheet, adding a journey in a phone frame.
+- All wording, layouts and figures are examples. The owner has not approved any of them.
