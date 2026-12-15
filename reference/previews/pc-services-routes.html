@@ -1,0 +1,93 @@
+<!doctype html><meta charset="utf-8"><title>PC app: services, routes and the Bridge tool (mockup)</title><style>
+body{margin:0;background:#10161c;color:#e8eef4;font:14px system-ui;width:1180px;padding:0}
+h2{margin:0;padding:14px 16px 8px;font-size:15px;color:#e8eef4}
+.sc{position:relative;width:1180px;height:640px;background:#243A4C;overflow:hidden;margin-bottom:6px}
+.p{position:absolute;background:#1a2027;border:1px solid #38424d;border-radius:10px;padding:12px}
+.b{display:inline-block;padding:6px 11px;margin-right:6px;border:1px solid #44505c;border-radius:6px;background:#27303a}
+.on{background:#4C8DFF;border-color:#4C8DFF;color:#fff}
+h3{margin:0 0 8px;font-size:12px;color:#93a1af}
+label{display:flex;justify-content:space-between;align-items:center;margin:7px 0;gap:10px}
+.s{border:1px solid #44505c;border-radius:6px;padding:4px 9px;min-width:150px;background:#212a33}
+li{list-style:none;padding:6px 0;border-bottom:1px solid #2c3641;display:flex;justify-content:space-between;gap:8px}
+ul{margin:0;padding:0}a{color:#7fb0ff}
+svg.m{position:absolute;inset:0}
+.n{fill:#D5DEE6;font-size:13px;text-anchor:middle}.t{fill:#fff;font-size:13px}
+.ck{display:inline-block;width:13px;height:13px;border:1.5px solid #7fb0ff;border-radius:3px;margin-right:7px;vertical-align:-2px}
+.ck.y{background:#4C8DFF;border-color:#4C8DFF}
+.dim{color:#93a1af}.ex{background:#fff3c4;color:#6b5400;border-radius:5px;padding:1px 6px;font-size:11px;margin-left:6px}
+</style>
+
+<h2>A. Adding a service <span class="ex">mockup, not approved</span></h2>
+<div class="sc" style="height:780px">
+<svg class="m" width="1180" height="780">
+<path d="M40 560 C250 520 330 430 470 400 L560 345 L660 340 L760 320 C880 270 980 230 1100 205" stroke="#4C8DFF" stroke-width="7" fill="none"/>
+<path d="M470 400 C520 480 600 560 640 640" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<path d="M560 345 C600 260 640 200 700 110" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<g stroke="#4C8DFF" stroke-width="3" fill="#fff"><circle cx="250" cy="505" r="8"/><circle cx="470" cy="400" r="8"/><circle cx="660" cy="340" r="8"/><circle cx="760" cy="320" r="8"/><circle cx="1100" cy="205" r="8"/></g>
+<text x="250" y="532" class="n">Station A</text><text x="470" y="428" class="n">Station B</text><text x="660" y="366" class="n">Station C</text><text x="1100" y="232" class="n">Station E</text>
+<text x="420" y="300" class="t">The chosen sections are highlighted</text>
+</svg>
+<div class="p" style="left:14px;top:14px"><span class="b">Routes</span><span class="b on">Services</span><span class="b">Operators</span><span class="b">Bridges</span></div>
+<div class="p" style="right:14px;top:14px;width:360px"><h3>NEW SERVICE</h3>
+<label>Operator<span class="s">ScotRail ▾</span></label>
+<label>Service type<span class="s">Local ▾</span></label>
+<div class="dim" style="font-size:12px;margin:-2px 0 6px">Starts as the operator's default type. Change it for this service if needed.</div>
+<label>Route<span class="s">Highland Main Line ▾</span></label>
+<h3 style="margin-top:12px">SECTIONS USED</h3>
+<ul><li><span><span class="ck y"></span>Perth to Pitlochry</span></li><li><span><span class="ck y"></span>Pitlochry to Aviemore</span></li><li><span><span class="ck y"></span>Aviemore to Inverness</span></li><li><span><span class="ck"></span>Inverness to Wick (not used)</span></li></ul>
+<h3 style="margin-top:12px">STOPS</h3>
+<ul><li><span><span class="ck y"></span>Perth</span></li><li><span><span class="ck"></span>Dunkeld and Birnam</span><span class="dim">passed</span></li><li><span><span class="ck y"></span>Pitlochry</span></li><li><span><span class="ck y"></span>Aviemore</span></li><li><span><span class="ck y"></span>Inverness</span></li></ul>
+<label style="margin-top:12px">Name<span class="s" style="min-width:210px">ScotRail Perth to Inverness</span></label>
+<div class="dim" style="font-size:12px">Named automatically from the operator and end stations.</div>
+<label>Route number<span class="s">optional</span></label>
+<label><span><span class="ck"></span>Rare service (hidden behind a toggle)</span></label>
+<div style="margin-top:8px"><span class="b on">Add service</span><span class="b">Copy and change</span></div></div>
+</div>
+
+<h2>B. Finding a route <span class="ex">mockup, not approved</span></h2>
+<div class="sc">
+<svg class="m" width="1180" height="640">
+<path d="M60 520 C260 500 330 430 470 400 L560 345 L660 340 L760 320 C880 270 980 230 1100 205" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<path d="M470 400 L560 345 L660 340" stroke="#4C8DFF" stroke-width="8" fill="none"/>
+<path d="M660 340 C620 280 560 240 500 200" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<path d="M300 150 C400 220 560 330 700 450" stroke="#9AAAB8" stroke-width="5" fill="none"/>
+<path d="M60 520 C260 500 330 430 470 400" stroke="#4C8DFF" stroke-width="8" fill="none"/>
+<circle cx="60" cy="520" r="9" fill="#fff" stroke="#4C8DFF" stroke-width="4"/><circle cx="660" cy="340" r="9" fill="#fff" stroke="#4C8DFF" stroke-width="4"/>
+<text x="60" y="548" class="n">From</text><text x="690" y="368" class="n">To</text>
+<g><circle cx="580" cy="288" r="12" fill="#1a2027" stroke="#ffb454" stroke-width="2"/><path d="M572 290 Q580 280 588 290" fill="none" stroke="#ffb454" stroke-width="2"/></g>
+<text x="606" y="238" class="t" style="fill:#ffb454">Bridge: no line change</text><text x="606" y="256" class="t" style="fill:#ffb454">here for the route</text>
+</svg>
+<div class="p" style="left:14px;top:14px"><span class="b">Routes</span><span class="b">Services</span><span class="b">Operators</span><span class="b">Bridges</span>&nbsp;&nbsp;<span class="b on">Find a route</span></div>
+<div class="p" style="right:14px;top:14px;width:360px"><h3>FIND A ROUTE</h3>
+<label>From<span class="s">Station A ▾</span></label>
+<label>To<span class="s">Station C ▾</span></label>
+<label>Via<span class="s dim">optional</span></label>
+<label>Using<span class="s">Any service ▾</span></label>
+<div style="margin:8px 0"><span class="b on">Find</span></div>
+<h3 style="margin-top:12px">RESULT</h3>
+<ul><li><span><b>Station A to Station C</b></span><span>84 miles</span></li>
+<li><span class="dim">Station A, B, C (3 stops)</span></li>
+<li><span class="dim">Services: Operator X, direct</span></li></ul>
+<div class="dim" style="font-size:12px;margin-top:10px">A crossing marked with the Bridge tool is never used to change line, so the route cannot take a silly shortcut through it. The route steps are only an example.</div>
+</div>
+</div>
+
+<h2>C. The Bridge tool: marking where one track goes over another <span class="ex">mockup, not approved</span></h2>
+<div class="sc">
+<svg class="m" width="1180" height="640">
+<path d="M40 380 C250 360 430 340 600 320 L1100 250" stroke="#9AAAB8" stroke-width="6" fill="none"/>
+<path d="M360 140 C440 240 520 300 600 320 C700 340 780 460 860 600" stroke="#9AAAB8" stroke-width="6" fill="none"/>
+<circle cx="600" cy="320" r="26" fill="none" stroke="#4C8DFF" stroke-width="2" stroke-dasharray="5 4"/>
+<g><circle cx="600" cy="320" r="13" fill="#1a2027" stroke="#ffb454" stroke-width="2.5"/><path d="M591 323 Q600 311 609 323" fill="none" stroke="#ffb454" stroke-width="2.5"/></g>
+<text x="600" y="274" class="n" style="font-size:14px">Click the crossing</text>
+<text x="575" y="372" class="n" style="fill:#ffb454;text-anchor:end">Bridge: no connection here</text>
+</svg>
+<div class="p" style="left:14px;top:14px"><span class="b on">Done editing</span>&nbsp;&nbsp;<span class="b">Select</span><span class="b">Draw line</span><span class="b">Redraw stretch</span><span class="b">Split</span><span class="b">Add station</span><span class="b">Delete</span><span class="b on">Bridge</span>&nbsp;&nbsp;<span class="b">↶ Undo</span><span class="b">↷ Redo</span></div>
+<div class="p" style="right:14px;top:82px;width:330px"><h3>BRIDGES (2)</h3><ul>
+<li><span>Crossing east of Inverness</span><a>Remove</a></li>
+<li><span>Crossing near Station C</span><a>Remove</a></li></ul>
+<p class="dim" style="margin:10px 0 0">Choose the Bridge tool and click the crossing. The two lines stay separate there, and routes cannot change line at that point. Click it again to remove it.</p></div>
+<div class="p" style="left:14px;bottom:14px;width:620px"><h3>WHERE THE MARKERS LIVE</h3>
+<div class="dim">Saved in the shared map data, hidden and never drawn, so the Android app uses them when it finds routes. The bridge symbol is shown in the computer app only. The website shows nothing and ignores them. Marked by hand, not by the import.</div></div>
+</div>
+<p class="dim" style="padding:0 16px 16px;margin:0">Mockup only. Services and routes follow DESIGN.md section 5. The screen layouts, route result and wording are examples, not decisions.</p>

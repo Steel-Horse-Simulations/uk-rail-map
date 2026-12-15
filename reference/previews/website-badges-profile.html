@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8"><title>Website: badges and profile (mockup)</title><style>
+body{margin:0;background:#1a2027;color:#1d2630;font:14px system-ui;padding:18px;width:1120px}
+h2{color:#e8eef4;font-size:15px;margin:0 0 8px}
+.note{color:#93a1af;font-size:12px;margin:6px 0 0}
+.win{background:#fff;border-radius:10px;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #d5dde5}
+.bar b{font-size:17px;white-space:nowrap}
+.btn{border:1px solid #c3ccd6;border-radius:7px;padding:7px 12px;background:#fff;white-space:nowrap}
+.go{background:#2F6FE0;border-color:#2F6FE0;color:#fff}
+.pad{padding:18px 22px 22px}
+h3{margin:22px 0 10px;font-size:13px;color:#6b7885;letter-spacing:.04em}
+.tiles{display:flex;gap:12px}
+.tile{flex:1;border:1px solid #d5dde5;border-radius:9px;padding:12px 14px}
+.tile b{font-size:26px;display:block}.tile span{color:#6b7885;font-size:12px}
+.cards{display:flex;gap:16px}
+.card{flex:1;border:1px solid #d5dde5;border-radius:10px;padding:12px;text-align:center}
+.card .name{font-weight:600;margin-top:6px}
+.bar2{height:8px;border-radius:4px;background:#e3e9ef;margin:8px 0 4px;overflow:hidden}.bar2 i{display:block;height:100%;background:#2F6FE0}
+.small{color:#6b7885;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.t{text-align:center}.t svg{display:block;margin:0 auto}.t .name{font-weight:600;margin-top:2px}
+.sel{display:inline-block;border:1px solid #c3ccd6;border-radius:7px;padding:5px 10px;margin-left:8px;font-weight:400}
+.tag{display:inline-block;background:#fff3c4;color:#6b5400;border-radius:5px;padding:1px 6px;font-size:11px;margin-left:6px}
+</style>
+<div id="app"></div>
+<script>
+const TICKET='M8 8 H232 V54 A16 16 0 0 0 232 86 V132 H8 V86 A16 16 0 0 0 8 54 Z';
+let n=0;
+const picture=(f)=>`<image href="../badges/${f}" x="8" y="8" width="224" height="124" preserveAspectRatio="xMidYMin slice"/>`;
+function ticket(art,width,edge='#fff',grey=false){
+  const id='t'+n++;
+  const body=grey?`<filter id="g${id}"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#g${id})">${art}</g><rect width="240" height="140" fill="#fff" opacity=".35"/>`:art;
+  return `<svg width="${width}" viewBox="0 0 240 140"><clipPath id="${id}"><path d="${TICKET}"/></clipPath><g clip-path="url(#${id})">${body}</g><path d="${TICKET}" fill="none" stroke="${grey?'#aab4be':edge}" stroke-width="3"/></svg>`;
+}
+const station=(c)=>picture('stations.png')+`<text x="169.7" y="72.6" font-size="12" font-weight="800" fill="#1c2f6b" text-anchor="middle" font-family="system-ui">${c}</text>`;
+const milepost=(m)=>picture('distance.png')+`<path d="M192 110 V93 Q192 83 207 83 Q222 83 222 93 V110 Z" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/><g font-family="system-ui" font-weight="800" fill="#111" text-anchor="middle"><text x="207" y="99" font-size="10">${m}</text><text x="207" y="107" font-size="6">MILES</text></g>`;
+const roofSign=(c)=>picture('operators.png')+`<path d="M92 8 V16 M148 8 V16" stroke="#111" stroke-width="1.6"/><rect x="78" y="16" width="84" height="22" rx="3" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/><text x="120" y="31" font-family="system-ui" font-weight="800" font-size="11" fill="#1c2f6b" text-anchor="middle">${c} OPERATORS</text>`;
+const BRONZE='#c07a45',SILVER='#c3cdd5',GOLD='#e9bb3e';
+const placeTicket=(file,name,sub,earned)=>`<div class="t">${ticket(picture(file),170,'#fff',!earned)}<div class="name">${name}</div><div class="small">${sub}</div></div>`;
+const milestone=(art,edge,title,level,count,next,pct,nextText)=>`<div class="card">${ticket(art,210,edge)}<div class="name">${title}</div><div class="small">${level}</div><div class="bar2"><i style="width:${pct}%"></i></div><div class="small">${count} so far. ${nextText}</div></div>`;
+document.getElementById('app').innerHTML=`
+<h2>Your profile: badges and totals</h2>
+<div class="win">
+<div class="bar"><b>SHS Rail Map</b><span style="flex:1"></span><span class="btn">☾</span><span class="btn">example_one</span></div>
+<div class="pad">
+<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:20px">example_one</b><div class="small">Joined 14 Dec 2026</div></div>
+<div>Percentages of <span class="sel">The UK ▾</span></div></div>
+
+<h3>YOUR TOTALS</h3>
+<div class="tiles">
+<div class="tile"><b>137</b><span>stations visited (4.9% of the UK)</span></div>
+<div class="tile"><b>42</b><span>stations passed through</span></div>
+<div class="tile"><b>842 miles</b><span>of track travelled (6.1% of the UK)</span></div>
+<div class="tile"><b>4</b><span>operators used</span></div>
+</div>
+
+<h3>MILESTONES <span class="tag">example figures</span></h3>
+<div class="cards">
+${milestone(station(100),SILVER,'Stations visited','Silver earned (100)',137,250,Math.round((137-100)/150*100),'Gold at 250.')}
+${milestone(milepost('500'),SILVER,'Distance travelled','Silver earned (500 miles)',842,1000,Math.round((842-500)/500*100),'Gold at 1,000 miles.')}
+${milestone(roofSign(3),BRONZE,'Operators used','Bronze earned (3)',4,5,50,'Silver at 5.')}
+</div>
+<div class="small" style="margin-top:8px">Bronze, silver and gold show in the ticket's edge colour. The number is written on the picture by the app.</div>
+
+<h3>PLACES AND SPECIAL BADGES <span class="tag">example: pictures are the ones received so far</span></h3>
+<div class="grid">
+${placeTicket('highlands.png','Highlands','Earned 3 Mar 2027',true)}
+${placeTicket('west-highlands.png','West Highlands','Earned 4 Mar 2027',true)}
+${placeTicket('fife.png','Fife','Earned 19 Apr 2027',true)}
+${placeTicket('settle-carlisle.png','Settle to Carlisle','Earned 2 Jun 2027',true)}
+${placeTicket('ferry.png','First ferry','Earned 8 Jun 2027',true)}
+${placeTicket('cornwall.png','Cornwall','4 of 38 stations',false)}
+${placeTicket('sea-wall.png','Sea Wall','Not travelled yet',false)}
+${placeTicket('under-the-sea.png','Under the Sea','Not travelled yet',false)}
+${placeTicket('aberdeen.png','Aberdeen','2 of 4 stations',false)}
+${placeTicket('skye.png','Skye','Not travelled yet',false)}
+</div>
+<div class="small" style="margin-top:10px">Earned badges are in colour. Unearned ones are greyed with progress. A badge stays earned when a new station opens, and shows what is left to visit. Friends you have accepted can see your badges.</div>
+</div></div>
+<p class="note">Mockup only. Nothing here is approved. The layout, wording and all figures are examples.</p>`;
+</script>

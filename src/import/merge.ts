@@ -26,17 +26,20 @@ const CELL = 128;
 /** A join is eased in over at least this far, and over this many times the gap it has to cross. */
 const EASE = 40;
 const SLOPE = 8;
-const WIDEST = 30;
+const WIDEST = 90;
 /** A hook is no longer than this. */
-const HOOK = 45;
+const HOOK = 90;
 
 export class SegmentIndex {
   private cells = new Map<string, number[]>();
   private segments: number[] = [];
+  /** Which line each segment belongs to, where that is told. */
+  private owners: number[] = [];
 
-  add(a: XY, b: XY) {
+  add(a: XY, b: XY, owner = -1) {
     const at = this.segments.length;
     this.segments.push(a[0], a[1], b[0], b[1]);
+    this.owners[at / 4] = owner;
     const x1 = Math.floor(Math.max(a[0], b[0]) / CELL), y1 = Math.floor(Math.max(a[1], b[1]) / CELL);
     for (let x = Math.floor(Math.min(a[0], b[0]) / CELL); x <= x1; x++) {
       for (let y = Math.floor(Math.min(a[1], b[1]) / CELL); y <= y1; y++) {
@@ -71,8 +74,29 @@ export class SegmentIndex {
     return out.sort((p, q) => p - q);
   }
 
-  addLine(line: XY[]) {
-    for (let i = 1; i < line.length; i++) this.add(line[i - 1], line[i]);
+  addLine(line: XY[], owner = -1) {
+    for (let i = 1; i < line.length; i++) this.add(line[i - 1], line[i], owner);
+  }
+
+  /** The nearest point within `radius` on each line other than `skip`, nearest line first. */
+  nearOthers(p: XY, radius: number, skip: number): { point: XY; distance: number; owner: number }[] {
+    const best = new Map<number, { point: XY; distance: number; owner: number }>();
+    const s = this.segments;
+    for (let x = Math.floor((p[0] - radius) / CELL); x <= Math.floor((p[0] + radius) / CELL); x++) {
+      for (let y = Math.floor((p[1] - radius) / CELL); y <= Math.floor((p[1] + radius) / CELL); y++) {
+        for (const at of this.cells.get(`${x},${y}`) ?? []) {
+          const owner = this.owners[at / 4];
+          if (owner === skip) continue;
+          const dx = s[at + 2] - s[at], dy = s[at + 3] - s[at + 1], len2 = dx * dx + dy * dy;
+          const t = len2 ? Math.max(0, Math.min(1, ((p[0] - s[at]) * dx + (p[1] - s[at + 1]) * dy) / len2)) : 0;
+          const point: XY = [s[at] + t * dx, s[at + 1] + t * dy];
+          const distance = Math.hypot(point[0] - p[0], point[1] - p[1]);
+          const had = best.get(owner);
+          if (distance <= radius && (!had || distance < had.distance)) best.set(owner, { point, distance, owner });
+        }
+      }
+    }
+    return [...best.values()].sort((a, b) => a.distance - b.distance);
   }
 
   /** Nearest point within `radius`, optionally only on segments heading the same way. */
@@ -185,8 +209,8 @@ function back(line: XY[], from: number, distance: number, least: number) {
  * straight across the gap between two tracks, which draws a hook. This takes
  * the run back a little and brings it in at a shallow angle instead.
  */
-function ease(run: XY[], scale: number, near: (p: XY, heading?: number) => { point: XY; distance: number } | null,
-  free: (stretch: XY[]) => boolean, past = false): XY[] {
+function ease(run: XY[], scale: number, near: (p: XY, heading?: number, wide?: number) => { point: XY; distance: number } | null,
+  free: (stretch: XY[]) => boolean, past = false, alongside: (p: XY) => number = () => PARALLEL): XY[] {
   if (run.length < 3) return run;
   const gap = between(run[run.length - 2], run[run.length - 1]) * scale;
   // A wider jump than a hook is a real turn.
@@ -206,20 +230,20 @@ function ease(run: XY[], scale: number, near: (p: XY, heading?: number) => { poi
     while (past && at < last && !free(run.slice(at))) at++;
     if (at >= last || !free(run.slice(at))) continue;
     // Only track that was running alongside may be taken off: nothing that has gone its own way.
-    if (run.slice(at, last + 1).some((p) => (near(p)?.distance ?? Infinity) * scale > gap * 1.5 + 5)) continue;
+    if (run.slice(at, last + 1).some((p) => (near(p, undefined, gap * 3)?.distance ?? Infinity) * scale > Math.max(gap * 1.5 + 5, alongside(p)))) continue;
     const from = run[back(run, at, EASE / scale, 0)], a = run[at];
     const size = between(from, a);
     if (!size) continue;
     const dx = (a[0] - from[0]) / size, dy = (a[1] - from[1]) / size;
     // Only where the two run much the same way: a real turn is left as it is.
-    const beside = near(a, Math.atan2(dy, dx));
+    const beside = near(a, Math.atan2(dy, dx), gap * 3);
     if (!beside) continue;
-    const join = near([beside.point[0] + dx * length, beside.point[1] + dy * length]);
+    const join = near([beside.point[0] + dx * length, beside.point[1] + dy * length], undefined, gap * 3);
     const ahead = join && (join.point[0] - a[0]) * dx + (join.point[1] - a[1]) * dy > 0;
     if (!join || !ahead || between(join.point, run[last + 1]) > length) continue;
     return [...run.slice(0, at + 1), join.point];
   }
-  if (!past) return ease(given, scale, near, free, true);
+  if (!past) return ease(given, scale, near, free, true, alongside);
   // A hook at the end of a line that another line carries on from: the hook is the
   // way the data joins the two, so the line is stopped where the other starts.
   const stop = back(run, last, HOOK / scale, 1);
@@ -400,8 +424,10 @@ function easeJoins(pieces: { run: XY[]; head: boolean; tail: boolean; scale: num
       }
       return true;
     };
-    const beside = (p: XY, heading?: number) => {
-      const r = ((atStation(p) ? AT_STATION : PARALLEL) * 1.5) / scale;
+    /** Platform tracks at a station lie further from the line than plain track does. */
+    const alongside = (p: XY) => (atStation(p) ? AT_STATION : PARALLEL);
+    const beside = (p: XY, heading?: number, wide = 0) => {
+      const r = Math.max(((atStation(p) ? AT_STATION : PARALLEL) * 1.5), wide) / scale;
       let best = built.nearest(p, r, heading, mark);
       for (const index of others) {
         const hit = index.nearest(p, r, heading);
@@ -409,9 +435,9 @@ function easeJoins(pieces: { run: XY[]; head: boolean; tail: boolean; scale: num
       }
       return best;
     };
-    let drawn = tail ? ease(run, scale, beside, free) : run;
+    let drawn = tail ? ease(run, scale, beside, free, false, alongside) : run;
     if (head) {
-      const back = [...drawn].reverse(), moved = ease(back, scale, beside, free);
+      const back = [...drawn].reverse(), moved = ease(back, scale, beside, free, false, alongside);
       if (moved !== back) drawn = moved.reverse();
     }
     // Left as it was unless eased, since other lines may already end on it.
@@ -440,4 +466,130 @@ function distanceTo(p: XY, a: XY, b: XY) {
   const dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy;
   const t = len2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2)) : 0;
   return between(p, [a[0] + t * dx, a[1] + t * dy]);
+}
+
+/** Two lines run into a station's dot from the same side, and meet there in a V. */
+const BACK = 120;
+const JOIN = 25;
+const NEARNESS = 3;
+const SAME_SIDE = (60 * Math.PI) / 180;
+
+/** The point `distance` back from the last point of `line`, and the index of the vertex after it; null if the line is shorter. */
+function pointBack(line: XY[], distance: number): { at: XY; next: number } | null {
+  let walked = 0;
+  for (let k = line.length - 1; k > 0; k--) {
+    const length = between(line[k], line[k - 1]);
+    if (walked + length >= distance) {
+      const along = (distance - walked) / length;
+      return { at: [line[k][0] + (line[k - 1][0] - line[k][0]) * along, line[k][1] + (line[k - 1][1] - line[k][1]) * along], next: k };
+    }
+    walked += length;
+  }
+  return null;
+}
+
+/**
+ * At a terminus the platform tracks are merged into a few lines that all run
+ * to the station's dot. Where two of them come in from the same side, one is
+ * brought into the other a little before the station, so they join there
+ * instead of both ending at the dot.
+ */
+export function closeVs<L extends { coords: LonLat[] }>(lines: L[], atStation: (p: XY) => boolean) {
+  const xy = lines.map((l) => l.coords.map(project) as XY[]);
+  const ends = new Map<string, { line: number; atEnd: boolean }[]>();
+  const key = (p: XY) => `${Math.floor(p[0] / CELL)},${Math.floor(p[1] / CELL)}`;
+  /** The line with its dot last. */
+  const toDot = (line: number, atEnd: boolean) => (atEnd ? xy[line] : [...xy[line]].reverse());
+  xy.forEach((c, line) => {
+    for (const atEnd of [true, false]) {
+      const p = atEnd ? c[c.length - 1] : c[0];
+      const list = ends.get(key(p));
+      if (list) list.push({ line, atEnd }); else ends.set(key(p), [{ line, atEnd }]);
+    }
+  });
+  const heading = (c: XY[], scale: number) => {
+    let k = c.length - 2;
+    while (k > 0 && between(c[c.length - 1], c[k]) * scale < 15) k--;
+    return Math.atan2(c[k][1] - c[c.length - 1][1], c[k][0] - c[c.length - 1][0]);
+  };
+  const done = new Set<string>();
+  xy.forEach((c, i) => {
+    for (const atEnd of [true, false]) {
+      const own = toDot(i, atEnd), p = own[own.length - 1], scale = groundScale(lines[i].coords[0][1]);
+      if (own.length < 3 || done.has(`${i}${atEnd}`) || !atStation(p)) continue;
+      const mate = (ends.get(key(p)) ?? []).find((e) => e.line !== i && !done.has(`${e.line}${e.atEnd}`)
+        && xy[e.line].length > 2 && between(toDot(e.line, e.atEnd).at(-1)!, p) * scale < NEARNESS);
+      if (!mate) continue;
+      const other = toDot(mate.line, mate.atEnd);
+      let turn = Math.abs(heading(own, scale) - heading(other, scale)) % (2 * Math.PI);
+      if (turn > Math.PI) turn = 2 * Math.PI - turn;
+      if (turn > SAME_SIDE) continue;
+      // This line leaves its own way BACK metres from the dot and meets the other JOIN metres from it.
+      const from = pointBack(own, BACK / scale), to = pointBack(other, JOIN / scale);
+      if (!from || !to || between(from.at, to.at) * scale > BACK * 1.5) continue;
+      const kept = [...own.slice(0, from.next), from.at, to.at];
+      lines[i].coords = (atEnd ? kept : [...kept].reverse()).map(unproject);
+      xy[i] = atEnd ? kept : [...kept].reverse();
+      done.add(`${i}${atEnd}`); done.add(`${mate.line}${mate.atEnd}`);
+    }
+  });
+}
+
+const equal = (a: XY, b: XY) => a[0] === b[0] && a[1] === b[1];
+/** A line's end this close to another line is meant to be on it. */
+const TOUCH = 2;
+/** Closer than this to a vertex of the other line, the end is put on that vertex. */
+const AT_VERTEX = 0.3;
+
+/**
+ * Where a line starts or ends on another line, within a couple of metres, the
+ * other line gets a vertex exactly there and the end is moved onto it, so that
+ * the two really share a point: a junction, not two lines that nearly touch.
+ */
+export function joinTouching<L extends { coords: LonLat[] }>(lines: L[]) {
+  const xy = lines.map((l) => l.coords.map(project) as XY[]);
+  const index = new SegmentIndex();
+  xy.forEach((c, i) => index.addLine(c, i));
+  const scales = lines.map((l) => groundScale(l.coords[0][1]));
+  /** Lines changed, so that the rest keep their coordinates to the last digit. */
+  const changed = new Set<number>();
+  /** Which end of a line, if either, is at this point. */
+  const endAt = (c: XY[], p: XY, scale: number) =>
+    between(c[0], p) * scale < AT_VERTEX ? 0 : between(c[c.length - 1], p) * scale < AT_VERTEX ? c.length - 1 : -1;
+  lines.forEach((_, i) => {
+    for (const atEnd of [false, true]) {
+      const c = xy[i], at = atEnd ? c.length - 1 : 0, scale = scales[i];
+      const hits = index.nearOthers(c[at], TOUCH / scale, i);
+      // Ends that already meet this one end to end, and lines it lies along.
+      const ends = hits.filter((h) => endAt(xy[h.owner], h.point, scales[h.owner]) >= 0);
+      const along = hits.find((h) => endAt(xy[h.owner], h.point, scales[h.owner]) < 0);
+      if (!along) {
+        if (ends.length) {
+          const mate = xy[ends[0].owner];
+          if (!equal(c[at], mate[endAt(mate, ends[0].point, scales[ends[0].owner])])) { c[at] = mate[endAt(mate, ends[0].point, scales[ends[0].owner])]; changed.add(i); }
+        }
+        continue;
+      }
+      const other = xy[along.owner];
+      let vertex = other.find((q) => between(q, along.point) * scale < AT_VERTEX);
+      if (!vertex) {
+        let best = 1, nearest = Infinity;
+        for (let k = 1; k < other.length; k++) {
+          const d = distanceTo(along.point, other[k - 1], other[k]);
+          if (d < nearest) { nearest = d; best = k; }
+        }
+        vertex = along.point;
+        other.splice(best, 0, vertex);
+        changed.add(along.owner);
+      }
+      if (!equal(c[at], vertex)) { c[at] = vertex; changed.add(i); }
+      // Lines that end here too are brought onto the same point.
+      for (const h of ends) {
+        const o = xy[h.owner];
+        const k = endAt(o, h.point, scales[h.owner]);
+        if (!equal(o[k], vertex)) { o[k] = vertex; changed.add(h.owner); }
+      }
+    }
+  });
+  for (const i of changed) lines[i].coords = xy[i].map(unproject);
 }

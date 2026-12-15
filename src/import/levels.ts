@@ -23,7 +23,14 @@ function crossing(a: XY, b: XY, c: XY, d: XY): XY | null {
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [a[0] + t * rx, a[1] + t * ry] : null;
 }
 
-/** The crossing of two lines nearest to `at`, with the segment of the first it is on. */
+/**
+ * How far from the station a crossing may be and still count as the platforms underneath it.
+ * Further out it is another junction: a dot dragged that far (up to 300 m, once track joined up
+ * better) was off its platforms, and the line was cut back to it.
+ */
+const UNDER = 100;
+
+/** The crossing of two lines nearest to `at` within UNDER metres, with the segment of the first it is on. */
 function meeting(own: LonLat[], other: LonLat[], at: LonLat) {
   const a = own.map(project), b = other.map(project);
   let best: { point: LonLat; segment: number; away: number } | null = null;
@@ -32,7 +39,7 @@ function meeting(own: LonLat[], other: LonLat[], at: LonLat) {
       const hit = crossing(a[i - 1], a[i], b[j - 1], b[j]);
       if (!hit) continue;
       const point = unproject(hit), away = metres(point, at);
-      if (away < 300 && (!best || away < best.away)) best = { point, segment: i, away };
+      if (away < UNDER && (!best || away < best.away)) best = { point, segment: i, away };
     }
   }
   return best;

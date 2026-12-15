@@ -602,3 +602,5 @@ Badge details (owner): tapping or clicking a badge turns the ticket to show, ins
 Totals pictures (owner): the owner will get four new cartoon pictures for the profile totals boxes (stations visited, stations passed through, miles of track travelled, operators used); prompts written 2026-12-15, square, plain pale background.
 Mockup review (owner, 2026-12-15): the website accounts page mockup (reference/previews/website-accounts.html) is good (approved as a direction).
 Mockup review (owner, 2026-12-15): the PC app services and routes mockup (pc-services-routes.html) is good (approved as a direction). The owner is getting a small bridge icon made for the Bridge tool.
+Mockup review (owner, 2026-12-15): the Android app screens mockup (android-screens.html) is good (approved as a direction).
+Bridge icon (owner): picture received, an old stone arch bridge with a steam train on top and a track passing underneath, cut to a transparent circle at reference/badges/bridge-icon.png (512 by 512) for the PC app Bridge tool.

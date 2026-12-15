@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chain, mergeWays, SegmentIndex, type Way } from '../src/import/merge.ts';
-import { lengthMetres, type LonLat } from '../src/import/geo.ts';
+import { readFileSync } from 'node:fs';
+import { chain, closeVs, joinTouching, mergeWays, SegmentIndex, type Way } from '../src/import/merge.ts';
+import { buildLines } from '../src/import/rail.ts';
+import { lengthMetres, project, groundScale, type LonLat } from '../src/import/geo.ts';
 
 // About 1.1 m of latitude per 0.00001 degrees; about 0.62 m of longitude at 56 north.
 let next = 1;
@@ -133,4 +135,118 @@ test('a hook turning off a line that another carries on from is cut, not drawn',
   const out = mergeWays([lower, upper], new SegmentIndex());
   const longest = Math.max(...out.map((l) => lengthMetres(l)));
   assert.ok(longest > 1000);
+});
+
+test('two lines running into a station dot from the same side join a little before it', () => {
+  const dot: LonLat = [-2.99, 56];
+  const lines = [
+    { coords: [[-3, 56], [-2.995, 56], dot] as LonLat[] },
+    // Comes in from the same side, 90 m to the north, and meets the first at the dot.
+    { coords: [[-3, 56.0008], [-2.9975, 56.0004], [-2.9945, 56.0001], dot] as LonLat[] },
+  ];
+  closeVs(lines, () => true);
+  const last = (l: { coords: LonLat[] }) => l.coords[l.coords.length - 1];
+  const brought = lines.filter((l) => last(l)[0] !== dot[0] || last(l)[1] !== dot[1]);
+  assert.equal(brought.length, 1, 'exactly one line stops short of the dot');
+  assert.ok(last(brought[0])[0] < -2.9903, 'and joins the other before the dot');
+  assert.ok(lines.some((l) => last(l)[0] === dot[0] && last(l)[1] === dot[1]), 'the other still reaches the dot');
+});
+
+test('lines meeting end to end at a station dot are left alone', () => {
+  const dot: LonLat = [-2.99, 56];
+  const lines = [
+    { coords: [[-3, 56], [-2.995, 56], dot] as LonLat[] },
+    { coords: [dot, [-2.985, 56], [-2.98, 56]] as LonLat[] },
+  ];
+  closeVs(lines, () => true);
+  assert.deepEqual(lines[0].coords[2], dot);
+  assert.deepEqual(lines[1].coords[0], dot);
+});
+
+test('lines meeting away from a station are left alone', () => {
+  const dot: LonLat = [-2.99, 56];
+  const lines = [
+    { coords: [[-3, 56], [-2.995, 56], dot] as LonLat[] },
+    { coords: [[-3, 56.0008], [-2.9975, 56.0004], [-2.9945, 56.0001], dot] as LonLat[] },
+  ];
+  closeVs(lines, () => false);
+  assert.deepEqual(lines[1].coords[3], dot);
+});
+
+const same = (a: LonLat, b: LonLat) => a[0] === b[0] && a[1] === b[1];
+
+test('a line ending a metre off another gets a shared point on it', () => {
+  const main = { coords: [[-3, 56], [-2.99, 56], [-2.98, 56]] as LonLat[] };
+  // Starts 1 m north of the main line, partway along a segment.
+  const spur = { coords: [[-2.985, 56.00001], [-2.985, 56.001]] as LonLat[] };
+  joinTouching([main, spur]);
+  assert.equal(main.coords.length, 4, 'the main line gains a vertex');
+  assert.ok(main.coords.some((p) => same(p, spur.coords[0])), 'the spur starts on a vertex of the main line');
+  assert.ok(Math.abs(spur.coords[0][1] - 56) < 1e-6, 'and that vertex is on the main line');
+});
+
+test('a line carrying on across another meets both at one point', () => {
+  const main = { coords: [[-3, 56], [-2.98, 56]] as LonLat[] };
+  // One line ends 1 m off the main line and the next starts where that one ends.
+  const first = { coords: [[-2.99, 56.002], [-2.99, 56.00001]] as LonLat[] };
+  const second = { coords: [[-2.99, 56.00001], [-2.99, 55.998]] as LonLat[] };
+  joinTouching([main, first, second]);
+  const at = first.coords[1];
+  assert.ok(same(at, second.coords[0]), 'the two lines share their end');
+  assert.ok(main.coords.some((p) => same(p, at)), 'and the main line has a vertex there too');
+});
+
+test('a line ending a few metres from another is left alone', () => {
+  const main = { coords: [[-3, 56], [-2.98, 56]] as LonLat[] };
+  const spur = { coords: [[-2.99, 56.001], [-2.99, 56.00005]] as LonLat[] }; // about 6 m short
+  joinTouching([main, spur]);
+  assert.equal(main.coords.length, 2);
+  assert.equal(spur.coords[1][1], 56.00005);
+});
+
+/** Where a line's end turns sharply within its last 75 m, for the ends inside a box of the map. */
+function hooks(lines: LonLat[][], box: [number, number, number, number]) {
+  const found: LonLat[] = [];
+  for (const line of lines) {
+    for (const end of [line, [...line].reverse()]) {
+      const p = end[end.length - 1];
+      if (p[0] < box[0] || p[0] > box[2] || p[1] < box[1] || p[1] > box[3]) continue;
+      const xy = end.map(project), k = groundScale(p[1]);
+      /** The point this far (ground metres) back along the line from its end. */
+      const back = (distance: number) => {
+        let walked = 0;
+        for (let i = xy.length - 1; i > 0; i--) {
+          const step = Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]) * k;
+          if (walked + step >= distance) {
+            const t = (distance - walked) / step;
+            return [xy[i][0] + (xy[i - 1][0] - xy[i][0]) * t, xy[i][1] + (xy[i - 1][1] - xy[i][1]) * t];
+          }
+          walked += step;
+        }
+        return null;
+      };
+      const [p0, p25, p50, p75] = [0, 25, 50, 75].map(back);
+      if (!p0 || !p25 || !p50 || !p75) continue;
+      let turn = Math.abs(Math.atan2(p25[1] - p0[1], p25[0] - p0[0]) - Math.atan2(p75[1] - p50[1], p75[0] - p50[0]));
+      if (turn > Math.PI) turn = 2 * Math.PI - turn;
+      if (turn > (50 * Math.PI) / 180) found.push(p);
+    }
+  }
+  return found;
+}
+
+test('the platform lines west of a big terminus come into the main line without hooks', () => {
+  // Raw track around Edinburgh Waverley (the whole area is needed: the hook only arises with its neighbours present). The north platform line runs 50 to 90 m from the main line.
+  const d = JSON.parse(readFileSync(new URL('./fixtures/waverley-throat.json', import.meta.url), 'utf8'));
+  const found = { lines: new Map(), links: [] as number[][], continues: new Set<number>(), spare: new Map(), spareStations: new Map(),
+    stationWays: new Map(), nodes: new Map<number, LonLat>(), stops: [],
+    stations: new Map((d.stations as LonLat[]).map((at, i) => [i, { name: '', k: 'national', s: 'open', at }])) };
+  for (const w of d.ways) {
+    w.nodes.forEach((n: number, i: number) => found.nodes.set(n, w.coords[i]));
+    if (w.cls) found.lines.set(w.id, { cls: w.cls, refs: w.nodes, light: false });
+    else found.links.push(w.nodes);
+  }
+  // @ts-expect-error the stations are given only as far as the merge needs them
+  const lines = buildLines(found, () => {}).filter((l) => l.k === 'national' && l.s === 'open').map((l) => l.coords);
+  assert.deepEqual(hooks(lines, [-3.1935, 55.9508, -3.1875, 55.9528]), []);
 });

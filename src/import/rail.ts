@@ -8,7 +8,7 @@ import { lowerPlatforms, type Link, type Stop } from './levels.ts';
 import { EXTRACTS } from './download.ts';
 import { countryAt, markTramways, type Country } from './trams.ts';
 import { joinEnd, moveToEnds, reachStations } from './join.ts';
-import { mergeWays, SegmentIndex, type Way } from './merge.ts';
+import { closeVs, joinTouching, mergeWays, SegmentIndex, type Way } from './merge.ts';
 import { smallRailways, type Piece } from './small.ts';
 import { follow, inLinkBox, LINKS, nearLink, type Track } from './borders.ts';
 
@@ -364,12 +364,15 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
   moveToEnds(lines.filter((l) => l.s === 'open').map((l) => l.coords), stations.filter((s) => s.s === 'open'));
   reachStations(lines.filter((l) => l.s === 'open' && l.k === 'national').map((l) => l.coords),
     stations.filter((s) => s.s === 'open' && s.k === 'national'));
+  closeVs(lines.filter((l) => l.s === 'open' && l.k === 'national'), nearStations(found));
 
   const countries: Country[] = countriesFile ? JSON.parse(readFileSync(countriesFile, 'utf8')).features : [];
   const ground = (l: Line) => (l.k === 'tram' ? { g: countryAt(l.coords[l.coords.length >> 1], countries) } : {});
 
   const links = lowerPlatforms(stations.filter((s) => s.s === 'open' && s.k === 'national'), found.stops,
     lines.filter((l) => l.s === 'open' && l.k === 'national').map((l) => l.coords));
+  // Last, so that the shared points it makes are not taken for crossings when platforms are placed.
+  joinTouching(lines.filter((l) => l.s === 'open' && l.k === 'national'));
 
   const meta: Meta = { fetched: new Date().toISOString(), km: {}, stations: {} };
   for (const l of lines) meta.km[`${l.s}/${l.k}`] = (meta.km[`${l.s}/${l.k}`] ?? 0) + lengthMetres(l.coords) / 1000;

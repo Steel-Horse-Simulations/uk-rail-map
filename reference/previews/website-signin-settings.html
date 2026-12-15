@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><title>Website: sign-in, invite and settings (mockup)</title><style>
+body{margin:0;background:#1a2027;color:#1d2630;font:14px system-ui;padding:18px;display:flex;gap:18px;align-items:flex-start;width:1560px}
+h2{color:#e8eef4;font-size:15px;margin:0 0 8px}
+.note{color:#93a1af;font-size:12px;margin:0 0 10px;max-width:330px}
+.win{background:#fff;border-radius:10px;overflow:hidden;position:relative}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #d5dde5}
+.bar b{font-size:17px;white-space:nowrap}
+.in{border:1px solid #c3ccd6;border-radius:7px;padding:7px 10px;color:#6b7885;background:#fff}
+.btn{border:1px solid #c3ccd6;border-radius:7px;padding:7px 12px;background:#fff;white-space:nowrap}
+.go{background:#2F6FE0;border-color:#2F6FE0;color:#fff;text-align:center}
+.card{width:340px;padding:20px;box-sizing:border-box}.card .in,.card .go,.card .btn{display:block;margin:9px 0;padding:9px 10px;border-radius:7px}
+.small{color:#6b7885;font-size:12px}
+a{color:#2F6FE0}
+h4{margin:16px 0 6px;font-size:12px;color:#6b7885}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e3e9ef}
+.row span.sub{display:block;color:#6b7885;font-size:12px;margin-top:2px}
+.sw{width:38px;height:22px;border-radius:11px;background:#c3ccd6;position:relative;flex:none}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:#2F6FE0}.sw.on:after{left:19px}
+.seg{display:flex;border:1px solid #c3ccd6;border-radius:7px;overflow:hidden}.seg span{padding:5px 11px}.seg .a{background:#2F6FE0;color:#fff}
+.tag{display:inline-block;background:#fff3c4;color:#6b5400;border-radius:5px;padding:1px 6px;font-size:11px;margin-left:6px}
+.lock{background:#eef2f6;border-radius:8px;padding:14px;text-align:center;margin:10px 0}
+</style>
+<div>
+<h2>1. Sign in</h2><p class="note">Visitors can always view the map. Accounts are by invitation only.</p>
+<div class="win card"><b style="font-size:17px">Sign in</b>
+<span class="btn go">Continue with Google</span>
+<div class="small" style="margin:-2px 0 6px">Google is only contacted when you press this button, not when the map opens.</div>
+<div style="text-align:center;color:#6b7885">or</div>
+<span class="in">Email</span><span class="in">Password</span><span class="btn go">Sign in</span>
+<div><a>Forgot password?</a></div>
+<div class="small" style="margin-top:12px">Accounts are by invitation. <a>Privacy note</a></div></div>
+
+<h2 style="margin-top:22px">2. Signed in with no invite</h2><p class="note">Example wording: shown if someone signs in with Google but has no account. Nothing is created for them.</p>
+<div class="win card"><b style="font-size:17px">This map is invite-only</b>
+<div class="lock"><div style="font-size:30px">🔒</div>That sign-in has no account here.<br>Ask the owner for an invite link.</div>
+<span class="btn">Back to the map</span><span class="btn">Try another sign-in</span></div>
+</div>
+
+<div>
+<h2>3. Opening an invite link</h2><p class="note">The person arrives from a one-time link. A reserved username is filled in, and they may change it.</p>
+<div class="win card"><b style="font-size:17px">You have been invited</b>
+<div class="small" style="margin:6px 0">Invite for: Alex</div>
+<span class="in">Choose a username</span>
+<div class="small">3 to 20 letters, numbers or underscores. It cannot be changed later, only the owner can change it.</div>
+<span class="btn go">Continue with Google</span><span class="btn go">Use email and password</span>
+<div class="small" style="margin-top:10px">By joining you agree to the short <a>privacy note</a>. Your records can be deleted at any time from settings.</div></div>
+
+<h2 style="margin-top:22px">4. The same link after it has been used</h2><p class="note">Example wording.</p>
+<div class="win card"><b style="font-size:17px">This invite has already been used</b>
+<div class="small" style="margin:10px 0">Invite links work once. Ask the owner for a new one.</div>
+<span class="btn">Back to the map</span></div>
+
+<h2 style="margin-top:22px">5. Signed out message</h2><p class="note">Shown whenever an account is signed out, however it happened, including when the owner removes it.</p>
+<div class="win card"><b style="font-size:17px">You have been signed out</b>
+<div class="small" style="margin:10px 0">Your account is no longer signed in on this device.</div>
+<span class="btn go">Sign in again</span></div>
+</div>
+
+<div>
+<h2>6. Settings page (press your username)</h2><p class="note">Light or dark is saved to your account. The map switches here decide what is on each time the map is opened. Switches on the map itself last until it is closed.</p>
+<div class="win card" style="width:560px">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">Settings</b><span class="small">Signed in as <b style="color:#1d2630">example_one</b></span></div>
+
+<h4>APPEARANCE</h4>
+<div class="row"><div>Light or dark<span class="sub">Saved to your account, follows you to any device</span></div><div class="seg"><span class="a">Light</span><span>Dark</span></div></div>
+
+<h4>MAP: WHAT IS ON WHEN THE MAP OPENS</h4>
+<div class="row"><div>Heritage railways<span class="sub">Drawn at half width</span></div><span class="sw"></span></div>
+<div class="row"><div>Disused lines<span class="sub">Former railways, drawn in a lighter grey</span></div><span class="sw"></span></div>
+<div class="row"><div>Removed lines</div><span class="sw"></span></div>
+<div class="row"><div>Metro and light rail</div><span class="sw on"></span></div>
+<div class="row"><div>Trams</div><span class="sw on"></span></div>
+<div class="row"><div>Under construction and yet to open<span class="sub">Stations yet to open are drawn as a dashed ring</span></div>
+<span style="display:flex;gap:12px;align-items:center"><svg width="26" height="26"><circle cx="13" cy="13" r="9" fill="#fff" stroke="#2E3192" stroke-width="2.5" stroke-dasharray="3.2 2.6"/></svg><span class="sw on"></span></span></div>
+<div class="row"><div>Closed stations</div><span class="sw"></span></div>
+
+<h4>TRACKING</h4>
+<div class="row"><div>How you record trips<span class="sub">Example options</span></div><div class="seg"><span class="a">Log a journey</span><span>Tick things off</span></div></div>
+
+<h4>SECURITY</h4>
+<div class="row"><div>Two-step sign-in<span class="sub">Authenticator app, not text messages</span></div><span class="btn" style="margin:0">Set up</span></div>
+
+<h4>YOUR ACCOUNT</h4>
+<div class="row"><a>Read the privacy note</a><span class="btn" style="margin:0">Sign out</span></div>
+<div class="row"><div style="color:#b3261e">Delete account<span class="sub">Erases your records straight away. Your username stays reserved until the owner releases it.</span></div><span class="btn" style="margin:0;border-color:#b3261e;color:#b3261e">Delete</span></div>
+</div>
+<p class="note" style="margin-top:10px">Mockup only. Nothing here is approved. Items marked "example" are not decisions.</p>
+</div>

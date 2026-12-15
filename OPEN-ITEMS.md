@@ -138,8 +138,8 @@ scratchpad; the new data is in the computer app's data folder only, old data in
 - 10 Glasgow south: the small U hook at the lower left is gone. A different small
   hook on the north-south line further left remains.
 - 12 and 13 Coquelles: both square-ended strands now taper into the main line.
-- 5 Waverley: the dead-end stub is REAL bay-platform track (about 100 m), keep it. The kink is an invented ~50 m connector where the import merges the north platform line with the main line (raw tracks run alongside for ~900 m); fix in merge after the station fix, queued.
-- 8 East of Inverness: NOT fixed, way to draw it now CONFIRMED (join at both ends, X as a crossing; queued after the station fix). Owner says one line joins the other, runs alongside it a bit, then leaves; the two must be connected at the join and at the leave (the X seen in faults-east-inverness.png is where they swap sides). Needs a confirmed way to draw it.
+- 5 Waverley: FIXED. The real bay stub is kept; the invented north-south connector and the southern kink are gone (ease now allows station-width spacing). Test: waverley-throat fixture.
+- 8 East of Inverness: FIXED in the import (joinTouching): a line ending within 2 m of another now shares an exact point with it, at the left join and at the fork; the X is a shared point. Bridges are to be marked by hand in the PC app later.
 - 2 Camelon, 6 Newcraighall: nothing to fix in this data.
 - Hook detector: 556 before, 248 now (UK and Ireland 158 before, 116 now).
 - Stations: none lost by name. Stations that moved more than 30 m: 150 before this
@@ -270,7 +270,7 @@ this fix is in `%APPDATA%\Rail Map\data-before-station-fix`; not in the test sit
   moved (now 15,557 including platform dots and name points).
 - Not done: the remaining 142 stations over 30 m, and continental stations (not compared with raw).
 
-## Mockups made 2026-12-15 (website sign-in and settings, the accounts page and PC services and routes approved; the rest still being reviewed)
+## Mockups made 2026-12-15 (all approved as directions except the website badges and profile, which needs the unlock details and four totals pictures)
 - reference/previews/website-signin-settings.html: sign-in, signed in with no invite, invite link, used invite, signed-out message, settings page (heritage and disused off by default, dashed ring for yet to open, privacy note, Google only contacted on pressing the button).
 - reference/previews/website-badges-profile.html: profile totals, milestone tickets with progress, earned and greyed place badges using the pictures received so far.
 - reference/previews/pc-services-routes.html: adding a service, finding a route, and the Bridge tool (PC app only; markers hidden in the shared map data).

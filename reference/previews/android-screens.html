@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>Android app: main screens (mockup)</title><style>
+body{margin:0;background:#1a2027;color:#1d2630;font:14px system-ui;padding:18px;display:flex;gap:26px;align-items:flex-start;width:1180px}
+h2{color:#e8eef4;font-size:15px;margin:0 0 6px}.note{color:#93a1af;font-size:12px;margin:0 0 10px;width:330px}
+.ph{width:330px;height:660px;border:9px solid #000;border-radius:34px;background:#fff;overflow:hidden;position:relative;box-sizing:content-box}
+.st{height:24px;background:#fff;font-size:11px;display:flex;justify-content:space-between;padding:5px 16px 0;box-sizing:border-box;color:#444}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #d5dde5}.bar b{font-size:16px;flex:1}
+.btn{border:1px solid #c3ccd6;border-radius:7px;padding:6px 10px;background:#fff;white-space:nowrap}.go{background:#2F6FE0;border-color:#2F6FE0;color:#fff;text-align:center}
+.in{border:1px solid #c3ccd6;border-radius:7px;padding:9px 10px;color:#6b7885;background:#fff;margin:7px 0}
+.map{position:absolute;left:0;right:0;background-size:cover;background-position:center}
+.fl{position:absolute;background:#fff;border:1px solid #d5dde5;border-radius:50%;box-shadow:0 2px 8px #0002;padding:9px 12px;font-size:18px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -3px 14px #0003;padding:10px 16px 16px}
+.grab{width:40px;height:4px;border-radius:2px;background:#c3ccd6;margin:0 auto 10px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e3e9ef}
+.sub{color:#6b7885;font-size:12px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.tabs{display:flex;border-bottom:1px solid #d5dde5}.tabs span{flex:1;text-align:center;padding:9px 0;color:#6b7885}.tabs .a{color:#2F6FE0;border-bottom:3px solid #2F6FE0}
+.nav{position:absolute;left:0;right:0;bottom:0;display:flex;border-top:1px solid #d5dde5;background:#fff;padding:6px 0 10px}.nav span{flex:1;text-align:center;font-size:11px;color:#6b7885}.nav .a{color:#2F6FE0}
+.ex{background:#fff3c4;color:#6b5400;border-radius:5px;padding:1px 6px;font-size:11px}
+.chk{display:inline-block;width:14px;height:14px;border:1.5px solid #2F6FE0;border-radius:3px;margin-right:8px;vertical-align:-2px}.chk.y{background:#2F6FE0}
+</style>
+<div><h2>1. Map</h2><p class="note">Same map as the website, in the same light default. Heritage and disused lines are off at first, unless your settings switch them on.</p>
+<div class="ph"><div class="st"><span>9:41</span><span>● ● ▮</span></div>
+<div class="bar"><span class="btn">☰</span><b>SHS Rail Map</b><span class="btn">☾</span></div>
+<div style="padding:0 10px"><div class="in">🔍 Find a station</div></div>
+<div class="map" style="top:118px;bottom:0;background-image:url(web-light-city.png)">
+<div class="fl" style="right:12px;top:12px;font-size:16px">⛭</div>
+<div class="fl" style="right:12px;bottom:72px">◎</div></div>
+<div class="nav"><span class="a">◉<br>Map</span><span>✓<br>Progress</span><span>＋<br>Journey</span><span>★<br>Badges</span></div></div></div>
+
+<div><h2>2. A station opened</h2><p class="note">Tap a station: the services and operators calling there, and your own history there. A link can be shared. <span class="ex">Example layout</span></p>
+<div class="ph"><div class="st"><span>9:41</span><span>● ● ▮</span></div>
+<div class="bar"><span class="btn">☰</span><b>SHS Rail Map</b><span class="btn">☾</span></div>
+<div class="map" style="top:58px;bottom:0;background-image:url(web-light-city.png);opacity:.55"></div>
+<div class="sheet" style="top:150px">
+<div class="grab"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><b style="font-size:19px">Example Junction</b><div class="sub">Visited 3 times, last 12 Jun 2027</div></div><span class="btn">Share</span></div>
+<div class="tabs" style="margin-top:8px"><span class="a">Services</span><span>My history</span><span>Details</span></div>
+<div class="row"><span><span class="dot" style="background:#2E3192"></span>Operator X<div class="sub" style="margin-left:17px">Town to City, every hour</div></span><span class="sub">stops</span></div>
+<div class="row"><span><span class="dot" style="background:#d4202a"></span>Operator Y<div class="sub" style="margin-left:17px">Town to Coast, every 2 hours</div></span><span class="sub">stops</span></div>
+<div class="row"><span><span class="dot" style="background:#e9953e"></span>Operator Z<div class="sub" style="margin-left:17px">City to Capital</div></span><span class="sub">passes</span></div>
+<div style="margin-top:12px;display:flex;gap:8px"><span class="btn go" style="flex:1">I was here</span><span class="btn" style="flex:1;text-align:center">Report a mistake</span></div>
+</div></div></div>
+
+<div><h2>3. Adding a journey</h2><p class="note">Choose start, end and service, and the stops that train made are ticked for you. Stops it passed through can be unticked. <span class="ex">Example layout</span></p>
+<div class="ph"><div class="st"><span>9:41</span><span>● ● ▮</span></div>
+<div class="bar"><span class="btn">←</span><b>Log a journey</b></div>
+<div style="padding:8px 14px">
+<div class="in">From: Station A</div><div class="in">To: Station E</div>
+<div class="in">Service: Operator X, Town to City ▾</div>
+<div class="sub" style="margin:10px 0 4px">STOPS ON THIS JOURNEY</div>
+<div class="row"><span><span class="chk y"></span>Station A</span><span class="sub">visited</span></div>
+<div class="row"><span><span class="chk"></span>Station B</span><span class="sub">passed through</span></div>
+<div class="row"><span><span class="chk y"></span>Station C</span><span class="sub">visited</span></div>
+<div class="row"><span><span class="chk"></span>Station D</span><span class="sub">passed through</span></div>
+<div class="row"><span><span class="chk y"></span>Station E</span><span class="sub">visited</span></div>
+<div class="in" style="margin-top:12px">Train type or number (optional)</div>
+<div class="btn go" style="margin-top:8px;padding:11px">Save journey</div>
+<div class="sub" style="margin-top:8px">No matching service? Pick the start, end and any via stations and untick the stops passed through.</div>
+</div>
+<div class="nav"><span>◉<br>Map</span><span>✓<br>Progress</span><span class="a">＋<br>Journey</span><span>★<br>Badges</span></div></div></div>
+<div style="position:absolute;left:18px;bottom:6px;color:#93a1af;font-size:12px">Mockup only. Nothing here is approved. Layouts, menus and wording are examples.</div>
