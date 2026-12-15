@@ -11,6 +11,8 @@ type XY = [number, number];
 const PARALLEL = 30;
 /** Platform tracks at big stations spread much further than plain line. */
 const AT_STATION = 90;
+/** More empty ground than this between two tracks, and they are not platforms of one station. */
+const OPEN_GROUND = 40;
 const ANGLE = (25 * Math.PI) / 180;
 const STEP = 12;
 /** Shorter overlaps than this are crossings, not parallel running. */
@@ -25,6 +27,8 @@ const CELL = 128;
 const EASE = 40;
 const SLOPE = 8;
 const WIDEST = 30;
+/** A hook is no longer than this. */
+const HOOK = 45;
 
 export class SegmentIndex {
   private cells = new Map<string, number[]>();
@@ -45,6 +49,27 @@ export class SegmentIndex {
 
   /** How much has been added so far, for searching only what came before. */
   get mark() { return this.segments.length; }
+
+  /** Where the straight path from `a` to `b` crosses track, as fractions of the way along it, in order. */
+  crossings(a: XY, b: XY): number[] {
+    const s = this.segments, out: number[] = [];
+    const rx = b[0] - a[0], ry = b[1] - a[1];
+    const seen = new Set<number>();
+    for (let x = Math.floor(Math.min(a[0], b[0]) / CELL); x <= Math.floor(Math.max(a[0], b[0]) / CELL); x++) {
+      for (let y = Math.floor(Math.min(a[1], b[1]) / CELL); y <= Math.floor(Math.max(a[1], b[1]) / CELL); y++) {
+        for (const at of this.cells.get(`${x},${y}`) ?? []) {
+          if (seen.has(at)) continue;
+          seen.add(at);
+          const dx = s[at + 2] - s[at], dy = s[at + 3] - s[at + 1], cross = rx * dy - ry * dx;
+          if (!cross) continue;
+          const t = ((s[at] - a[0]) * dy - (s[at + 1] - a[1]) * dx) / cross;
+          const u = ((s[at] - a[0]) * ry - (s[at + 1] - a[1]) * rx) / cross;
+          if (t > 0 && t < 1 && u >= 0 && u <= 1) out.push(t);
+        }
+      }
+    }
+    return out.sort((p, q) => p - q);
+  }
 
   addLine(line: XY[]) {
     for (let i = 1; i < line.length; i++) this.add(line[i - 1], line[i]);
@@ -161,18 +186,25 @@ function back(line: XY[], from: number, distance: number, least: number) {
  * the run back a little and brings it in at a shallow angle instead.
  */
 function ease(run: XY[], scale: number, near: (p: XY, heading?: number) => { point: XY; distance: number } | null,
-  free: (stretch: XY[]) => boolean): XY[] {
+  free: (stretch: XY[]) => boolean, past = false): XY[] {
+  if (run.length < 3) return run;
+  const gap = between(run[run.length - 2], run[run.length - 1]) * scale;
+  // A wider jump than a hook is a real turn.
+  if (gap < 1.5 || gap > HOOK) return run;
+  const given = run;
+  // To get past another line's end, the run has to be left anywhere along its way, so it is cut into short steps.
+  if (past) run = [...densify(run.slice(0, -1), 5 / scale), run[run.length - 1]];
   const last = run.length - 2;
-  if (last < 1) return run;
-  const gap = between(run[last], run[last + 1]) * scale;
-  // A wider jump than between two tracks is not a hook.
-  if (gap < 1.5 || gap > WIDEST) return run;
   // As far back as asked, or less where the two have not yet come alongside that far out.
-  for (let length = Math.max(EASE, SLOPE * gap) / scale; length >= (2 * gap) / scale; length *= 0.7) {
-    const at = back(run, last, length, 1);
+  // Past between two tracks, a hook cannot be eased, only cut.
+  for (let length = Math.max(EASE, SLOPE * gap) / scale; gap <= WIDEST && length >= (2 * gap) / scale; length *= 0.7) {
+    let at = back(run, last, length, 1);
     let removed = 0;
     for (let i = at; i < last; i++) removed += between(run[i], run[i + 1]);
-    if (removed < length * 0.95 || !free(run.slice(at))) continue;
+    if (removed < length * 0.95) continue;
+    // Where another line ends on this stretch, it can only be left from just past there.
+    while (past && at < last && !free(run.slice(at))) at++;
+    if (at >= last || !free(run.slice(at))) continue;
     // Only track that was running alongside may be taken off: nothing that has gone its own way.
     if (run.slice(at, last + 1).some((p) => (near(p)?.distance ?? Infinity) * scale > gap * 1.5 + 5)) continue;
     const from = run[back(run, at, EASE / scale, 0)], a = run[at];
@@ -187,23 +219,48 @@ function ease(run: XY[], scale: number, near: (p: XY, heading?: number) => { poi
     if (!join || !ahead || between(join.point, run[last + 1]) > length) continue;
     return [...run.slice(0, at + 1), join.point];
   }
-  return run;
+  if (!past) return ease(given, scale, near, free, true);
+  // A hook at the end of a line that another line carries on from: the hook is the
+  // way the data joins the two, so the line is stopped where the other starts.
+  const stop = back(run, last, HOOK / scale, 1);
+  let at = stop;
+  while (at < last && !free(run.slice(at))) at++;
+  if (at > stop && at < last) return run.slice(0, at + 1);
+  // Or the jump itself is the hook: a turn of its own, off the line where another begins.
+  const before = run[back(run, last, 15 / scale, 0)], corner = run[last], foot = run[last + 1];
+  let turn = Math.abs(Math.atan2(foot[1] - corner[1], foot[0] - corner[0]) - Math.atan2(corner[1] - before[1], corner[0] - before[0]));
+  if (turn > Math.PI) turn = 2 * Math.PI - turn;
+  return turn > Math.PI / 4 && between(before, corner) > 0 && !free([corner, foot]) ? run.slice(0, last + 1) : given;
 }
 
 /** The parts of one chain that are not already drawn. */
 function uncovered(line: XY[], against: SegmentIndex[], scale: number, atStation: (p: XY) => boolean,
-  dead: (p: XY) => boolean): { run: XY[]; head: boolean; tail: boolean }[] {
+  dead: (p: XY) => boolean, tracks: SegmentIndex): { run: XY[]; head: boolean; tail: boolean }[] {
   const step = STEP / scale;
   const radius = (p: XY) => (atStation(p) ? AT_STATION : PARALLEL) / scale;
   // An end at buffer stops must not be joined across to the track beside it.
   const deadStart = dead(line[0]), deadEnd = dead(line[line.length - 1]);
   const points = densify(line, step);
-  const near = (p: XY, r: number, heading?: number) => {
-    let best: { point: XY; distance: number } | null = null;
+  /**
+   * A station's wider reach is only for platform tracks, which have more track
+   * in between. Across open ground it would take in a separate railway.
+   */
+  const filled = (p: XY, q: XY) => {
+    const width = between(p, q) * scale;
+    let last = 0;
+    for (const at of [...tracks.crossings(p, q), 1]) {
+      if ((at - last) * width > OPEN_GROUND) return false;
+      last = at;
+    }
+    return true;
+  };
+  const near = (p: XY, r: number, heading?: number, plain = PARALLEL): { point: XY; distance: number } | null => {
+    let best: { point: XY; distance: number } | null = null as { point: XY; distance: number } | null;
     for (const index of against) {
       const hit = index.nearest(p, r, heading);
       if (hit && (!best || hit.distance < best.distance)) best = hit;
     }
+    if (best && best.distance * scale > plain && !filled(p, best.point)) return null;
     return best;
   };
 
@@ -214,7 +271,7 @@ function uncovered(line: XY[], against: SegmentIndex[], scale: number, atStation
   smooth(covered, true, MIN_COVERED / STEP);
   smooth(covered, false, MIN_KEPT / STEP);
 
-  const reach = (p: XY) => near(p, radius(p) * 1.5);
+  const reach = (p: XY) => near(p, radius(p) * 1.5, undefined, PARALLEL * 1.5);
   /**
    * The track from a run's end to where it meets its neighbour, so junctions
    * and crossings keep their real shape instead of jumping across.
@@ -287,11 +344,13 @@ export function mergeWays(ways: Way[], own: SegmentIndex, against: SegmentIndex[
     })
     .sort((a, b) => b.length - a.length);
 
+  const tracks = new SegmentIndex();
+  for (const { xy } of chains) tracks.addLine(xy);
   // This set's own lines, kept apart until their joins have been eased.
   const built = new SegmentIndex();
   const pieces: { run: XY[]; head: boolean; tail: boolean; scale: number; line: XY[]; mark: number }[] = [];
   for (const { xy, scale } of chains) {
-    for (const piece of uncovered(xy, [built, own, ...against], scale, atStation, dead)) {
+    for (const piece of uncovered(xy, [built, own, ...against], scale, atStation, dead, tracks)) {
       const line = simplify(piece.run, 3 / scale);
       pieces.push({ ...piece, scale, line, mark: built.mark });
       built.addLine(line);
@@ -319,6 +378,7 @@ function easeJoins(pieces: { run: XY[]; head: boolean; tail: boolean; scale: num
   };
   pieces.forEach((_, i) => note(i));
 
+  const eased = new Set<number>();
   for (let n = pieces.length - 1; n >= 0; n--) {
     const { run, head, tail, scale, mark } = pieces[n];
     const reach = 4 / scale;
@@ -350,10 +410,30 @@ function easeJoins(pieces: { run: XY[]; head: boolean; tail: boolean; scale: num
       return best;
     };
     let drawn = tail ? ease(run, scale, beside, free) : run;
-    if (head) drawn = ease([...drawn].reverse(), scale, beside, free).reverse();
-    pieces[n].line = simplify(drawn, 3 / scale);
+    if (head) {
+      const back = [...drawn].reverse(), moved = ease(back, scale, beside, free);
+      if (moved !== back) drawn = moved.reverse();
+    }
+    // Left as it was unless eased, since other lines may already end on it.
+    if (drawn === run) continue;
+    pieces[n].line = simplify(drawn, 1 / scale);
+    eased.add(n);
     note(n);
   }
+  keepTouching(pieces, eased);
+}
+
+/** Puts back onto an eased line any end that was on it and is now a few metres off. */
+function keepTouching(pieces: { line: XY[]; scale: number }[], eased: Set<number>) {
+  const after = new SegmentIndex();
+  for (const n of eased) after.addLine(pieces[n].line);
+  pieces.forEach(({ line, scale }, n) => {
+    if (eased.has(n)) return;
+    for (const i of [0, line.length - 1]) {
+      const hit = after.nearest(line[i], 6 / scale);
+      if (hit && hit.distance * scale > 0.3) line[i] = hit.point;
+    }
+  });
 }
 
 function distanceTo(p: XY, a: XY, b: XY) {

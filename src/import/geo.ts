@@ -85,4 +85,5 @@ export function curve(line: LonLat[]): LonLat[] {
   return out;
 }
 
-export const round = ([x, y]: LonLat): LonLat => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5];
+/** To about 10 cm. A metre is too coarse: curves drawn in short steps come out jagged close up. */
+export const round = ([x, y]: LonLat): LonLat => [Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6];

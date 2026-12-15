@@ -61,11 +61,21 @@ test('a track ending at buffer stops is not joined across to its neighbour', () 
   assert.ok(out.every((line) => line === out[0] || line.at(-1)![1] > 51.0003));
 });
 
-test('tracks far apart merge only at a station', () => {
+test('tracks far apart merge only at a station, across other platform tracks', () => {
   const a = { nodes: [1, 2], coords: [[0, 51], [0.006, 51]] as [number, number][] };
   const b = { nodes: [3, 4], coords: [[0, 51.0006], [0.006, 51.0006]] as [number, number][] };
-  assert.equal(mergeWays([a, b], new SegmentIndex()).length, 2);
-  assert.equal(mergeWays([a, b], new SegmentIndex(), [], () => true).length, 1);
+  const middle = { nodes: [5, 6], coords: [[0, 51.0003], [0.006, 51.0003]] as [number, number][] };
+  assert.equal(mergeWays([a, middle, b], new SegmentIndex()).length, 3);
+  assert.equal(mergeWays([a, middle, b], new SegmentIndex(), [], () => true).length, 1);
+});
+
+test('a separate railway across open ground from a station is left alone', () => {
+  const a = { nodes: [1, 2], coords: [[0, 51], [0.006, 51]] as [number, number][] };
+  const b = { nodes: [3, 4], coords: [[0, 51.0006], [0.006, 51.0006]] as [number, number][] };
+  const out = mergeWays([a, b], new SegmentIndex(), [], () => true);
+  assert.equal(out.length, 2);
+  // Nothing joins one to the other.
+  for (const line of out) assert.ok(Math.max(...line.map((p) => p[1])) - Math.min(...line.map((p) => p[1])) < 0.00002);
 });
 
 test('a shallow crossing keeps both lines on their real paths', () => {
@@ -113,4 +123,14 @@ test('easing a join never leaves another line stranded', () => {
       out.filter((o) => o !== line).flatMap((o) => o.slice(1).map((b, i) => metres(end, o[i], b)))));
     assert.ok(nearest < 4, `stranded ${nearest.toFixed(0)} m from the rest`);
   }
+});
+
+test('a hook turning off a line that another carries on from is cut, not drawn', () => {
+  // The upper track runs west, then drops 30 m to the lower one; the lower one's
+  // own west-going track starts where the upper one turns.
+  const upper = way([[0.02, 51.0003], [0.0098, 51.0003], [0.0098, 51.0000]]);
+  const lower = way([[0.04, 51], [0.0098, 51]]);
+  const out = mergeWays([lower, upper], new SegmentIndex());
+  const longest = Math.max(...out.map((l) => lengthMetres(l)));
+  assert.ok(longest > 1000);
 });

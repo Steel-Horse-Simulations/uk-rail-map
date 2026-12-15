@@ -159,7 +159,7 @@ function nearStations(found: Found): (p: [number, number]) => boolean {
   return ([x, y]) => cells.has(key(x, y));
 }
 
-function buildLines(found: Found, progress: (message: string) => void): Line[] {
+export function buildLines(found: Found, progress: (message: string) => void): Line[] {
   const groups = new Map<Group, Way[]>();
   const miniature: Line[] = [];
   const pieces: (Piece & { kind: Kind; status: Status; narrow?: boolean })[] = [];

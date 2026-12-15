@@ -90,11 +90,43 @@ map extension is finished:
 14. Near Kearsney, north of Dover: a loop-shaped hook at the junction.
 
 Hooks (faults 1, 4, 9, 10, 14) fixed in the import on 15 December 2026, awaiting
-the owner's look; not yet in the test site, installer or real website. A detector
-counts about 2,700 hook-shaped bends before and 800 after (590 and 210 in the
-UK and Ireland). Those left include ones where easing would strand another line,
-such as one south of Glasgow Central. Rungs, missing or false track and jagged
-curves are still to do.
+the owner's look. A second pass the same day (rungs, missing or false track,
+jagged curves) is also awaiting the owner's look. The new data is in the computer
+app's data folder only (old data saved in `%APPDATA%\Rail Map\data-before-rungs`,
+and `data-before-hooks` before that); not yet in the test site, installer or real
+website. Hook detector count: about 2,700 at the start, 800 after the first pass,
+556 now (214 to 158 in the UK and Ireland). No station lost by name; open national
+track grew 90 km (restored missing track).
+
+Second pass, fault by fault (before and after pictures `rungs-*.png` in the
+scratchpad):
+
+- 3 Gogarburn jagged curves: fixed. Cause was rounding to about a metre when
+  saving; now about 10 cm. File sizes grew about 20 percent.
+- 11 Kelvindale right-angle connectors: fixed. Cause was separate railways 40 to
+  90 m apart near a station being taken as platform tracks and joined across open
+  ground; this also removed rungs elsewhere.
+- 7 Inverness: the missing avoiding loop is back. The two lines still end at the
+  station dot, not a little before it: not fixed.
+- 5 Waverley: the real north through line is now drawn (it was missing). A
+  dead-end stub east of the station (bay platforms) and a small kink at the
+  southern join remain.
+- 10 Glasgow south: the hook at bottom right is gone. A small U hook at the lower
+  left, where one line meets a curve, remains.
+- 12 Tunnel terminal: connector stub at Cheriton cut. The French end (Coquelles)
+  still has small square-ended strands: not fixed.
+- 13 Tunnel crossover strands: mid-tunnel is a single line in this data, so
+  nothing to fix there; the strands near the terminals remain as above.
+- 14 Kearsney, 9 Perth: fixed in the first pass; no regression seen.
+- 4 Saughton: looks clean by eye, before and after.
+- 2 Camelon rungs: could not be reproduced; none found in the current data.
+- 8 East of Inverness: not fixed; no clear break found in the data.
+- 6 Newcraighall: not re-checked in the second pass.
+- The detector still finds 44 short joined pieces and 130 steep line ends UK-wide;
+  many are real junctions, so they are not counted as faults.
+- About 150 of 15,400 stations moved more than 30 m on the map (largest about
+  300 m, e.g. Liverpool James Street) because they snap to the nearest track and
+  the tracks changed. Worth a look.
 
 ## Germany, Netherlands, Belgium, Luxembourg and Norway
 
