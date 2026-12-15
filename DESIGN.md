@@ -460,8 +460,8 @@ mode), invite links, usernames and login. Tracking and friends come later.
   Oban, Stranraer, North Berwick and Tweedbank. **Glasgow** and **Edinburgh**
   badges cover each city and its suburbs.
 - Tickets with a custom picture have no tear line or star.
-- **Fife** (the Forth Bridge): every station in Fife. **Nessie**: visit both
-  Inverness and Fort William, at either end of the Great Glen.
+- **Fife** (the Forth Bridge): every station in Fife. **Nessie** is the Inverness badge (see
+  below).
 - **Skye**: travel from Kyle of Lochalsh to Portree by bus, so that bus route is
   one of those to add.
 - A milestone badge is one picture; the ticket's edge shows bronze, silver or
@@ -478,7 +478,49 @@ mode), invite links, usernames and login. Tracking and friends come later.
   (Bullring bull), Manchester and Salford (worker bee), Liverpool (Liver Bird),
   Leeds (owl), Sheffield (molten steel), Bristol (suspension bridge and
   balloon), Newcastle (Tyne Bridge), York (Minster), Nottingham (Robin Hood),
-  Aberdeen (granite buildings), Dundee (RRS Discovery).
+  Aberdeen (granite buildings), Dundee (RRS Discovery), Cardiff (red
+  dragon), Swansea (Mumbles lighthouse), Belfast (yellow shipyard cranes),
+  Dublin (Ha'penny Bridge), Cork (Shandon bell tower), Brighton (Palace
+  Pier), Bath (Roman Baths), Galway (red-sailed hooker boat).
+- More city pictures agreed: Bradford (City Hall), Cambridge (punting),
+  Canterbury (Cathedral), Carlisle (Hadrian's Wall), Chelmsford (radio mast),
+  Chester (Eastgate Clock), Chichester (Market Cross), Colchester (Roman
+  soldier), Coventry (Lady Godiva), Derby (ram), Doncaster (green steam
+  engine), Durham (cathedral above the river), Ely (eel), Exeter (quayside),
+  Gloucester (tall ships), Hereford (Hereford cow), Hull (Humber Bridge),
+  Lancaster (red rose), Leicester (fox), Lichfield (three spires), Lincoln
+  (Lincoln Imp), Milton Keynes (concrete cows), Norwich (canary), Oxford
+  (Radcliffe Camera), Peterborough (cathedral), Plymouth (Smeaton's Tower),
+  Portsmouth (Spinnaker Tower), Preston (Harris building), Salisbury (spire),
+  Southampton (ocean liner), Southend (pier train), St Albans (clock tower),
+  Stoke-on-Trent (bottle kilns), Sunderland (Roker lighthouse), Truro (Cornish
+  pasty), Wakefield (rhubarb).
+- Bletchley has its own badge (owner asked), although it is in Milton Keynes. Picture: a wartime
+  code machine.
+- Also agreed: Winchester (Round Table), Wolverhampton (wolf), Worcester
+  (swans). That completes England.
+- Scotland: Dunfermline (Robert the Bruce), Perth (Stone of Destiny),
+  Stirling (Wallace Monument).
+- The Nessie picture is now the Inverness badge: visiting Inverness earns it,
+  and Fort William is no longer part of it.
+- Wales: Bangor (pier), Newport (Transporter Bridge), Wrexham (Pontcysyllte
+  aqueduct).
+- Northern Ireland: Belfast, Bangor (marina), Derry (Peace Bridge), Lisburn
+  (linen loom), Newry (Craigmore viaduct).
+- Ireland: Dublin, Cork, Galway, Limerick (King John's Castle), Waterford
+  (cut glass), Kilkenny (castle).
+- **Over the border**: first train between England and Scotland; a bagpiper.
+- **Settle to Carlisle** (whole line; Ribblehead viaduct), **Lake District**
+  (Windermere and the Cumbrian coast; lake, fells, sheep), **Peak District**
+  (Hope Valley line; hiker).
+- **Cornwall** (every station; tin mine engine house), **Sea Wall** (the coast
+  at Dawlish; train and waves), **Isle of Wight** (every station; the Needles),
+  **Under the Sea** (first Channel Tunnel trip; train among fish).
+- **Snowdonia** (Conwy Valley line; mountains, slate), **Heart of Wales**
+  (Shrewsbury to Swansea; sheep), **Cambrian Coast** (Machynlleth to Pwllheli;
+  Harlech Castle), **The Long Name** (Llanfairpwll station; its sign).
+- **Causeway Coast** (Derry to Coleraine and Portrush; Giant's Causeway),
+  **Belfast to Dublin** (first train across the Irish border; Irish dancer).
 - London has four, by kind of travel: main terminus stations, Underground, DLR
   and trams, everything else. Pictures: Tower Bridge, Big Ben, red double-decker
   bus, Tube train.
