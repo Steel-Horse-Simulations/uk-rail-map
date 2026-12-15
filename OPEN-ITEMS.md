@@ -223,3 +223,7 @@ legal advice; the ICO's guidance could not be read directly). To do:
 - Fewer than 20 devices are expected to use the Android app, so Google's free
   developer account is enough.
 
+
+## Capital city and RhB badges (owner wants these after the UK ones)
+- Which capitals: only those inside the mapped area (e.g. London, Edinburgh, Cardiff, Belfast, Dublin, Paris, Brussels, Amsterdam, Copenhagen, Oslo, Bern ...) or every European capital?
+- RhB lines: one ticket per named line (Albula, Bernina, Arosa, Landquart-Davos, Engadine ...) or per scenic route (Glacier Express, Bernina Express)? Does the badge need the whole line ridden?

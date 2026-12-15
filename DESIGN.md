@@ -510,7 +510,7 @@ mode), invite links, usernames and login. Tracking and friends come later.
 - Ireland: Dublin, Cork, Galway, Limerick (King John's Castle), Waterford
   (cut glass), Kilkenny (castle).
 - **Over the border**: first train between England and Scotland; a bagpiper.
-- **Settle to Carlisle** (whole line; Ribblehead viaduct), **Lake District**
+- **Settle to Carlisle** (whole line; Ribblehead viaduct; picture received, reference/badges/settle-carlisle.png, Northern Class 158 on the viaduct), **Lake District**
   (Windermere and the Cumbrian coast; lake, fells, sheep), **Peak District**
   (Hope Valley line; hiker).
 - **Cornwall** (every station; tin mine engine house), **Sea Wall** (the coast
@@ -581,3 +581,11 @@ Built after the website. Picture: `reference/previews/edit-mode.html`.
 - Dragging a box selects everything inside, to delete at once.
 - Details of the selected station or line are in a panel down the right.
 - Operators follow after this.
+
+Special badge prompts: pictures use a word-only style description (no reference picture, which caused problems for the owner) and a local train in the real livery for the route (Settle to Carlisle: Northern Class 158; Cornwall: GWR green Class 150). Cornwall picture received (reference/badges/cornwall.png, engine house, lighthouse, Class 150 in GWR green). Dawlish Sea Wall keeps a Class 800 by the owner's choice; picture received (reference/badges/sea-wall.png), the owner may retry another time. Future prompts should be more detailed about what ChatGPT tends to get wrong (layout and direction, which side the sea is on, trains in real livery).
+
+Later badge sets (owner, 2026-12-15): once the UK ones are done, every capital city gets a ticket, and every Rhaetian Railway (RhB) line gets a ticket. Which capitals (those on the map only, or all of Europe) and how the RhB lines are split (by named line or by route) are still to be agreed; see OPEN-ITEMS.md.
+
+Aberdeen: picture received (reference/badges/aberdeen.png), a navy Class 158 in front of the harbour, oil ship and granite skyline with the Marischal College tower. No saltire on the train. The train's front gangway looks wrong and may be redone. What worked for prompts: a postcard-style three-quarter view with the train in the foreground; a strict flat side-on layout gave a building with a train stuck in front.
+Aberdeen retry later (owner): the Class 158 front should have a central corridor connection (tall narrow gangway with a black rubber frame between the two windscreens); ChatGPT keeps drawing a plain door. The current picture stays in the ticket until a better one arrives.
+Under the Sea (Channel Tunnel): picture received (reference/badges/under-the-sea.png), a cross-section with ferry, fish, chalk and a Eurostar-like train in the tunnel. Replaced by the second version (five coaches, a nose at both ends); the owner said "much better".

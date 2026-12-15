@@ -92,6 +92,7 @@ const city = (name) => '<!-- <image -->' + CITY_ART[name];
 const CITIES = Object.keys(CITY_ART);
 
 const picture = (file) => `<image href="../badges/${file}" x="8" y="8" width="224" height="124" preserveAspectRatio="xMidYMin slice"/>`;
+CITY_ART.Aberdeen = picture('aberdeen.png'); // the owner's picture replaces the rough drawing
 const coo = picture('highlands.png');
 const viaduct = picture('west-highlands.png');
 const [glasgow, edinburgh, thistle, fife, nessie, skye] = ['glasgow', 'edinburgh', 'ends-of-the-line', 'fife', 'nessie', 'skye'].map((name) => picture(`${name}.png`));
@@ -136,6 +137,7 @@ function locked(art, name, progress, how) {
 }
 document.getElementById('all').innerHTML =
   `<h2>City badges: rough drawings until your pictures arrive</h2><div class="row">${CITIES.map((c) => fig(ticket(city(c), 200), c)).join('')}</div>` +
+  `<h2>Special badges: pictures received</h2><div class="row">${fig(ticket(picture('settle-carlisle.png'), 300), 'Settle to Carlisle')}${fig(ticket(picture('sea-wall.png'), 300), 'Sea Wall')}${fig(ticket(picture('cornwall.png'), 300), 'Cornwall')}${fig(ticket(picture('under-the-sea.png'), 300), 'Under the Sea')}</div>` +
   `<h2>First ferry</h2><div class="row">${fig(ticket(picture('ferry.png'), 300), 'First ferry')}${fig(ticket(picture('ferry.png'), 120), 'Small')}</div>` +
   `<h2>First trip abroad</h2><div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 300), c)).join('')}</div>` +
   `<div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 120), c)).join('')}</div>` +
