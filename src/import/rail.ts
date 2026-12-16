@@ -11,6 +11,7 @@ import { joinEnd, moveToEnds, reachStations } from './join.ts';
 import { closeVs, joinTouching, mergeWays, SegmentIndex, type Way } from './merge.ts';
 import { smallRailways, type Piece } from './small.ts';
 import { singleBore } from './tunnel.ts';
+import { easeIntoStation, singleThroughStation } from './station-fixes.ts';
 import { follow, inLinkBox, LINKS, nearLink, type Track } from './borders.ts';
 
 export interface StationFeature { name: string; k: Kind; s: StationClass['status']; at: LonLat; light?: boolean }
@@ -376,6 +377,9 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
   joinTouching(lines.filter((l) => l.s === 'open' && l.k === 'national'));
   // The Channel Tunnel is drawn as one line, not as its two bores.
   lines = singleBore(lines);
+  // Waverley has one line through it; Inverness's two lines bend into each other before the station.
+  lines = singleThroughStation(lines);
+  lines = easeIntoStation(lines, stations);
 
   const meta: Meta = { fetched: new Date().toISOString(), km: {}, stations: {} };
   for (const l of lines) meta.km[`${l.s}/${l.k}`] = (meta.km[`${l.s}/${l.k}`] ?? 0) + lengthMetres(l.coords) / 1000;

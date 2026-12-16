@@ -293,3 +293,7 @@ Owner's check of the fixes, 16 December 2026 (in the computer app):
 - Waverley (update): the 90 m rule alone left an 82 m dot on the neighbouring track; a "runs beside for 400 m" rule now removes it too. UK-only test import shows one Waverley dot. Extra (second) dots UK-wide fell from 25 to 23 in the test import. Awaiting the owner's look.
 
 Owner's check of the dev website, 16 December 2026: settings page, profile page and privacy page (tick box works) all good; lakes and the small rings working. Liechtenstein still looks like the OLD colour on the owner's screen, although the dev site's served site.js holds the new colour (#DDEBAA light, #4A5522 dark), no sea shape covers it, and the dev site draws every country. To find out: browser cache, or what exactly the owner sees.
+
+Owner's results, 16 December 2026 (second look): Perth and the Channel Tunnel good; Waverley still two tracks through the station; Inverness better but the join looks sharp. Fork E (16 Dec): Waverley now one line (the one through the station dot) and Inverness's join bends in smoothly. Awaiting the owner's look. Small thing left at Waverley: a slight hump in the line just east of the station where the old loop's east end curved up and rejoined.
+
+Junction faults (owner, 2026-12-16): all closed. Waverley, Inverness, Coquelles and the hump east of Waverley are close enough; the owner will finish them with the editor in step 3. Perth and the Channel Tunnel are good.
