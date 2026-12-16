@@ -818,3 +818,9 @@ Unicorn (owner, 2026-12-16): final unicorn picture saved as reference/badges/uni
 Unicorn size (owner, 2026-12-16): 84 px was far too big; now 54 px tall (centre x 1360, bottom y 472).
 Unicorn (owner, 2026-12-16): the owner asked whether ChatGPT can add the unicorn to the scene so it matches the painted style. Prompt saved. If ChatGPT does it well, Claude cuts only the unicorn patch from that picture and pastes it onto the base (as for the coos), instead of the green cut-out.
 Unicorn (owner, 2026-12-16): owner wants a from-scratch prompt (text only, no unicorn picture attached). Saved in reference/badge-prompts.md.
+
+## Step 3, line drawing and reshaping (owner decisions, 2026-12-16)
+- Draw a new line: click points along the route (straight pieces between points), double-click or Enter to finish, Esc to cancel.
+- Reshape a selected line: drag its points; click on the line to add a point; select a point and Delete (or right-click) to remove it; Split the line at a chosen point into two lines.
+- Snapping: new and dragged points snap to nearby line ends and points of existing lines so joins are exact; hold Alt to turn snapping off.
+- All of these are recorded as change notes in edits.json, with undo and redo, like the first slice. Publishing edits to the website stays a separate later button.
