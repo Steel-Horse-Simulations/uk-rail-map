@@ -250,3 +250,11 @@ test('the platform lines west of a big terminus come into the main line without 
   const lines = buildLines(found, () => {}).filter((l) => l.k === 'national' && l.s === 'open').map((l) => l.coords);
   assert.deepEqual(hooks(lines, [-3.1935, 55.9508, -3.1875, 55.9528]), []);
 });
+
+test('a track 44 m from another at a station is a platform of it, one 55 m off across open ground is not', () => {
+  const a = { nodes: [1, 2], coords: [[0, 51], [0.006, 51]] as [number, number][] };
+  const near = { nodes: [3, 4], coords: [[0, 51.0004], [0.006, 51.0004]] as [number, number][] }; // 0.0004 degrees is about 44 m
+  const far = { nodes: [5, 6], coords: [[0, 51.0005], [0.006, 51.0005]] as [number, number][] }; // about 56 m
+  assert.equal(mergeWays([a, near], new SegmentIndex(), [], () => true).length, 1);
+  assert.equal(mergeWays([a, far], new SegmentIndex(), [], () => true).length, 2);
+});

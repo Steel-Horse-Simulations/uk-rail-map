@@ -11,8 +11,8 @@ type XY = [number, number];
 const PARALLEL = 30;
 /** Platform tracks at big stations spread much further than plain line. */
 const AT_STATION = 90;
-/** More empty ground than this between two tracks, and they are not platforms of one station. */
-const OPEN_GROUND = 40;
+/** More empty ground than this between two tracks, and they are not platforms of one station (Perth's second track sits 44 m off; it was 40 until 16 December 2026, and Kelvindale's separate railways still stay apart). */
+const OPEN_GROUND = 48;
 const ANGLE = (25 * Math.PI) / 180;
 const STEP = 12;
 /** Shorter overlaps than this are crossings, not parallel running. */

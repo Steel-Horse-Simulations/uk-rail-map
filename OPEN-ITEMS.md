@@ -280,3 +280,16 @@ this fix is in `%APPDATA%\Rail Map\data-before-station-fix`; not in the test sit
 - Owner to decide: operators milestone gold at 10 or 7 (see DESIGN.md).
 - Badges with no confirmed unlock rule show "Unlock details to come" (Lake District, Peak District, Sea Wall, First ferry; Glasgow, Edinburgh and Aberdeen need their station lists).
 - Other new badges still to add to the list when their pictures are done: Over the border, Flying Scotsman and Mallard places, Chiltern, city badges, and so on. Add each to src/profile/badges.json and run node scripts/make-badge-pictures.mjs.
+
+Owner's check of the fixes, 16 December 2026 (in the computer app):
+
+- Good: Glasgow Central south and Kelvindale, Kearsney, Saughton, Newcraighall, Camelon, Gogarburn, the Cologne search. The rest of the Edinburgh area is good or needs only tiny changes once the editor exists.
+- Edinburgh Waverley: two stations sit on tracks that run next to each other. FIXED in the import (second dot only 90 m or more from the first), awaiting the owner's look.
+- Perth: an extra track has been added, and there are now 3 station dots. FIXED in the import, awaiting the owner's look: the extra track was a platform track 44 m from the main line, just outside the 40 m open-ground rule (now 48 m); the third dot was on that track (and second dots within 90 m are no longer made). Two dots remain, one on each line, as the owner first saw it.
+- Inverness: no visible change (the join 25 m before the station is not showing). FIXED in the import, awaiting the owner's look: the join was made, then undone by the platform step, which moved the station dot to the join and cut the line back to it.
+- Channel Tunnel: DECIDED (owner, 2026-12-16): drawn as ONE line only, not two bores (an earlier note here said some doubling was real; that is withdrawn). Done in the import: the 11 pieces of the second bore are dropped (src/import/tunnel.ts), the Coquelles terminal is untouched. Awaiting the owner's look.
+- Coquelles: a bit wrong; the owner will fix it by hand with the editor (very complex).
+- Stations moved more than 30 m: not yet checked by the owner.
+- Waverley (update): the 90 m rule alone left an 82 m dot on the neighbouring track; a "runs beside for 400 m" rule now removes it too. UK-only test import shows one Waverley dot. Extra (second) dots UK-wide fell from 25 to 23 in the test import. Awaiting the owner's look.
+
+Owner's check of the dev website, 16 December 2026: settings page, profile page and privacy page (tick box works) all good; lakes and the small rings working. Liechtenstein still looks like the OLD colour on the owner's screen, although the dev site's served site.js holds the new colour (#DDEBAA light, #4A5522 dark), no sea shape covers it, and the dev site draws every country. To find out: browser cache, or what exactly the owner sees.

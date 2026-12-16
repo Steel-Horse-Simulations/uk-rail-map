@@ -10,6 +10,7 @@ import { countryAt, markTramways, type Country } from './trams.ts';
 import { joinEnd, moveToEnds, reachStations } from './join.ts';
 import { closeVs, joinTouching, mergeWays, SegmentIndex, type Way } from './merge.ts';
 import { smallRailways, type Piece } from './small.ts';
+import { singleBore } from './tunnel.ts';
 import { follow, inLinkBox, LINKS, nearLink, type Track } from './borders.ts';
 
 export interface StationFeature { name: string; k: Kind; s: StationClass['status']; at: LonLat; light?: boolean }
@@ -356,7 +357,7 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
   const failed = completeLinks(found);
   if (failed.length) console.warn(`Could not follow across the border: ${failed.join(', ')}`);
 
-  const lines = buildLines(found, (message) => progress(message, 1));
+  let lines = buildLines(found, (message) => progress(message, 1));
   progress('Sorting stations', 1);
   const stations = buildStations(found, lines);
   markTramways(lines.filter((l) => l.s === 'open'), stations.filter((s) => s.s === 'open'));
@@ -373,6 +374,8 @@ export function buildRail(paths: string[], outDir: string, progress: (message: s
     lines.filter((l) => l.s === 'open' && l.k === 'national').map((l) => l.coords));
   // Last, so that the shared points it makes are not taken for crossings when platforms are placed.
   joinTouching(lines.filter((l) => l.s === 'open' && l.k === 'national'));
+  // The Channel Tunnel is drawn as one line, not as its two bores.
+  lines = singleBore(lines);
 
   const meta: Meta = { fetched: new Date().toISOString(), km: {}, stations: {} };
   for (const l of lines) meta.km[`${l.s}/${l.k}`] = (meta.km[`${l.s}/${l.k}`] ?? 0) + lengthMetres(l.coords) / 1000;

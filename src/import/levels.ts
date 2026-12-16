@@ -30,6 +30,40 @@ function crossing(a: XY, b: XY, c: XY, d: XY): XY | null {
  */
 const UNDER = 100;
 
+/**
+ * A line that merely ends on the other, within this many metres, is a junction, or a V closed just
+ * short of a terminus (see closeVs): not platforms underneath, so the station must not move to it.
+ */
+const JUNCTION = 5;
+
+/**
+ * A second dot closer than this to the station's own is on a track beside it, in the same
+ * platforms: one station, not two (Waverley, Perth, Liverpool James Street). It is how far platform
+ * tracks spread at a big station (AT_STATION in merge.ts). Ground metres.
+ */
+const SEPARATE = 90;
+
+/**
+ * A second line that runs beside the station's own for this far (ground metres, within REACH of the
+ * station), no more than ALONGSIDE off, is the next track over, not another railway: no second dot.
+ */
+const SIDE_BY_SIDE = 400;
+const ALONGSIDE = 60;
+const REACH = 400;
+
+/** How far `line` runs beside `served`, within REACH of `at`. */
+function runsBeside(line: LonLat[], served: { index: SegmentIndex }[], at: LonLat, scale: number) {
+  let run = 0;
+  for (let i = 1; i < line.length; i++) {
+    const mid: LonLat = [(line[i - 1][0] + line[i][0]) / 2, (line[i - 1][1] + line[i][1]) / 2];
+    if (metres(mid, at) > REACH) continue;
+    const p = project(mid);
+    // Track that is shared, not beside, is the same track.
+    if (served.some((o) => { const hit = o.index.nearest(p, ALONGSIDE / scale); return hit && hit.distance * scale > 3; })) run += metres(line[i - 1], line[i]);
+  }
+  return run;
+}
+
 /** The crossing of two lines nearest to `at` within UNDER metres, with the segment of the first it is on. */
 function meeting(own: LonLat[], other: LonLat[], at: LonLat) {
   const a = own.map(project), b = other.map(project);
@@ -39,6 +73,7 @@ function meeting(own: LonLat[], other: LonLat[], at: LonLat) {
       const hit = crossing(a[i - 1], a[i], b[j - 1], b[j]);
       if (!hit) continue;
       const point = unproject(hit), away = metres(point, at);
+      if (metres(point, other[0]) < JUNCTION || metres(point, other[other.length - 1]) < JUNCTION) continue;
       if (away < UNDER && (!best || away < best.away)) best = { point, segment: i, away };
     }
   }
@@ -78,6 +113,10 @@ export function lowerPlatforms(stations: Stop[], stops: Stop[], lines: LonLat[][
     // The lines the station's dot already sits on.
     const p = project(station.at), scale = groundScale(station.at[1]);
     const served = each.filter((l) => l.index.nearest(p, 8 / scale));
+    // So do lines that run into those just short of the dot, such as the other leg of a V closed before a terminus.
+    const ends = (l: { line: LonLat[] }) => [l.line[0], l.line[l.line.length - 1]];
+    served.push(...each.filter((l) => !served.includes(l)
+      && ends(l).some((end) => metres(end, station.at) < SEPARATE && served.some((o) => o.index.nearest(project(end), 3 / scale)))));
     for (const { at } of near) {
       const hit = all.nearest(project(at), 40 / scale);
       if (!hit || served.some((l) => l.index.nearest(hit.point, 8 / scale))) continue;
@@ -90,7 +129,8 @@ export function lowerPlatforms(stations: Stop[], stops: Stop[], lines: LonLat[][
         break;
       }
       const to = unproject(hit.point);
-      if (metres(to, station.at) < 30) continue;
+      if (metres(to, station.at) < SEPARATE) continue;
+      if (others.some((o) => runsBeside(o.line, served, station.at, scale) >= SIDE_BY_SIDE)) continue;
       out.push({ name: station.name, from: station.at, to });
       served.push(...others);
     }
