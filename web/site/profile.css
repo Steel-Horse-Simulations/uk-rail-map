@@ -61,3 +61,7 @@ dialog.account.wide img.whole { width: min(100%, calc((100vh - 250px) * 1.78)); 
   dialog.account.wide p { font-size: 13px; }
   dialog.account.wide svg { width: 88%; }
 }
+
+.profile .total-badges { margin: 4px 0 14px; }
+.profile .total-badges .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; }
+.profile .total-badges .bar { height: 12px; border-radius: 6px; }

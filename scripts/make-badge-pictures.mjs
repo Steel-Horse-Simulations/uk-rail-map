@@ -42,7 +42,17 @@ for (const name of names) {
   const from = `reference/badges/${name}.png`;
   const to = `web/site/badges/${name}.webp`;
   if (existsSync(from)) {
-    const info = await sharp(from).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 80 }).toFile(to);
+    let source = from;
+    if (name === 'abroad') {
+      // Until the real flag of the country reached is drawn in by the website, the blank flag shows a ring of twelve gold stars on blue.
+      const cx = 298, cy = 177, stars = [...Array(12).keys()].map((i) => {
+        const a = i * Math.PI / 6;
+        return `<circle cx="${(cx + 62 * Math.sin(a)).toFixed(1)}" cy="${(cy - 62 * Math.cos(a)).toFixed(1)}" r="8" fill="#f2c200"/>`;
+      }).join('');
+      const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1642" height="958"><rect x="109" y="70" width="378" height="214" fill="#1f4fa3"/>${stars}</svg>`);
+      source = await sharp(from).composite([{ input: svg }]).png().toBuffer();
+    }
+    const info = await sharp(source).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 80 }).toFile(to);
     console.log(name, info.width, 'x', info.height, Math.round(info.size / 1024), 'KB');
     const place = data.places.find((p) => p.picture === name);
     if (place?.placeholder) { delete place.placeholder; changed = true; console.log('  finished picture in:', name); }

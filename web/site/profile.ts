@@ -2,9 +2,9 @@
 // figure is zero and every ticket is greyed; the page is laid out and ready for the figures.
 import { doc, getDoc } from 'firebase/firestore/lite';
 import { onAuthStateChanged } from 'firebase/auth';
-import { getMember, type Member } from '../../src/accounts/data.ts';
+import { getMember, saveUnits, type Member } from '../../src/accounts/data.ts';
 import {
-  asUnits, PLACES, distanceText, KM_PER_MILE, milestoneLevel, MILESTONES, operatorsPicture, percentText, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber,
+  asUnits, isEarned, PLACES, distanceText, KM_PER_MILE, milestoneLevel, MILESTONES, operatorsPicture, percentText, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber,
   type Level, type Milestone, type Place, type Units,
 } from '../../src/profile/badges.ts';
 import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenProgress, goldenScenes, STANDS } from '../../src/profile/golden.ts';
@@ -160,6 +160,15 @@ async function savedUnits(uid: string): Promise<Units> {
 const sectionId = (name: string) => `group-${name.toLowerCase().replace(/[^a-z]+/g, '-')}`;
 
 /** The tickets in a group on the page: the Golden Ticket is shown with the milestones instead. */
+/** Every ticket counted once (a capital listed twice counts once): how many are earned, with a bar. */
+function totalBar() {
+  const total = PLACES.length, earned = PLACES.filter((p) => isEarned(p, COUNTS.places)).length;
+  const percent = total ? Math.round((earned / total) * 100) : 0;
+  return el('div', { className: 'total-badges' },
+    el('div', { className: 'row' }, el('b', {}, 'All badges'), el('span', {}, `${earned} of ${total} earned (${percent}%)`)),
+    el('div', { className: 'bar', role: 'progressbar', ariaLabel: 'Badges earned', ariaValueMin: '0', ariaValueMax: String(total), ariaValueNow: String(earned) }, el('i', { style: `width:${percent}%` })));
+}
+
 const shownIn = (section: string) => placesIn(section).filter((p) => p.id !== GOLDEN.id);
 
 const AREAS = ['The UK', 'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland', 'Everything'];
@@ -216,7 +225,7 @@ function draw(member: Member, saved: Units) {
   const placeButton = (p: Place) => {
     // Once the owner's scene pictures are in (the ticket is no longer marked placeholder), the Golden Ticket is drawn specially.
     if (p.id === GOLDEN.id) return goldenButton(p);
-    const earned = COUNTS.places.has(p.id);
+    const earned = isEarned(p, COUNTS.places);
     const b = el('button', { type: 'button', className: 'ticket', ariaLabel: `${p.name}: ${earned ? 'earned' : 'how to unlock'}` });
     b.append(markup(ticketSvg(picture(pictureOf(p)), 260, earned ? '#fff' : EDGE.none, !earned)),
       el('div', { className: 'name' }, p.name), el('div', { className: 'small' }, earned ? 'Earned' : 'Not travelled yet'));
@@ -231,6 +240,7 @@ function draw(member: Member, saved: Units) {
 
   const choose = el('select', { ariaLabel: 'Percentages of' }, ...AREAS.map((a) => el('option', { value: a }, a)));
   choose.addEventListener('change', () => { area = choose.value; showTotals(); });
+  const says = el('p', { className: 'error', role: 'alert' });
   const unitButton = (value: Units, text: string) => {
     const b = el('button', { type: 'button' }, text);
     b.setAttribute('aria-pressed', String(units === value));
@@ -239,6 +249,9 @@ function draw(member: Member, saved: Units) {
       seg.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', String((i === 0) === (units === 'miles'))));
       showTotals();
       showMilestones();
+      // Saved to the account, so the settings page and the next visit show the same choice.
+      says.textContent = '';
+      saveUnits(db, member.uid, value).catch((error) => { says.textContent = message(error); });
     });
     return b;
   };
@@ -253,12 +266,14 @@ function draw(member: Member, saved: Units) {
       el('div', { className: 'controls' }, el('label', {}, 'Percentages of', choose), el('span', {}, 'Distance in', seg))),
     el('h3', {}, 'Your totals'),
     totals,
-    el('p', { className: 'small' }, 'Nothing is tracked yet, so every figure is zero. Your settings page chooses miles or kilometres; the buttons above only change this view.'),
+    el('p', { className: 'small' }, 'Nothing is tracked yet, so every figure is zero. The miles or kilometres choice above is saved to your account (you can also change it on your settings page).'),
+    says,
     el('h3', {}, 'Milestones'),
     milestones,
     goldenRow,
     el('p', { className: 'small' }, 'Bronze, silver and gold show in the ticket\u2019s edge. Tap a ticket to see how to unlock it.'),
     el('h3', {}, 'Places and special badges'),
+    totalBar(),
     el('nav', { className: 'jump', ariaLabel: 'Jump to a group of tickets' }, ...SECTIONS.map((s) => el('a', { href: `#${sectionId(s)}` }, `${s} (${shownIn(s).length})`))),
     ...SECTIONS.flatMap((s) => [el('h4', { id: sectionId(s) }, s),
       shownIn(s).length ? el('div', { className: 'grid' }, ...shownIn(s).map(placeButton)) : el('p', { className: 'soft' }, 'No tickets here yet.')]),

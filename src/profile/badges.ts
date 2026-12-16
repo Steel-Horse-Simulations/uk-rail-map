@@ -6,12 +6,12 @@ export type Units = 'miles' | 'km';
 export type Level = 'none' | 'bronze' | 'silver' | 'gold';
 
 export interface Milestone { id: string; title: string; picture: string; unit: string; bronze: number; silver: number; gold: number }
-export interface Place { id: string; name: string; picture: string; unlock: string; section: string; placeholder?: boolean }
+export interface Place { id: string; name: string; picture: string; unlock: string; section: string; also?: string[]; requires?: string[]; placeholder?: boolean }
 
 export const MILESTONES = data.milestones as Milestone[];
 export const PLACES = data.places as Place[];
 /** The groups the place tickets are shown in, in this order. */
-export const SECTIONS = ['Special badges', 'Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland', 'Europe'] as const;
+export const SECTIONS = ['Special badges', 'Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland', 'Capitals', 'Europe'] as const;
 
 /** The one picture shared by every ticket that has no finished picture yet (web/site/badges/placeholder.webp). */
 export const PLACEHOLDER = 'placeholder';
@@ -19,8 +19,10 @@ export const PLACEHOLDER = 'placeholder';
 /** The picture file a place ticket shows. */
 export const pictureOf = (p: Place) => (p.placeholder ? PLACEHOLDER : p.picture);
 
-/** The places in one group, in the order of the list. */
-export const placesIn = (section: string) => PLACES.filter((p) => p.section === section);
+/** The places in one group, in alphabetical order. A ticket may also be listed in other groups (a capital shows in Capitals as well as in its nation). */
+export const placesIn = (section: string) => PLACES
+  .filter((p) => p.section === section || (p.also ?? []).includes(section))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
 
 export const TOTALS_PICTURES = data.totalsPictures as string[];
 
@@ -56,3 +58,7 @@ export function distanceText(miles: number, units: Units): { number: string; uni
 export const percentText = (done: number, of: number) => (of > 0 ? `${(Math.round((done / of) * 1000) / 10).toFixed(1)}%` : '0.0%');
 
 export const asUnits = (value: unknown): Units => (value === 'km' ? 'km' : 'miles');
+
+/** Whether a ticket is earned: visited directly, or (like London) every ticket it requires is earned. */
+export const isEarned = (p: Place, earned: ReadonlySet<string>): boolean =>
+  earned.has(p.id) || (!!p.requires?.length && p.requires.every((id) => earned.has(id)));

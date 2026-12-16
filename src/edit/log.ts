@@ -9,7 +9,7 @@ export interface Note {
   id: number;
   /** When it was made, in milliseconds. */
   at: number;
-  kind: 'delete' | 'tidy';
+  kind: 'delete' | 'tidy' | 'draw' | 'reshape' | 'split';
   label: string;
   /** A place to go to when the note is picked in the list. */
   near: LonLat;

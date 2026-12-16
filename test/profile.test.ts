@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenScenes, lowestLevel, sceneName, seams, STANDS } from '../src/profile/golden.ts';
-import { asUnits, distanceText, milestoneLevel, MILESTONES, operatorsPicture, percentText, PLACES, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber, TOTALS_PICTURES } from '../src/profile/badges.ts';
+import { asUnits, isEarned, distanceText, milestoneLevel, MILESTONES, operatorsPicture, percentText, PLACES, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber, TOTALS_PICTURES } from '../src/profile/badges.ts';
 
 const find = (id: string) => MILESTONES.find((m) => m.id === id)!;
 
@@ -96,7 +96,8 @@ test('every place ticket is in a known group, has a unique id and picture name, 
     assert.ok(existsSync(`web/site/badges/${pictureOf(p)}.webp`), `web/site/badges/${pictureOf(p)}.webp is missing: run node scripts/make-badge-pictures.mjs`);
     assert.equal(pictureOf(p) === PLACEHOLDER, !!p.placeholder);
   }
-  assert.equal(SECTIONS.reduce((n, s) => n + placesIn(s).length, 0), PLACES.length);
+  // Every ticket is in its own group, and a ticket with "also" is listed once more in each of those groups.
+  assert.equal(SECTIONS.reduce((n, s) => n + placesIn(s).length, 0), PLACES.length + PLACES.reduce((n, p) => n + (p.also?.length ?? 0), 0));
 });
 
 test('the tickets agreed in the prompts file are all on the list', () => {
@@ -201,4 +202,22 @@ test('the Golden Ticket progress counts the medals already at the next level', a
   assert.deepEqual(goldenProgress(some), { next: 'silver', have: 2, percent: 67 });
   assert.equal(goldenProgress(goldenLevels({ stations: 250, distance: 1000, operators: 7 })), null);
   assert.deepEqual(goldenProgress(goldenLevels({ stations: 0, distance: 0, operators: 0 })), { next: 'bronze', have: 0, percent: 0 });
+});
+
+test('London is earned only when all four other London tickets are', () => {
+  const london = PLACES.find((p) => p.id === 'london')!;
+  assert.deepEqual(london.also, ['Capitals']);
+  assert.equal(london.section, 'England');
+  assert.equal(isEarned(london, new Set()), false);
+  assert.equal(isEarned(london, new Set(london.requires!.slice(0, 3))), false);
+  assert.equal(isEarned(london, new Set(london.requires)), true);
+  for (const id of london.requires!) assert.ok(PLACES.some((p) => p.id === id), id + ' exists');
+});
+
+test('the tickets in each group are in alphabetical order', () => {
+  for (const s of SECTIONS) {
+    const names = placesIn(s).map((p) => p.name);
+    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })), s);
+  }
+  assert.deepEqual(placesIn('Capitals').slice(0, 3).map((p) => p.name), ['Amsterdam', 'Belfast', 'Berlin']);
 });
