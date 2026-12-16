@@ -162,7 +162,7 @@ export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpe
       filter: all(point, ['!=', ['get', 'extra'], 'name'], is('k', k), is('s', 'construction'), stationStatus),
       layout: {
         'icon-image': RING,
-        'icon-size': byZoom([[4, 0.2], [5, 0.26], [8, 0.4], [11, 0.66], [14, 1], [16, 1.2]]),
+        'icon-size': byZoom([[4, 0.09], [5, 0.13], [8, 0.25], [11, 0.45], [14, 0.8], [16, 0.8]]),
         'icon-allow-overlap': true, 'icon-ignore-placement': true,
       },
     });
