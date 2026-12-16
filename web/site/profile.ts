@@ -4,9 +4,11 @@ import { doc, getDoc } from 'firebase/firestore/lite';
 import { onAuthStateChanged } from 'firebase/auth';
 import { getMember, type Member } from '../../src/accounts/data.ts';
 import {
-  asUnits, distanceText, KM_PER_MILE, milestoneLevel, MILESTONES, operatorsPicture, percentText, PLACES, shownNumber,
+  asUnits, distanceText, KM_PER_MILE, milestoneLevel, MILESTONES, operatorsPicture, percentText, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber,
   type Level, type Milestone, type Place, type Units,
 } from '../../src/profile/badges.ts';
+import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenScenes, STANDS } from '../../src/profile/golden.ts';
+import { assembleGolden } from './golden.ts';
 import { el, show } from './account/dialog.ts';
 import { auth, db, message } from './account/firebase.ts';
 import { readMode, remembersMode, storeMode } from './memory.ts';
@@ -32,6 +34,77 @@ function ticketSvg(art: string, width: number, edge: string, locked: boolean): s
       + `<g transform="translate(16 96)"><rect x="0" y="10" width="22" height="17" rx="3" fill="#5f6d7a"/><path d="M4 10 V6 A7 7 0 0 1 18 6 V10" fill="none" stroke="#5f6d7a" stroke-width="3"/><circle cx="11" cy="18" r="2.4" fill="#fff"/></g>`
     : art;
   return `<svg width="${width}" viewBox="0 0 240 140" role="img"><clipPath id="${id}"><path d="${TICKET}"/></clipPath><g clip-path="url(#${id})">${body}</g><path d="${TICKET}" fill="none" stroke="${edge}" stroke-width="3"/></svg>`;
+}
+
+/**
+ * The three medal counts the Golden Ticket works from. Until tracking exists (step 6) the page shows an example: a mixed state
+ * (stations gold, distance silver, operators bronze), or one chosen with ?golden=none|bronze|silver|gold|mixed for testing,
+ * or ?golden=real for the real (zero) counts.
+ */
+function goldenCounts() {
+  const example = exampleCounts(new URLSearchParams(location.search).get('golden') ?? 'mixed');
+  return { counts: example ?? { stations: COUNTS.stationsVisited, distance: COUNTS.miles, operators: COUNTS.operators }, example: !!example };
+}
+
+const LETTER: Record<Level, string> = { none: '\u2013', bronze: 'B', silver: 'S', gold: 'G' };
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+/** The small round level marker in the corner of the Golden Ticket. */
+const levelMarker = (level: Level) => `<circle cx="214" cy="26" r="12" fill="${EDGE[level]}" stroke="#fff" stroke-width="2"/>`
+  + `<text x="214" y="31" font-size="13" font-weight="800" fill="#2a2a2a" text-anchor="middle" font-family="system-ui">${LETTER[level]}</text>`;
+
+/** The clock hands, drawn over the blank clock face in the picture; they are moved each minute (see turnHands). */
+function handsSvg(aspect: number): string {
+  const { x, y, radius } = GOLDEN.clock;
+  const cx = 8 + 224 * x;
+  const cy = 8 + 224 * aspect * y;
+  const r = 224 * radius;
+  const { hour, minute } = clockAngles(new Date());
+  const hand = (kind: string, length: number, width: number, angle: number) =>
+    `<line data-hand="${kind}" data-cx="${cx}" data-cy="${cy}" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - length}" stroke="#1d1d1d" stroke-width="${width}" stroke-linecap="round" transform="rotate(${angle} ${cx} ${cy})"/>`;
+  return hand('hour', r * 0.55, r * 0.14, hour) + hand('minute', r * 0.82, r * 0.09, minute) + `<circle cx="${cx}" cy="${cy}" r="${r * 0.08}" fill="#1d1d1d"/>`;
+}
+
+let hands = 0;
+/** Turns every clock hand on the page to the real time now, and again each minute. */
+function turnHands() {
+  const { hour, minute } = clockAngles(new Date());
+  document.querySelectorAll<SVGLineElement>('line[data-hand]').forEach((line) =>
+    line.setAttribute('transform', `rotate(${line.dataset.hand === 'hour' ? hour : minute} ${line.dataset.cx} ${line.dataset.cy})`));
+  if (!hands) hands = window.setInterval(turnHands, 60_000);
+}
+
+/**
+ * The Golden Ticket: its picture is three strips cut from the scene pictures that match each medal (left stations, middle
+ * distance, right operators), its edge and corner marker turn bronze, silver or gold with its LOWEST medal, and the clock
+ * in the picture shows the real time. The shared placeholder shows while the pictures load or if one is missing.
+ */
+function goldenButton(p: Place): HTMLElement {
+  const { counts, example } = goldenCounts();
+  const levels = goldenLevels(counts);
+  const level = levels.ticket;
+  const b = el('button', { type: 'button', className: 'ticket', ariaLabel: `${p.name}: ${level === 'none' ? 'how to unlock' : `${level} level`}` });
+  let art = picture(PLACEHOLDER) + levelMarker(level);
+  const holder = markup('');
+  const redraw = () => { holder.innerHTML = ticketSvg(art, 170, EDGE[level], level === 'none'); };
+  redraw();
+  const medals = STANDS.map((s) => `${capital(s)} ${levels[s] === 'none' ? 'no medal' : levels[s]}`).join(', ');
+  b.append(holder, el('div', { className: 'name' }, p.name),
+    el('div', { className: 'small' }, level === 'none' ? 'No medal yet' : `${capital(level)} level`),
+    el('div', { className: 'small' }, medals + (example ? ' (example)' : '')));
+  assembleGolden(goldenScenes(levels)).then((made) => {
+    if (!made) return;
+    art = `<image href="${made.url}" x="8" y="8" width="224" height="${224 * made.aspect}" preserveAspectRatio="xMidYMin slice"/>` + handsSvg(made.aspect) + levelMarker(level);
+    redraw();
+    turnHands();
+  });
+  b.addEventListener('click', () => show(p.name, [
+    markup(ticketSvg(art, 240, EDGE[level], level === 'none')),
+    el('p', {}, level === 'none' ? 'Not earned yet. How to unlock:' : `${capital(level)} level. How it works:`),
+    el('p', {}, p.unlock),
+    el('p', { className: 'soft' }, `${medals}. The ticket is only ever as high as its lowest medal.`),
+  ]));
+  return b;
 }
 
 /** The number the app writes on each milestone picture. */
@@ -70,6 +143,9 @@ async function savedUnits(uid: string): Promise<Units> {
     return 'miles';
   }
 }
+
+/** The page address of a group of tickets, such as #northern-ireland. */
+const sectionId = (name: string) => `group-${name.toLowerCase().replace(/[^a-z]+/g, '-')}`;
 
 const AREAS = ['The UK', 'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland', 'Everything'];
 
@@ -120,14 +196,17 @@ function draw(member: Member, saved: Units) {
   }));
 
   const placeButton = (p: Place) => {
+    // Once the owner's scene pictures are in (the ticket is no longer marked placeholder), the Golden Ticket is drawn specially.
+    if (p.id === GOLDEN.id && !p.placeholder) return goldenButton(p);
     const earned = COUNTS.places.has(p.id);
     const b = el('button', { type: 'button', className: 'ticket', ariaLabel: `${p.name}: ${earned ? 'earned' : 'how to unlock'}` });
-    b.append(markup(ticketSvg(picture(p.picture), 170, earned ? '#fff' : EDGE.none, !earned)),
+    b.append(markup(ticketSvg(picture(pictureOf(p)), 170, earned ? '#fff' : EDGE.none, !earned)),
       el('div', { className: 'name' }, p.name), el('div', { className: 'small' }, earned ? 'Earned' : 'Not travelled yet'));
     b.addEventListener('click', () => show(p.name, [
-      el('img', { className: earned ? 'whole' : 'whole locked', src: `badges/${p.picture}.webp`, alt: p.name }),
+      el('img', { className: earned ? 'whole' : 'whole locked', src: `badges/${pictureOf(p)}.webp`, alt: p.name }),
       el('p', {}, earned ? 'Earned.' : 'Not earned yet. How to unlock:'),
       el('p', {}, p.unlock),
+      ...(p.placeholder ? [el('p', { className: 'soft' }, 'The picture for this ticket is still to come.')] : []),
     ]));
     return b;
   };
@@ -160,7 +239,8 @@ function draw(member: Member, saved: Units) {
     milestones,
     el('p', { className: 'small' }, 'Bronze, silver and gold show in the ticket\u2019s edge. Tap a ticket to see how to unlock it.'),
     el('h3', {}, 'Places and special badges'),
-    el('div', { className: 'grid' }, ...PLACES.map(placeButton)),
+    el('nav', { className: 'jump', ariaLabel: 'Jump to a group of tickets' }, ...SECTIONS.map((s) => el('a', { href: `#${sectionId(s)}` }, `${s} (${placesIn(s).length})`))),
+    ...SECTIONS.flatMap((s) => [el('h4', { id: sectionId(s) }, s), el('div', { className: 'grid' }, ...placesIn(s).map(placeButton))]),
     el('p', { className: 'small' }, 'Earned badges are in colour. Unearned ones are grey with a padlock; tap one to see how to unlock it. A badge stays earned when a new station opens.'),
   );
 }

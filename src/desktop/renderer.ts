@@ -8,6 +8,8 @@ import { LINE_ENDS, defaultSwitches, SWITCHES, type Switches } from '../map/laye
 import type { Bridge } from './preload.ts';
 import type { Changes } from './compare.ts';
 import { publishing } from './publish-view.ts';
+import { withEdits, type LineLayers } from '../edit/display.ts';
+import { editing, type Editing } from './edit.ts';
 
 const bridge = (window as unknown as { railmap: Bridge }).railmap;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -32,6 +34,14 @@ const style = () => {
   });
 };
 
+/** The style, with a place to draw the owner's edits; the layers of imported lines are remembered for hiding what an edit took away. */
+let lineLayers: LineLayers[] = [];
+const build = () => {
+  const built = withEdits(style());
+  lineLayers = built.layers;
+  return built.style;
+};
+
 // The panel sits over the Atlantic, so the map is framed to its right.
 const HOME: [[number, number], [number, number]] = [[-10.8, 48.8], [7.8, 61]];
 // The editor can be dragged to everywhere there is data, beyond what the website shows.
@@ -42,7 +52,7 @@ const MAX_ZOOM = 17;
 const view = new URLSearchParams(location.search).get('view')?.split(',').map(Number);
 const map = new MapView({
   container: 'map',
-  style: style(),
+  style: build(),
   // You can only drag towards parts of the map that are off the screen.
   transformConstrain: (centre, zoom) => {
     const { clientWidth: width, clientHeight: height } = $('map');
@@ -76,6 +86,23 @@ Object.assign(window, { debugMap: map });
 
 const drawEnds = lineEnds(map, () => LINE_ENDS && switches.ends);
 
+// ---- editing ----
+/** Whether a line is drawn with the switches as they are: edits only reach what can be seen. */
+function showing(p: Record<string, unknown>) {
+  const kind = p.k as string, state = p.s as string;
+  if ((kind === 'heritage' || kind === 'metro' || kind === 'tram' || kind === 'miniature') && !switches[kind]) return false;
+  if ((state === 'disused' || state === 'removed' || state === 'construction') && !switches[state]) return false;
+  return true;
+}
+let editor: Editing | null = null;
+/** Sets the style again, and draws the owner's edits back over it. */
+function restyle() {
+  map.setStyle(build());
+  map.once('styledata', () => editor?.restyle());
+}
+map.on('style.load', () => editor?.restyle());
+editor = await editing(map, bridge, { url: () => `app://map/data/lines.geojson?v=${version}`, layers: () => lineLayers, visible: showing });
+
 // ---- switches ----
 for (const { id, label } of SWITCHES) {
   const row = document.createElement('label');
@@ -85,7 +112,7 @@ for (const { id, label } of SWITCHES) {
   box.addEventListener('change', () => {
     switches[id] = box.checked;
     localStorage.setItem(SWITCHES_KEY, JSON.stringify(switches));
-    map.setStyle(style());
+    restyle();
     drawEnds();
   });
   row.append(box, label);
@@ -109,7 +136,8 @@ async function reload() {
   info = await bridge.info();
   version++;
   showInfo();
-  map.setStyle(style());
+  restyle();
+  await editor?.reload();
 }
 
 function describe(changes: Changes) {

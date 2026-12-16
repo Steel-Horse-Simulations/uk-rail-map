@@ -297,3 +297,23 @@ Owner's check of the dev website, 16 December 2026: settings page, profile page 
 Owner's results, 16 December 2026 (second look): Perth and the Channel Tunnel good; Waverley still two tracks through the station; Inverness better but the join looks sharp. Fork E (16 Dec): Waverley now one line (the one through the station dot) and Inverness's join bends in smoothly. Awaiting the owner's look. Small thing left at Waverley: a slight hump in the line just east of the station where the old loop's east end curved up and rejoined.
 
 Junction faults (owner, 2026-12-16): all closed. Waverley, Inverness, Coquelles and the hump east of Waverley are close enough; the owner will finish them with the editor in step 3. Perth and the Channel Tunnel are good.
+
+## Step 3, first slice: test checklist for the owner
+
+Built 16 December 2026, not on the test site (it is the computer app only). Start with `npm start`. Your map and edits file are untouched: `edits.json` does not exist until you make an edit.
+
+1. The left panel has a new "Editing" section with an Edit button. Everything else looks as before.
+2. Press Edit. A bar appears at the top (Done editing, Select, Box select, Tidy this, Delete, Undo, Redo) and a panel on the right (Selected, Your changes). Done editing hides both.
+3. Select: click a main line. It turns blue and the right panel shows its kind, state, length and points. Click empty ground and it lets go. Dragging still moves the map.
+4. Box select: drag a box round some lines. The lines wholly inside the box turn blue and the left panel says how many. A line that crosses the edge of the box is not selected (tell me if you would rather it were).
+5. Delete (button or the Delete key): the selected lines vanish and "Deleted ..." appears under Your changes.
+6. Undo and Redo (buttons, Ctrl+Z, Ctrl+Y): the line goes and comes back.
+7. In Your changes, "Put back" on an older change brings that line back while later changes stay; "Switch on again" undoes that.
+8. Click a change in the list: the map flies to it.
+9. Close the app and start it again: the edits are still there and drawn without pressing Edit.
+10. Tidy this: choose it and drag a box round a junction (try west of Edinburgh near -3.405, 55.930 on the map, or any junction). A list of suggestions appears. Show flies to one and draws the old part red and the new part green; Accept makes the change; Reject drops it; Accept all takes them all. Check that what is offered looks like a clean join.
+11. Turn off "Miniature and small railways" or "Heritage railways" in Show: Box select and Tidy leave those lines alone.
+12. Press Update, and Apply if offered: your edits are still there afterwards. A change whose line has gone from the new data says "(no longer applies)".
+13. Known gaps, not faults: lines cannot be drawn, reshaped or split yet; kind and state cannot be set; there are no station tools or Bridge tool yet; Publish does not include your edits yet.
+
+Decisions for the owner: should Box select also take lines that cross the box edge? Should Publish include edits as soon as they exist, or only when you press a separate button?

@@ -6,10 +6,22 @@ export type Units = 'miles' | 'km';
 export type Level = 'none' | 'bronze' | 'silver' | 'gold';
 
 export interface Milestone { id: string; title: string; picture: string; unit: string; bronze: number; silver: number; gold: number }
-export interface Place { id: string; name: string; picture: string; unlock: string }
+export interface Place { id: string; name: string; picture: string; unlock: string; section: string; placeholder?: boolean }
 
 export const MILESTONES = data.milestones as Milestone[];
 export const PLACES = data.places as Place[];
+/** The groups the place tickets are shown in, in this order. */
+export const SECTIONS = ['Special badges', 'London', 'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland'] as const;
+
+/** The one picture shared by every ticket that has no finished picture yet (web/site/badges/placeholder.webp). */
+export const PLACEHOLDER = 'placeholder';
+
+/** The picture file a place ticket shows. */
+export const pictureOf = (p: Place) => (p.placeholder ? PLACEHOLDER : p.picture);
+
+/** The places in one group, in the order of the list. */
+export const placesIn = (section: string) => PLACES.filter((p) => p.section === section);
+
 export const TOTALS_PICTURES = data.totalsPictures as string[];
 
 export const KM_PER_MILE = 1.609344;

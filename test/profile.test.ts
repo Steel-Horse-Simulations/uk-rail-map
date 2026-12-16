@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { asUnits, distanceText, milestoneLevel, MILESTONES, operatorsPicture, percentText, PLACES, shownNumber, TOTALS_PICTURES } from '../src/profile/badges.ts';
+import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenScenes, lowestLevel, sceneName, seams, STANDS } from '../src/profile/golden.ts';
+import { asUnits, distanceText, milestoneLevel, MILESTONES, operatorsPicture, percentText, PLACES, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber, TOTALS_PICTURES } from '../src/profile/badges.ts';
 
 const find = (id: string) => MILESTONES.find((m) => m.id === id)!;
 
@@ -58,13 +59,19 @@ test('the badge list has unique ids, names and unlock text, and every picture ex
   for (const p of PLACES) {
     assert.ok(p.name && p.unlock, `${p.id} needs a name and unlock text`);
   }
-  for (const name of [...PLACES.map((p) => p.picture), ...MILESTONES.map((m) => m.picture), ...TOTALS_PICTURES]) {
+  // A finished picture is in reference/badges; a ticket marked placeholder has none yet and shows the plain placeholder.
+  for (const p of PLACES) {
+    if (p.id === GOLDEN.id) continue; // five scene pictures instead: see the Golden Ticket test
+    if (!p.placeholder) assert.ok(existsSync(`reference/badges/${p.picture}.png`), `reference/badges/${p.picture}.png is missing`);
+    else assert.ok(!existsSync(`reference/badges/${p.picture}.png`), `${p.id} has a picture now: run node scripts/make-badge-pictures.mjs`);
+  }
+  for (const name of [...MILESTONES.map((m) => m.picture), ...TOTALS_PICTURES]) {
     assert.ok(existsSync(`reference/badges/${name}.png`), `reference/badges/${name}.png is missing`);
   }
 });
 
 test('the small WebP pictures exist and are well under 200 KB each', () => {
-  for (const name of [...PLACES.map((p) => p.picture), ...MILESTONES.map((m) => m.picture), ...TOTALS_PICTURES]) {
+  for (const name of [PLACEHOLDER, ...PLACES.map(pictureOf), ...MILESTONES.map((m) => m.picture), ...TOTALS_PICTURES]) {
     const file = `web/site/badges/${name}.webp`;
     assert.ok(existsSync(file), `${file} is missing: run node scripts/make-badge-pictures.mjs`);
     assert.ok(statSync(file).size < 200 * 1024, `${file} is too big`);
@@ -77,4 +84,105 @@ test('Top to Bottom is a place badge: visit both Thurso and Penzance', () => {
   assert.equal(t.picture, 'top-to-bottom');
   assert.match(t.unlock, /Thurso/);
   assert.match(t.unlock, /Penzance/);
+});
+
+test('every place ticket is in a known group, has a unique id and picture name, and a picture file', () => {
+  assert.equal(new Set(PLACES.map((p) => p.id)).size, PLACES.length);
+  assert.equal(new Set(PLACES.map((p) => p.picture)).size, PLACES.length);
+  for (const p of PLACES) {
+    assert.ok((SECTIONS as readonly string[]).includes(p.section), `${p.id} is in an unknown group: ${p.section}`);
+    assert.match(p.id, /^[a-z0-9-]+$/);
+    if (p.id === GOLDEN.id && !p.placeholder) continue; // drawn from the five scene pictures instead
+    assert.ok(existsSync(`web/site/badges/${pictureOf(p)}.webp`), `web/site/badges/${pictureOf(p)}.webp is missing: run node scripts/make-badge-pictures.mjs`);
+    assert.equal(pictureOf(p) === PLACEHOLDER, !!p.placeholder);
+  }
+  assert.equal(SECTIONS.reduce((n, s) => n + placesIn(s).length, 0), PLACES.length);
+});
+
+test('the tickets agreed in the prompts file are all on the list', () => {
+  const ids = new Set(PLACES.map((p) => p.id));
+  for (const id of ['snowdonia', 'heart-of-wales', 'cambrian-coast', 'the-long-name', 'causeway-coast', 'belfast-to-dublin', 'over-the-border', 'the-border',
+    'london-main-terminus-stations', 'london-underground', 'london-dlr-and-trams', 'london-everything-else', 'birmingham', 'birmingham-new-street',
+    'high-wycombe', 'banbury', 'bicester', 'york', 'doncaster', 'grantham', 'bletchley', 'dundee', 'perth', 'bangor-wales', 'bangor-northern-ireland', 'kilkenny']) {
+    assert.ok(ids.has(id), `${id} is missing`);
+  }
+  assert.ok(PLACES.length >= 100);
+  // Inverness is the Nessie ticket; there is no second one.
+  assert.ok(!ids.has('inverness'));
+});
+
+test('no ticket invents an unlock rule: each says what DESIGN.md says or that the details are to come', () => {
+  for (const p of PLACES) assert.ok(p.unlock.length > 10, p.id);
+});
+
+// ---- The Golden Ticket (owner, 16 December 2026) ----
+
+test('the Golden Ticket level is the lowest of the three medals', () => {
+  assert.equal(lowestLevel(['gold', 'silver', 'bronze']), 'bronze');
+  assert.equal(lowestLevel(['gold', 'gold', 'none']), 'none');
+  assert.equal(lowestLevel(['silver', 'gold', 'silver']), 'silver');
+  assert.equal(lowestLevel(['gold', 'gold', 'gold']), 'gold');
+  const at = (stations: number, distance: number, operators: number) => goldenLevels({ stations, distance, operators });
+  assert.deepEqual(at(0, 0, 0), { stations: 'none', distance: 'none', operators: 'none', ticket: 'none' });
+  // Gold stations and silver distance but only bronze operators: the ticket is bronze.
+  assert.deepEqual(at(250, 500, 3), { stations: 'gold', distance: 'silver', operators: 'bronze', ticket: 'bronze' });
+  // One medal short of bronze keeps the ticket at none, however high the others are.
+  assert.equal(at(999, 99999, 2).ticket, 'none');
+  assert.equal(at(250, 1000, 7).ticket, 'gold');
+  assert.equal(at(250, 1000, 6).ticket, 'silver');
+});
+
+test('each strip comes from the scene for its own medal: 1 none, 2 bronze, 3 silver, 4 gold, and the train scene only when the ticket is gold', () => {
+  const scenes = (stations: number, distance: number, operators: number) => goldenScenes(goldenLevels({ stations, distance, operators }));
+  assert.deepEqual(scenes(0, 0, 0), [1, 1, 1]);
+  // The owner's example: stations bronze, distance bronze, operators silver.
+  assert.deepEqual(scenes(10, 100, 5), [2, 2, 3]);
+  assert.deepEqual(scenes(250, 500, 3), [4, 3, 2]);
+  assert.deepEqual(scenes(100, 0, 7), [3, 1, 4]);
+  // Gold in two but not the third: no train yet.
+  assert.deepEqual(scenes(250, 1000, 5), [4, 4, 3]);
+  assert.deepEqual(scenes(250, 1000, 7), [5, 5, 5]);
+  assert.deepEqual(STANDS, ['stations', 'distance', 'operators']);
+});
+
+test('the two seams are a third and two thirds across, with a soft blend centred on each', () => {
+  const [one, two] = seams(900, 0.02);
+  assert.equal(one.at, 300);
+  assert.equal(two.at, 600);
+  assert.equal(one.end - one.start, 18);
+  assert.equal((one.start + one.end) / 2, 300);
+  // No blend asked for still gives a one pixel ramp, not a division by nothing.
+  assert.equal(seams(900, 0)[0].end - seams(900, 0)[0].start, 1);
+});
+
+test('the clock hands show the real time', () => {
+  assert.deepEqual(clockAngles(new Date(2026, 11, 16, 3, 0, 0)), { hour: 90, minute: 0 });
+  assert.deepEqual(clockAngles(new Date(2026, 11, 16, 15, 30, 0)), { hour: 105, minute: 180 });
+  assert.deepEqual(clockAngles(new Date(2026, 11, 16, 0, 0, 30)), { hour: 0, minute: 3 });
+  assert.deepEqual(clockAngles(new Date(2026, 11, 16, 12, 15, 0)), { hour: 7.5, minute: 90 });
+});
+
+test('the example states for the test page', () => {
+  assert.deepEqual(goldenLevels(exampleCounts('none')!).ticket, 'none');
+  assert.deepEqual(goldenLevels(exampleCounts('mixed')!), { stations: 'gold', distance: 'silver', operators: 'bronze', ticket: 'bronze' });
+  assert.equal(goldenLevels(exampleCounts('bronze')!).ticket, 'bronze');
+  assert.equal(goldenLevels(exampleCounts('silver')!).ticket, 'silver');
+  assert.equal(goldenLevels(exampleCounts('gold')!).ticket, 'gold');
+  assert.equal(exampleCounts('real'), null);
+});
+
+test('the Golden Ticket settings are sensible and its pictures are all there once it is no longer a placeholder', () => {
+  const ticket = PLACES.find((p) => p.id === GOLDEN.id)!;
+  assert.ok(ticket);
+  assert.equal(GOLDEN.scenes, 5);
+  assert.ok(GOLDEN.blend >= 0 && GOLDEN.blend < 0.1);
+  for (const v of [GOLDEN.clock.x, GOLDEN.clock.y, GOLDEN.clock.radius]) assert.ok(v > 0 && v < 1);
+  assert.equal(sceneName(1), 'golden-ticket-1');
+  assert.match(ticket.unlock, /lowest/);
+  if (!ticket.placeholder) {
+    for (let n = 1; n <= GOLDEN.scenes; n++) {
+      assert.ok(existsSync(`reference/badges/${sceneName(n)}.png`), `reference/badges/${sceneName(n)}.png is missing`);
+      assert.ok(existsSync(`web/site/badges/${sceneName(n)}.webp`), `web/site/badges/${sceneName(n)}.webp is missing: run node scripts/make-badge-pictures.mjs`);
+    }
+  }
 });

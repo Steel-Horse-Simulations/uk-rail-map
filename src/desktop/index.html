@@ -41,6 +41,11 @@
     <p id="status" role="status"></p>
   </section>
   <section>
+    <h2>Editing</h2>
+    <button id="edit-open">Edit</button>
+    <p id="edit-note"></p>
+  </section>
+  <section>
     <h2>Website</h2>
     <button id="publish-open" class="primary">Publish…</button>
   </section>
@@ -54,6 +59,23 @@
     <button id="publish-send" class="primary" disabled>Publish ticked</button>
   </menu>
 </aside>
+<div id="edit-bar" hidden>
+  <button id="edit-done" class="primary">Done editing</button>
+  <span class="gap"></span>
+  <button id="tool-select" class="tool" title="Click a line to see it; drag to move the map">Select</button>
+  <button id="tool-box" class="tool" title="Drag a box round lines to select everything inside it">Box select</button>
+  <button id="tool-tidy" class="tool" title="Drag a box round a messy junction to be offered clean joins">Tidy this</button>
+  <button id="edit-delete" title="Delete the selected lines (Delete key)" disabled>Delete</button>
+  <span class="gap"></span>
+  <button id="edit-undo" title="Undo (Ctrl+Z)" disabled>&#8630; Undo</button>
+  <button id="edit-redo" title="Redo (Ctrl+Y)" disabled>&#8631; Redo</button>
+</div>
+<aside id="edit-side" hidden>
+  <section><h2>Selected</h2><div id="edit-selected"></div></section>
+  <section id="edit-tidy-section" hidden><h2 id="edit-tidy-title">Tidy suggestions</h2><div id="edit-tidy"></div></section>
+  <section><h2 id="edit-changes-title">Your changes</h2><ul id="edit-changes"></ul><p>Saved automatically. Click a change to go to it.</p></section>
+</aside>
+<div id="edit-box" hidden></div>
 <div id="waiting" hidden></div>
 <button id="expand" hidden>Show panel</button>
 

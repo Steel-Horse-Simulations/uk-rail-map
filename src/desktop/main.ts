@@ -1,6 +1,6 @@
 // The computer app's main process: the window, its files and the data update.
 import { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, protocol, session, utilityProcess } from 'electron';
-import { appendFileSync, existsSync, readFileSync, rmSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, rmSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { join, normalize, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compare, type Changes } from './compare.ts';
@@ -9,8 +9,22 @@ import { publisher } from './publish.ts';
 const root = join(__dirname, '..', '..');
 const data = () => join(app.getPath('userData'), 'data');
 const incoming = () => join(app.getPath('userData'), 'data-new');
+/** The owner's edits, kept apart from the imported data so that an update never touches them. */
+const edits = () => join(app.getPath('userData'), 'edits.json');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+
+/** Each line gets its position in the file as `ix`, so that edits can hide an imported line without the file being changed. */
+let numbered: { stamp: string; body: string } | null = null;
+function numberedLines(file: string) {
+  const stat = statSync(file);
+  const stamp = `${stat.size}:${stat.mtimeMs}`;
+  if (numbered?.stamp !== stamp) {
+    let n = 0;
+    numbered = { stamp, body: readFileSync(file, 'utf8').replace(/\{"type":"Feature","properties":\{(?=")/g, () => `{"type":"Feature","properties":{"ix":${n++},`) };
+  }
+  return new Response(numbered.body, { headers: { 'content-type': 'application/json' } });
+}
 
 function serve() {
   const folders: Record<string, () => string> = {
@@ -24,6 +38,7 @@ function serve() {
     const base = folders[folder]?.();
     const file = base && normalize(join(base, ...rest));
     if (!base || !file || !file.startsWith(base + sep) || !existsSync(file)) return new Response('Not found', { status: 404 });
+    if (folder === 'data' && rest.join('/') === 'lines.geojson') return numberedLines(file);
     return net.fetch(pathToFileURL(file).toString());
   });
 }
@@ -94,6 +109,15 @@ app.whenReady().then(() => {
   ipcMain.handle('publish:cancel', (_, ids) => publish.cancel(ids));
   ipcMain.handle('publish:now', (_, ids) => publish.now(ids));
 
+  ipcMain.handle('edit:load', () => {
+    try { return JSON.parse(readFileSync(edits(), 'utf8')); } catch { return null; }
+  });
+  ipcMain.handle('edit:save', (_, json: unknown) => {
+    // Written to a spare file first, so that a crash cannot leave half an edit list.
+    const spare = edits() + '.tmp';
+    writeFileSync(spare, JSON.stringify(json));
+    renameSync(spare, edits());
+  });
   ipcMain.handle('data:info', () => readMeta(data()));
   ipcMain.handle('data:update', async () => {
     if (updating) throw new Error('An update is already running');

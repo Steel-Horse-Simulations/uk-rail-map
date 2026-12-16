@@ -9,6 +9,8 @@ export interface Bridge {
   discard(): Promise<void>;
   onProgress(listener: (p: { message: string; fraction: number }) => void): void;
   idle(): void;
+  editLoad(): Promise<unknown>;
+  editSave(json: unknown): Promise<void>;
   publishStatus(): Promise<Waiting>;
   publishCheck(): Promise<Check>;
   publishSend(ids: string[]): Promise<Waiting>;
@@ -26,6 +28,8 @@ const bridge: Bridge = {
   discard: () => ipcRenderer.invoke('data:discard'),
   onProgress: (listener) => { ipcRenderer.on('data:progress', (_, p) => listener(p)); },
   idle: () => ipcRenderer.send('map:idle'),
+  editLoad: () => ipcRenderer.invoke('edit:load'),
+  editSave: (json) => ipcRenderer.invoke('edit:save', json),
   publishStatus: () => ipcRenderer.invoke('publish:status'),
   publishCheck: () => ipcRenderer.invoke('publish:check'),
   publishSend: (ids) => ipcRenderer.invoke('publish:send', ids),
