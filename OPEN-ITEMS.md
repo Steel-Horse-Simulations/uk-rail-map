@@ -10,10 +10,9 @@ on 14 December 2026) has finished.
 1. Junction faults in the import (list below). Order chosen by the owner: hooks
    first, then rungs and stubs, missing or false track, jagged curves. All four
    kinds are fixed before the real website is updated.
-2. Heritage and disused off by default; default switches chosen on the settings
-   page and saved to the account (DESIGN.md section 8).
-3. Dashed ring for stations yet to open.
-4. Load Google's sign-in code only when needed; update the privacy note.
+2. DONE 2026-12-15 (awaiting the owner's test): heritage and disused off by default; default switches chosen on the settings page and saved to the account.
+3. DONE 2026-12-15 (awaiting the owner's test): dashed ring for stations yet to open.
+4. DONE in code (2026-12-15, not on the test site yet): Google's sign-in code loads only when Continue with Google is pressed; privacy note updated; remember-light-or-dark switch added. Follow-up: web/site/settings.ts still writes the saved light or dark straight to the browser (it is wiped on the next map or admin page load while the switch is off); it should use web/site/memory.ts.
 5. Browser walk-through of the newer account features, if the fork did not.
 6. Test checklist for the owner, commit when asked, then ask before updating the
    real website.
@@ -150,8 +149,7 @@ scratchpad; the new data is in the computer app's data folder only, old data in
 ## Germany, Netherlands, Belgium, Luxembourg and Norway
 
 - Added to the app and the test website (main lines and main stations only).
-- Known faults to check: Cologne Deutz may be listed twice; the IJsselmeer draws
-  as land.
+- Known faults to check: Cologne Deutz may be listed twice; the IJsselmeer drew as land (fixed 15 December 2026 for the IJsselmeer and Markermeer, in the app only; Cologne Deutz is two real stations, not a fault; Bodensee, Lake Geneva, Maggiore, Lugano, Como, Zurich, Lucerne, Mjosa and Vanern also fixed in the app only on 15 December 2026; Vattern still draws as land until the Ostergotland extract is downloaded).
 
 ## Fade and line-end boxes
 
@@ -212,10 +210,7 @@ steelhorsesimulations.app (records added in Cloudflare). The owner tested it.
 No advertising or analytics cookies, so no pop-up is believed to be needed (not
 legal advice; the ICO's guidance could not be read directly). To do:
 
-- Load Google's sign-in code only when the sign-in box is opened (now it loads
-  for every visitor on phones and Safari).
-- Privacy note: list what is stored, including switches and light or dark saved
-  to accounts, and offer a way to stop light or dark being remembered.
+- DONE in code, awaiting the test site: Google's code loads only on pressing the Google button; privacy note lists what is stored and has a switch to stop light or dark being remembered.
 
 ## Needed later
 
@@ -244,8 +239,8 @@ legal advice; the ICO's guidance could not be read directly). To do:
 
 
 ## Capital city and RhB badges (owner wants these after the UK ones)
-- Which capitals: only those inside the mapped area (e.g. London, Edinburgh, Cardiff, Belfast, Dublin, Paris, Brussels, Amsterdam, Copenhagen, Oslo, Bern ...) or every European capital?
-- RhB lines: one ticket per named line (Albula, Bernina, Arosa, Landquart-Davos, Engadine ...) or per scenic route (Glacier Express, Bernina Express)? Does the badge need the whole line ridden?
+- Capitals: DECIDED (owner 2026-12-15): only those inside the mapped area. See DESIGN.md.
+- RhB lines: DECIDED (owner 2026-12-15): one ticket per named line, whole line travelled. See DESIGN.md.
 
 ## Bridge and crossing markers (PC app only)
 - Owner wants to mark where one track goes over another, so routes do not change line there. Hidden on the website and Android app.
@@ -276,3 +271,12 @@ this fix is in `%APPDATA%\Rail Map\data-before-station-fix`; not in the test sit
 - reference/previews/pc-services-routes.html: adding a service, finding a route, and the Bridge tool (PC app only; markers hidden in the shared map data).
 - reference/previews/android-screens.html: map, station sheet, adding a journey in a phone frame.
 - All wording, layouts and figures are examples. The owner has not approved any of them.
+
+## Profile page (built 15 December 2026, not deployed)
+
+- Done: profile page with example (zero) data at /profile on the website, tap-to-unlock tickets, 19 place badges, milestone tickets, totals boxes, Profile link in the signed-in header. See DESIGN.md. Needs the next preview deploy (`npm run web:preview`) to be seen on the test site.
+- DONE (built, not yet on the live site; the rules change must be published by the owner in the Firebase console): a Miles / Kilometres choice on the settings page, saved as `units` ('miles' or 'km') on the account, with a rules test (16/16 rules tests pass). The profile reads it. The settings page also links to the profile.
+- To do when tracking exists (step 6): fill the counts in `COUNTS` in web/site/profile.ts, percentages of each area, earned dates and progress such as "4 of 38 stations".
+- Owner to decide: operators milestone gold at 10 or 7 (see DESIGN.md).
+- Badges with no confirmed unlock rule show "Unlock details to come" (Lake District, Peak District, Sea Wall, First ferry; Glasgow, Edinburgh and Aberdeen need their station lists).
+- Other new badges still to add to the list when their pictures are done: Over the border, Flying Scotsman and Mallard places, Chiltern, city badges, and so on. Add each to src/profile/badges.json and run node scripts/make-badge-pictures.mjs.

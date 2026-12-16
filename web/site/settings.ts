@@ -1,8 +1,10 @@
 // Your own account: light or dark, two-step sign-in, signing out and deleting.
 import { deleteUser, onAuthStateChanged, type User } from 'firebase/auth';
-import { getMember, removeMember, saveTheme, type Member, type Theme } from '../../src/accounts/data.ts';
+import { getMember, removeMember, saveOpening, saveTheme, saveUnits, type Member, type Theme, type Units } from '../../src/accounts/data.ts';
+import { OPENING_SWITCHES, SWITCHES, type Opening, type OpeningId } from '../../src/map/layers.ts';
 import { button, complaint, el, show } from './account/dialog.ts';
 import { auth, db, message } from './account/firebase.ts';
+import { readMode, storeMode } from './memory.ts';
 import { hasTwoStep, setUpTwoStep, turnOffTwoStep } from './account/two-step.ts';
 
 const main = document.getElementById('settings')!;
@@ -10,10 +12,10 @@ const says = complaint();
 let deleting = false;
 
 function apply(theme: Theme) {
-  localStorage.setItem('mode', theme);
+  storeMode(theme);
   document.documentElement.dataset.mode = theme;
 }
-apply(localStorage.getItem('mode') === 'dark' ? 'dark' : 'light');
+apply(readMode());
 
 function askDelete(user: User, member: Member) {
   const asks = complaint();
@@ -35,13 +37,47 @@ function askDelete(user: User, member: Member) {
   ]);
 }
 
+// What each switch is called on this page, and a line of help where it needs one.
+const OPENING_TEXT: Record<OpeningId, [label: string, help?: string]> = {
+  heritage: ['Heritage railways', 'Drawn at half width'],
+  disused: ['Disused lines', 'Former railways, drawn in a lighter grey'],
+  removed: ['Removed lines'],
+  metro: ['Metro and light rail'],
+  tram: ['Trams'],
+  construction: ['Under construction and yet to open', 'Stations yet to open are drawn as a dashed ring'],
+  closed: ['Closed stations'],
+};
+
 function draw(user: User, member: Member) {
+  // What the map shows when it opens: the usual starting point, then what this person chose.
+  const opening: Opening = Object.fromEntries(OPENING_SWITCHES.map((id) =>
+    [id, member.opening?.[id] ?? SWITCHES.find((s) => s.id === id)!.on]));
+  const startsOn = (id: OpeningId) => {
+    const [label, help] = OPENING_TEXT[id];
+    const box = el('input', { type: 'checkbox', checked: !!opening[id] });
+    box.addEventListener('change', () => {
+      opening[id] = box.checked;
+      member.opening = { ...opening };
+      says.line.textContent = '';
+      saveOpening(db, user.uid, opening).catch((error) => { says.line.textContent = message(error); });
+    });
+    return el('label', { className: 'choice' }, box, help ? el('span', {}, label, el('small', { className: 'soft' }, ` · ${help}`)) : label);
+  };
   const theme = (value: Theme, label: string) => {
     const radio = el('input', { type: 'radio', name: 'theme', checked: document.documentElement.dataset.mode === value });
     radio.addEventListener('change', () => {
       apply(value);
       says.line.textContent = '';
       saveTheme(db, user.uid, value).catch((error) => { says.line.textContent = message(error); });
+    });
+    return el('label', { className: 'choice' }, radio, label);
+  };
+  const units = (value: Units, label: string) => {
+    const radio = el('input', { type: 'radio', name: 'units', checked: (member.units ?? 'miles') === value });
+    radio.addEventListener('change', () => {
+      member.units = value;
+      says.line.textContent = '';
+      saveUnits(db, user.uid, value).catch((error) => { says.line.textContent = message(error); });
     });
     return el('label', { className: 'choice' }, radio, label);
   };
@@ -52,6 +88,14 @@ function draw(user: User, member: Member) {
     el('h2', {}, 'Light or dark'),
     theme('light', 'Light'),
     theme('dark', 'Dark'),
+    el('h2', {}, 'Distance'),
+    el('p', { className: 'soft' }, 'How your profile shows distance travelled.'),
+    units('miles', 'Miles'),
+    units('km', 'Kilometres'),
+    el('p', {}, el('a', { href: 'profile' }, 'Go to your profile')),
+    el('h2', {}, 'Map: what is on when the map opens'),
+    el('p', { className: 'soft' }, 'Switches on the map itself last until you close it.'),
+    ...OPENING_SWITCHES.map(startsOn),
     el('h2', {}, 'Two-step sign-in'),
     el('p', {}, `Two-step sign-in is ${on ? 'on' : 'off'}.`),
     on

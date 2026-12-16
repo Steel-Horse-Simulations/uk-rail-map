@@ -4,11 +4,17 @@ import { getMember, invitedName, inviteState, isOwnerAccount, saveTheme, seen, t
 import { button, close, complaint, el, field, form, show } from './dialog.ts';
 import { auth, db, discard, message, withGoogle, withPassword } from './firebase.ts';
 import { invitation } from './join.ts';
+import type { Opening } from '../../../src/map/layers.ts';
 
 /** `theme` shows light or dark; the returned function remembers a new choice on the account. */
-export function accounts(corner: HTMLButtonElement, theme: (chosen: Theme) => void) {
+export function accounts(corner: HTMLButtonElement, theme: (chosen: Theme) => void, opening: (chosen: Opening) => void) {
   let member: Member | null = null;
-  const draw = () => { corner.textContent = member?.username ?? 'Sign in'; };
+  const draw = () => {
+    corner.textContent = member?.username ?? 'Sign in';
+    // The way to your profile, shown only once signed in.
+    const link = document.getElementById('profile');
+    if (link) link.hidden = !member;
+  };
 
   function signedOut(why: string) {
     localStorage.removeItem('signedIn');
@@ -23,6 +29,7 @@ export function accounts(corner: HTMLButtonElement, theme: (chosen: Theme) => vo
     if (member) {
       localStorage.setItem('signedIn', '1');
       if (member.theme) theme(member.theme);
+      if (member.opening) opening(member.opening);
     } else if (was && !user) {
       signedOut('You have been signed out.');
     } else if (was && user && !await isOwnerAccount(db, user.uid)) {

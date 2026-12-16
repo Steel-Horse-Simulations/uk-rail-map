@@ -16,3 +16,12 @@ test('apostrophes and accents do not have to be typed', () => {
   assert.deepEqual(names('dun lao'), ['Dún Laoghaire']);
   assert.deepEqual(names('p'), []);
 });
+
+test('English city names find the local spelling', () => {
+  const abroad: Found[] = ['Köln Hauptbahnhof', 'Köln-Mülheim', 'München Hbf', 'Colchester']
+    .map((name) => ({ name, k: 'national', s: 'open', at }));
+  const find = (text: string) => findStations(abroad, text).map((s) => s.name);
+  assert.deepEqual(find('cologne'), ['Köln Hauptbahnhof', 'Köln-Mülheim']);
+  assert.deepEqual(find('munich hbf'), ['München Hbf']);
+  assert.deepEqual(find('col'), ['Colchester', 'Köln Hauptbahnhof', 'Köln-Mülheim']);
+});

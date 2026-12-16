@@ -9,8 +9,9 @@ import { button, close, complaint, el, field, form, show } from './account/dialo
 import { auth, db, message, withGoogle, withPassword, newPassword } from './account/firebase.ts';
 import { chooseName } from './account/join.ts';
 import { hasTwoStep, setUpTwoStep } from './account/two-step.ts';
+import { readMode } from './memory.ts';
 
-document.documentElement.dataset.mode = localStorage.getItem('mode') ?? 'light';
+document.documentElement.dataset.mode = readMode();
 const main = document.getElementById('admin')!;
 const says = complaint();
 const page = (...parts: (Node | string)[]) => main.replaceChildren(...parts, says.line);

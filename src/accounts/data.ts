@@ -1,5 +1,6 @@
 // Everything the website reads and writes about accounts. firestore.rules decides
 // what is allowed; these only have to ask in the shape the rules expect.
+import type { Opening } from '../map/layers.ts';
 import {
   collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc,
   where, writeBatch, type Firestore,
@@ -10,7 +11,7 @@ export const USERNAME_HELP = '3 to 20 letters, numbers or underscores.';
 export const INVITE_DAYS = 7;
 
 export type Theme = 'light' | 'dark';
-export interface Member { uid: string; username: string; usernameKey: string; joinedAt: Date; lastSeenAt: Date; invite: string | null; theme?: Theme }
+export interface Member { uid: string; username: string; usernameKey: string; joinedAt: Date; lastSeenAt: Date; invite: string | null; theme?: Theme; opening?: Opening; units?: Units }
 export interface Invite { token: string; note: string; username: string | null; expiresAt: Date }
 /** A name kept back: one the owner reserved, or one left by a deleted account. */
 export interface Held { key: string; name: string; from: 'owner' | 'deleted' }
@@ -24,6 +25,8 @@ const member = (uid: string, data: Record<string, unknown>): Member => ({
   lastSeenAt: (data.lastSeenAt as Timestamp).toDate(),
   invite: data.invite as string | null,
   theme: data.theme as Theme | undefined,
+  opening: data.opening as Opening | undefined,
+  units: data.units === 'km' || data.units === 'miles' ? data.units : undefined,
 });
 
 export async function getMember(db: Firestore, uid: string): Promise<Member | null> {
@@ -63,6 +66,12 @@ export async function join(db: Firestore, uid: string, username: string, token: 
 export const seen = (db: Firestore, uid: string) => updateDoc(doc(db, 'users', uid), { lastSeenAt: serverTimestamp() });
 
 export const saveTheme = (db: Firestore, uid: string, theme: Theme) => updateDoc(doc(db, 'users', uid), { theme });
+
+/** Which map switches start on when the map is opened (the settings page). */
+/** How the profile shows distance. Distance is always stored in miles. */
+export type Units = 'miles' | 'km';
+export const saveUnits = (db: Firestore, uid: string, units: Units) => updateDoc(doc(db, 'users', uid), { units });
+export const saveOpening = (db: Firestore, uid: string, opening: Opening) => updateDoc(doc(db, 'users', uid), { opening });
 
 /** Erases an account. The username stays reserved until the owner releases it. */
 export async function removeMember(db: Firestore, who: Member) {

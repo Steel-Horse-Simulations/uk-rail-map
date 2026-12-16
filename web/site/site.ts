@@ -1,8 +1,8 @@
 // The public website: the published map, its switches and station search.
 import { AttributionControl, LngLat, Map as MapView, Marker, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
-import { buildStyle, HATCH, hatchImage } from '../../src/map/style.ts';
+import { buildStyle, styleImage } from '../../src/map/style.ts';
 import { constrain, fitZoom, type Frame } from '../../src/map/constrain.ts';
-import { LINE_ENDS, defaultSwitches, SWITCHES, type SwitchId, type Switches } from '../../src/map/layers.ts';
+import { LINE_ENDS, defaultSwitches, SWITCHES, type Opening, type SwitchId, type Switches } from '../../src/map/layers.ts';
 import { loadMap } from './data.ts';
 import { findStations, type Found } from '../../src/map/search.ts';
 import { THEMES, type Mode } from '../../src/map/theme.ts';
@@ -11,6 +11,7 @@ import { hideTunnel } from '../../src/publish/tunnel.ts';
 import { countriesOf } from '../../src/publish/areas.ts';
 import type { FillLayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { lineEnds } from '../../src/map/line-ends.ts';
+import { readMode, remembersMode, storeMode } from './memory.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const url = (path: string) => new URL(path, location.href).href;
@@ -31,8 +32,10 @@ const stationsUrl = collection(published.stations);
 const openLines = collection(published.lines.filter((l) => l.properties.s !== 'removed'));
 let allLines: string | undefined;
 
-const switches: Switches = { ...defaultSwitches(), ...JSON.parse(localStorage.getItem('switches') ?? '{}'), streets: false };
-let mode: Mode = localStorage.getItem('mode') === 'dark' ? 'dark' : 'light';
+// What this visit has changed on the map; it lasts until the page is closed. The rest starts as the account's settings say.
+const changed: Partial<Switches> = JSON.parse(sessionStorage.getItem('switches') ?? '{}');
+const switches: Switches = { ...defaultSwitches(), ...changed, streets: false };
+let mode: Mode = readMode();
 document.documentElement.dataset.mode = mode;
 
 // On the real site a country's land appears only once some of it has been published.
@@ -95,7 +98,8 @@ map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-left');
 map.addControl(new AttributionControl({ compact: true }), 'bottom-right');
 map.setMissingStyleImageResolver((id) => {
-  if (id === HATCH) map.addImage(HATCH, hatchImage(mode), { pixelRatio: 2 });
+  const image = styleImage(id, mode);
+  if (image) map.addImage(id, image, { pixelRatio: 2 });
 });
 map.on('error', (e) => console.error(e.error.message));
 Object.assign(window, { debugMap: map });
@@ -104,7 +108,7 @@ const drawEnds = lineEnds(map, () => LINE_ENDS && switches.ends, published.areas
 // Accounts are only there once there is a Firebase project, and load after the map.
 if (FIREBASE) void import('./account/ui.ts').then((ui) => {
   // A signed-in person's light or dark follows them from device to device.
-  saveMode = ui.accounts($<HTMLButtonElement>('account'), setMode);
+  saveMode = ui.accounts($<HTMLButtonElement>('account'), (chosen) => { if (remembersMode()) setMode(chosen); }, startWith);
 });
 
 // ---- switches ----
@@ -112,9 +116,21 @@ const boxes = new Map<SwitchId, HTMLInputElement>();
 function setSwitch(id: SwitchId, on: boolean) {
   switches[id] = on;
   boxes.get(id)!.checked = on;
-  localStorage.setItem('switches', JSON.stringify(switches));
+  changed[id] = on;
+  sessionStorage.setItem('switches', JSON.stringify(changed));
   map.setStyle(style());
   drawEnds();
+}
+/** The account's own starting switches, once known: what was changed on the map this visit wins. */
+function startWith(opening: Opening) {
+  let any = false;
+  for (const [id, on] of Object.entries(opening) as [SwitchId, boolean][]) {
+    if (id in changed || switches[id] === on || !boxes.has(id)) continue;
+    switches[id] = on;
+    boxes.get(id)!.checked = on;
+    any = true;
+  }
+  if (any) map.setStyle(style());
 }
 for (const { id, label } of SWITCHES) {
   // The street map is a tool for the computer app only.
@@ -135,14 +151,14 @@ let saveMode: ((mode: Mode) => void) | undefined;
 function setMode(wanted: Mode) {
   if (wanted === mode) return;
   mode = wanted;
-  localStorage.setItem('mode', mode);
+  storeMode(mode);
   document.documentElement.dataset.mode = mode;
-  if (map.hasImage(HATCH)) map.updateImage(HATCH, hatchImage(mode));
+  for (const id of ['hatch', 'ring']) if (map.hasImage(id)) map.updateImage(id, styleImage(id, mode)!);
   map.setStyle(style());
 }
 $('mode').addEventListener('click', () => {
   setMode(mode === 'dark' ? 'light' : 'dark');
-  saveMode?.(mode);
+  if (remembersMode()) saveMode?.(mode);
 });
 
 // ---- search ----

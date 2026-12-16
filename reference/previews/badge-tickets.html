@@ -137,7 +137,7 @@ function locked(art, name, progress, how) {
 }
 document.getElementById('all').innerHTML =
   `<h2>City badges: rough drawings until your pictures arrive</h2><div class="row">${CITIES.map((c) => fig(ticket(city(c), 200), c)).join('')}</div>` +
-  `<h2>Special badges: pictures received</h2><div class="row">${fig(ticket(picture('settle-carlisle.png'), 300), 'Settle to Carlisle')}${fig(ticket(picture('sea-wall.png'), 300), 'Sea Wall')}${fig(ticket(picture('cornwall.png'), 300), 'Cornwall')}${fig(ticket(picture('under-the-sea.png'), 300), 'Under the Sea')}</div>` +
+  `<h2>Special badges: pictures received</h2><div class="row">${fig(ticket(picture('settle-carlisle.png'), 300), 'Settle to Carlisle')}${fig(ticket(picture('sea-wall.png'), 300), 'Sea Wall')}${fig(ticket(picture('cornwall.png'), 300), 'Cornwall')}${fig(ticket(picture('under-the-sea.png'), 300), 'Under the Sea')}${fig(ticket(picture('isle-of-wight.png'), 300), 'Isle of Wight')}${fig(ticket(picture('peak-district.png'), 300), 'Peak District')}${fig(ticket(picture('lake-district.png'), 300), 'Lake District')}</div>` +
   `<h2>First ferry</h2><div class="row">${fig(ticket(picture('ferry.png'), 300), 'First ferry')}${fig(ticket(picture('ferry.png'), 120), 'Small')}</div>` +
   `<h2>First trip abroad</h2><div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 300), c)).join('')}</div>` +
   `<div class="row">${['France', 'Germany', 'Switzerland'].map((c) => fig(ticket(abroad(c), 120), c)).join('')}</div>` +

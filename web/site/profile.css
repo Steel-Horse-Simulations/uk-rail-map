@@ -1,0 +1,45 @@
+/* The profile page: totals boxes, milestone tickets and place badges. Colours come from account.css. */
+.profile { --edge: #aab4be; --track-bg: #e3e9ef; --fade: 255, 255, 255; }
+:root[data-mode="dark"] .profile { --track-bg: #2c3742; --fade: 24, 32, 38; }
+.profile nav { display: flex; gap: 14px; }
+.profile main { max-width: 1040px; }
+.profile h3 { margin: 26px 0 10px; font-size: 12px; letter-spacing: .05em; color: var(--soft, #5f6d7a); text-transform: uppercase; }
+.profile .small { color: var(--soft, #5f6d7a); font-size: 12px; }
+.profile .who { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.profile .who b { font-size: 20px; }
+.profile .who select { font: inherit; margin-left: 6px; padding: 5px 8px; border: 1px solid var(--line, #d5dde5); border-radius: 7px; background: var(--bg, #fff); color: inherit; }
+.profile .who .controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.profile .seg { display: inline-flex; margin-left: 6px; border: 1px solid var(--line, #d5dde5); border-radius: 7px; overflow: hidden; vertical-align: middle; }
+.profile .seg button { border: 0; border-radius: 0; padding: 5px 10px; background: var(--bg, #fff); color: inherit; }
+:root .page.profile .seg button[aria-pressed="true"]:not(.go):not(.plain) { background: #2f6fe0; border-color: #2f6fe0; color: #fff; }
+
+.profile .tiles { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 12px; }
+.profile .tile { position: relative; overflow: hidden; min-height: 96px; padding: 8px 14px; border: 1px solid var(--line, #d5dde5); border-radius: 9px;
+  display: flex; flex-direction: column; justify-content: flex-start; }
+.profile .tile svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.profile .tile .fade { position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(var(--fade), .66) 0%, rgba(var(--fade), .5) 40%, rgba(var(--fade), .12) 66%, rgba(var(--fade), 0) 85%); }
+.profile .tile span, .profile .tile b { position: relative; display: block; }
+.profile .tile span { color: var(--soft, #5f6d7a); font-size: 12px; margin-bottom: 2px; }
+.profile .tile b { font-size: 26px; }
+.profile .tile .pc { margin-top: 2px; font-size: 11px; }
+
+.profile .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.profile .card { max-width: none; border: 1px solid var(--line, #d5dde5); border-radius: 10px; padding: 12px; text-align: center; }
+.profile .card .name { font-weight: 600; margin-top: 6px; }
+.profile .bar { height: 8px; border-radius: 4px; background: var(--track-bg); margin: 8px 0 4px; overflow: hidden; }
+.profile .bar i { display: block; height: 100%; background: #2f6fe0; }
+
+.profile .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px 14px; }
+/* Beats the page-wide button style, which has a border, padding and fill. */
+:root .page.profile button.ticket:not(.go):not(.plain) { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; text-align: center; }
+:root .page.profile button.card.ticket:not(.go):not(.plain) { padding: 12px; border: 1px solid var(--line, #d5dde5); border-radius: 10px; }
+.profile .ticket { cursor: pointer; }
+.profile .ticket svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.profile .ticket:hover .name, .profile .ticket:focus-visible .name { text-decoration: underline; }
+.profile .ticket .name { font-weight: 600; margin-top: 2px; }
+.profile .tag { display: inline-block; background: #fff3c4; color: #6b5400; border-radius: 5px; padding: 1px 6px; font-size: 11px; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+dialog.account img.whole { display: block; width: 100%; height: auto; border-radius: 8px; margin: 0 0 10px; }
+dialog.account .locked { filter: grayscale(1); opacity: .65; }
+
+@media (max-width: 700px) { .profile .tiles { grid-template-columns: 1fr; } }

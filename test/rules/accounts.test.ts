@@ -192,4 +192,27 @@ describe('account rules', () => {
     await refused(data.saveTheme(as('sam'), 'alex', 'light'));
     await refused(updateDoc(doc(as('alex'), 'users', 'alex'), { theme: 'purple' }));
   });
+
+  it('saves which map switches start on, only the known ones, only on your own account', async () => {
+    await invited('alex', 'Alex');
+    await invited('sam', 'Sam');
+    await data.saveOpening(as('alex'), 'alex', { heritage: true, tram: false });
+    assert.deepEqual((await data.getMember(as('alex'), 'alex'))?.opening, { heritage: true, tram: false });
+    await refused(data.saveOpening(as('sam'), 'alex', { heritage: true }));
+    await refused(updateDoc(doc(as('alex'), 'users', 'alex'), { opening: { streets: true } }));
+    await refused(updateDoc(doc(as('alex'), 'users', 'alex'), { opening: { heritage: 'yes' } }));
+    await refused(updateDoc(doc(as('alex'), 'users', 'alex'), { opening: 'all' }));
+  });
+
+  it('saves miles or kilometres, nothing else, only on your own account', async () => {
+    await invited('alex', 'Alex');
+    await invited('sam', 'Sam');
+    await data.saveUnits(as('alex'), 'alex', 'km');
+    assert.equal((await data.getMember(as('alex'), 'alex'))?.units, 'km');
+    await data.saveUnits(as('alex'), 'alex', 'miles');
+    assert.equal((await data.getMember(as('alex'), 'alex'))?.units, 'miles');
+    await refused(data.saveUnits(as('sam'), 'alex', 'km'));
+    await refused(updateDoc(doc(as('alex'), 'users', 'alex'), { units: 'furlongs' }));
+    await refused(updateDoc(doc(as('alex'), 'users', 'alex'), { units: 5 }));
+  });
 });

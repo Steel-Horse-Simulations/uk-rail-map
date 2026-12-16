@@ -1,15 +1,17 @@
 // The connection to Firebase, and signing in with a password or Google.
 import { initializeApp } from 'firebase/app';
 import {
-  connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, getAuth, getMultiFactorResolver,
-  GoogleAuthProvider, sendEmailVerification, signInWithEmailAndPassword, signInWithPopup,
+  browserLocalPersistence, browserPopupRedirectResolver, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser,
+  getMultiFactorResolver, GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, sendEmailVerification, signInWithEmailAndPassword, signInWithPopup,
   TotpMultiFactorGenerator, type MultiFactorError, type User, type UserCredential,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore/lite';
 import { field, form } from './dialog.ts';
 
 const app = initializeApp(FIREBASE!);
-export const auth = getAuth(app);
+// Not getAuth(): that would load Google's pop-up script and frame for every visitor, on phones and Safari
+// especially. Without a pop-up resolver here, nothing from Google is fetched until Continue with Google is pressed.
+export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
 export const db = getFirestore(app);
 if (EMULATOR) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9095', { disableWarnings: true });
@@ -55,7 +57,7 @@ async function withCode(attempt: Promise<UserCredential>): Promise<UserCredentia
   }
 }
 
-export const withGoogle = () => withCode(signInWithPopup(auth, new GoogleAuthProvider()));
+export const withGoogle = () => withCode(signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver));
 export const withPassword = (email: string, password: string) => withCode(signInWithEmailAndPassword(auth, email, password));
 
 /** For someone joining: makes the sign-in, or uses it if the email already has one. */

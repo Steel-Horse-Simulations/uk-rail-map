@@ -48,14 +48,25 @@ service cloud.firestore {
           && getAfter(path('invites', token)).data.usedBy == me();
       }
 
+      // What the map has on when it opens: only these switches, each true or false.
+      function validOpening(o) {
+        return o is map
+          && o.keys().hasOnly(['heritage', 'disused', 'removed', 'metro', 'tram', 'construction', 'closed'])
+          && o.get('heritage', false) is bool && o.get('disused', false) is bool && o.get('removed', false) is bool
+          && o.get('metro', false) is bool && o.get('tram', false) is bool && o.get('construction', false) is bool
+          && o.get('closed', false) is bool;
+      }
+
       allow get: if signedIn() && (uid == me() || owner());
       allow list: if owner();
       allow create: if signedIn() && joining();
       allow update: if owner() || (signedIn() && uid == me()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt', 'theme'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastSeenAt', 'theme', 'opening', 'units'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastSeenAt'])
           || request.resource.data.lastSeenAt == request.time)
-        && request.resource.data.get('theme', 'light') in ['light', 'dark']);
+        && request.resource.data.get('theme', 'light') in ['light', 'dark']
+        && request.resource.data.get('units', 'miles') in ['miles', 'km']
+        && validOpening(request.resource.data.get('opening', {})));
       allow delete: if signedIn() && (uid == me() || owner());
     }
 

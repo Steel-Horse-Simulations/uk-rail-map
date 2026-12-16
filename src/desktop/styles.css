@@ -48,6 +48,7 @@ progress { width: 100%; margin-top: 10px; accent-color: var(--accent); }
   background: repeating-linear-gradient(135deg, #9aaab8 0 2px, #1b2127 2px 6px);
 }
 #key .station { width: 10px; height: 10px; margin: 0 12px; border-radius: 50%; background: #fff; border: 2px solid #9aaab8; }
+#key .ring { width: 16px; height: 16px; margin: 0 9px; border-radius: 50%; background: #fff; border: 3px dashed #5a6b7a; box-sizing: border-box; }
 
 dialog { background: #182026; color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: 480px; max-height: 80vh; padding: 18px 20px; }
 dialog::backdrop { background: rgba(0, 0, 0, 0.55); }

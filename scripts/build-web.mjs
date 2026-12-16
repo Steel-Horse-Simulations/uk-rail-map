@@ -20,15 +20,16 @@ const firebase = emulator
   : JSON.parse(readFileSync('web/firebase-config.json', 'utf8'));
 
 await build({
-  entryPoints: firebase ? ['web/site/site.ts', 'web/site/admin.ts', 'web/site/settings.ts'] : ['web/site/site.ts'], outdir: out,
+  entryPoints: firebase ? ['web/site/site.ts', 'web/site/admin.ts', 'web/site/settings.ts', 'web/site/profile.ts', 'web/site/privacy.ts'] : ['web/site/site.ts', 'web/site/privacy.ts'], outdir: out,
   bundle: true, splitting: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, logLevel: 'warning',
   define: { LIVE: String(live), FIREBASE: JSON.stringify(firebase), EMULATOR: String(emulator) },
 });
-for (const file of ['index.html', 'site.css', 'account.css', 'privacy.html', 'favicon.svg', ...(firebase ? ['admin.html', 'settings.html'] : [])]) cpSync(`web/site/${file}`, `${out}/${file}`);
+for (const file of ['index.html', 'site.css', 'account.css', 'privacy.html', 'favicon.svg', ...(firebase ? ['admin.html', 'settings.html', 'profile.html', 'profile.css'] : [])]) cpSync(`web/site/${file}`, `${out}/${file}`);
 const maplibre = 'node_modules/maplibre-gl/dist';
 for (const file of readdirSync(maplibre)) {
   if (/^maplibre-gl-(worker|shared)\.mjs$|^maplibre-gl\.css$/.test(file)) cpSync(`${maplibre}/${file}`, `${out}/${file}`);
 }
+if (firebase) cpSync('web/site/badges', `${out}/badges`, { recursive: true });
 cpSync('assets/land', `${out}/land`, { recursive: true });
 cpSync('assets/fonts', `${out}/fonts`, { recursive: true });
 

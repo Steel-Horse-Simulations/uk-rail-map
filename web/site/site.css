@@ -45,6 +45,7 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 #key .construction { height: 8px; border-radius: 0; border-block: 2px solid var(--track);
   background: repeating-linear-gradient(135deg, var(--track) 0 2px, var(--hatch) 2px 6px); }
 #key .station { width: 10px; height: 10px; margin: 0 12px; border-radius: 50%; background: #fff; border: 2px solid var(--track); }
+#key .ring { width: 16px; height: 16px; margin: 0 9px; border-radius: 50%; background: #fff; border: 3px dashed #5a6b7a; box-sizing: border-box; }
 #where { right: 12px; bottom: 34px; }
 #notice { left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; padding: 8px 14px; max-width: 90%; }
 .here { width: 18px; height: 18px; border-radius: 50%; background: #2f6fe0; border: 3px solid #fff; box-shadow: 0 0 0 2px #2f6fe066; }
@@ -74,3 +75,6 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
   background: var(--bg); color: var(--text); border: 1.5px solid var(--track); border-radius: 7px;
   font-size: 12px; line-height: 1.35; white-space: nowrap; }
 .end[hidden] { display: none; }
+
+#profile { color: var(--text); text-decoration: none; border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px; }
+#profile:hover { border-color: var(--accent); }

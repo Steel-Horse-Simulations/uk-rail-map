@@ -1,6 +1,6 @@
 // The window: the map, its switches and the update review.
 import { AttributionControl, LngLat, Map as MapView, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
-import { buildStyle, HATCH, hatchImage } from '../map/style.ts';
+import { buildStyle, styleImage } from '../map/style.ts';
 import { constrain, fitZoom } from '../map/constrain.ts';
 import { BOUNDS } from '../import/geo.ts';
 import { lineEnds } from '../map/line-ends.ts';
@@ -14,7 +14,9 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 
 setWorkerUrl('app://map/ui/maplibre-gl-worker.mjs');
 
-const switches: Switches = { ...defaultSwitches(), ...JSON.parse(localStorage.getItem('switches') ?? '{}') };
+// A new key, so that heritage and disused lines start off for everyone once; after that the choices are remembered as before.
+const SWITCHES_KEY = 'switches-2';
+const switches: Switches = { ...defaultSwitches(), ...JSON.parse(localStorage.getItem(SWITCHES_KEY) ?? '{}') };
 let info = await bridge.info();
 let version = 0;
 
@@ -64,7 +66,8 @@ map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 map.addControl(new ScaleControl({ unit: 'imperial' }), 'bottom-right');
 map.addControl(new AttributionControl({ compact: true }), 'bottom-right');
 map.setMissingStyleImageResolver((id) => {
-  if (id === HATCH) map.addImage(HATCH, hatchImage('dark'), { pixelRatio: 2 });
+  const image = styleImage(id, 'dark');
+  if (image) map.addImage(id, image, { pixelRatio: 2 });
 });
 map.on('error', (e) => console.error(e.error.message));
 map.once('idle', () => bridge.idle());
@@ -81,7 +84,7 @@ for (const { id, label } of SWITCHES) {
   box.checked = switches[id];
   box.addEventListener('change', () => {
     switches[id] = box.checked;
-    localStorage.setItem('switches', JSON.stringify(switches));
+    localStorage.setItem(SWITCHES_KEY, JSON.stringify(switches));
     map.setStyle(style());
     drawEnds();
   });

@@ -14,6 +14,7 @@ const is = (key: string, value: unknown) => ['==', ['get', key], value];
 const not = (key: string, values: readonly string[]) => ['!', ['in', ['get', key], ['literal', values]]];
 
 export const HATCH = 'hatch';
+export const RING = 'ring';
 /** The zoom from which tram lines are drawn hollow. */
 const HOLLOW = 11;
 
@@ -39,6 +40,28 @@ export function hatchImage(mode: Mode): ImageData {
   c.fillRect(0, 16, 32, 4);
   return c.getImageData(0, 0, 32, 20);
 }
+
+/** A white dot with a bold dashed outline: a station that is yet to open. */
+export function ringImage(mode: Mode): ImageData {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 48;
+  const c = canvas.getContext('2d')!;
+  c.beginPath();
+  c.arc(24, 24, 19, 0, Math.PI * 2);
+  c.fillStyle = THEMES[mode].dot;
+  c.fill();
+  // Dark grey in both modes, so the dashes stand out from the white inside.
+  c.strokeStyle = THEMES.light.track;
+  c.lineWidth = 6;
+  // Six dashes round the ring.
+  c.setLineDash([11.2, 8.7]);
+  c.stroke();
+  return c.getImageData(0, 0, 48, 48);
+}
+
+/** The pictures the style asks for by name. */
+export const styleImage = (id: string, mode: Mode): ImageData | null =>
+  id === HATCH ? hatchImage(mode) : id === RING ? ringImage(mode) : null;
 
 export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpecification {
   const theme = THEMES[mode];
@@ -122,13 +145,25 @@ export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpe
   for (const { k, dot } of shown) {
     layers.push({
       id: `dot-${k}`, type: 'circle', source: 'stations', minzoom: dot,
-      filter: all(point, ['!=', ['get', 'extra'], 'name'], is('k', k), stationStatus),
+      filter: all(point, ['!=', ['get', 'extra'], 'name'], is('k', k), ['!=', ['get', 's'], 'construction'], stationStatus),
       paint: {
         'circle-radius': byZoom([[4, 0.8], [5, 1.1], [8, 2.2], [11, 4], [14, 6.5]]),
         'circle-color': ['match', ['get', 's'], 'closed', theme.removed, theme.dot] as unknown as ExpressionSpecification,
         'circle-stroke-color': theme.track,
         'circle-stroke-width': byZoom([[4, 0.4], [5, 0.6], [8, 1], [11, 1.6], [14, 2.2]]),
         'circle-pitch-alignment': 'map',
+      },
+    });
+  }
+  // A station yet to open is a dashed ring, from the same zoom as its dot.
+  for (const { k, dot } of shown) {
+    layers.push({
+      id: `ring-${k}`, type: 'symbol', source: 'stations', minzoom: dot,
+      filter: all(point, ['!=', ['get', 'extra'], 'name'], is('k', k), is('s', 'construction'), stationStatus),
+      layout: {
+        'icon-image': RING,
+        'icon-size': byZoom([[4, 0.2], [5, 0.26], [8, 0.4], [11, 0.66], [14, 1], [16, 1.2]]),
+        'icon-allow-overlap': true, 'icon-ignore-placement': true,
       },
     });
   }

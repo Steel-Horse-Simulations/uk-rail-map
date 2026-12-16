@@ -10,7 +10,13 @@ h2{color:#e8eef4;font-size:15px;margin:0 0 8px}
 .pad{padding:18px 22px 22px}
 h3{margin:22px 0 10px;font-size:13px;color:#6b7885;letter-spacing:.04em}
 .tiles{display:flex;gap:12px}
-.tile{flex:1;border:1px solid #d5dde5;border-radius:9px;padding:12px 14px}
+.tile{flex:1;border:1px solid #d5dde5;border-radius:9px;padding:12px 14px;position:relative;overflow:hidden;min-height:62px}
+.tile svg.art{position:absolute;inset:0;width:100%;height:100%}
+.tile .fade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.5) 40%,rgba(255,255,255,.12) 66%,rgba(255,255,255,0) 85%)}
+.tile b,.tile span{position:relative}
+.tile{display:flex;flex-direction:column;justify-content:flex-start;padding-top:8px;min-height:86px}
+.tile span{display:block;margin-bottom:2px}
+.tile .pc{margin:2px 0 0;font-size:11px}
 .tile b{font-size:26px;display:block}.tile span{color:#6b7885;font-size:12px}
 .cards{display:flex;gap:16px}
 .card{flex:1;border:1px solid #d5dde5;border-radius:10px;padding:12px;text-align:center}
@@ -35,6 +41,9 @@ function ticket(art,width,edge='#fff',grey=false){
 const station=(c)=>picture('stations.png')+`<text x="169.7" y="72.6" font-size="12" font-weight="800" fill="#1c2f6b" text-anchor="middle" font-family="system-ui">${c}</text>`;
 const milepost=(m)=>picture('distance.png')+`<path d="M192 110 V93 Q192 83 207 83 Q222 83 222 93 V110 Z" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/><g font-family="system-ui" font-weight="800" fill="#111" text-anchor="middle"><text x="207" y="99" font-size="10">${m}</text><text x="207" y="107" font-size="6">MILES</text></g>`;
 const roofSign=(c)=>picture('operators.png')+`<path d="M92 8 V16 M148 8 V16" stroke="#111" stroke-width="1.6"/><rect x="78" y="16" width="84" height="22" rx="3" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/><text x="120" y="31" font-family="system-ui" font-weight="800" font-size="11" fill="#1c2f6b" text-anchor="middle">${c} OPERATORS</text>`;
+const TILEART={"stations":"<image href=\"../badges/totals-stations.png\" width=\"1983\" height=\"793\"/><g font-family=\"ui-monospace,Consolas,monospace\" font-weight=\"700\" fill=\"#ffb02e\" text-anchor=\"middle\"><text x=\"1462\" y=\"360\" font-size=\"76\">VISITED 137</text><text x=\"1462\" y=\"462\" font-size=\"76\">PASSED  42</text></g>","passed":"<rect width=\"350\" height=\"90\" fill=\"#bfe3fa\"/><g fill=\"#fff\" opacity=\".85\"><ellipse cx=\"30\" cy=\"22\" rx=\"20\" ry=\"6\"/><ellipse cx=\"44\" cy=\"17\" rx=\"12\" ry=\"6\"/><ellipse cx=\"250\" cy=\"14\" rx=\"16\" ry=\"5\"/></g><rect y=\"58\" width=\"92\" height=\"32\" fill=\"#9aa4ae\"/><rect y=\"58\" width=\"92\" height=\"4\" fill=\"#f2c230\"/><g transform=\"translate(90 0)\"><rect width=\"260\" height=\"90\" fill=\"#bfe3fa\"/><g fill=\"#fff\" opacity=\".85\"><ellipse cx=\"40\" cy=\"20\" rx=\"22\" ry=\"7\"/><ellipse cx=\"56\" cy=\"15\" rx=\"14\" ry=\"7\"/><ellipse cx=\"110\" cy=\"30\" rx=\"20\" ry=\"6\"/><ellipse cx=\"124\" cy=\"25\" rx=\"12\" ry=\"6\"/></g><rect y=\"58\" width=\"260\" height=\"32\" fill=\"#9aa4ae\"/><rect y=\"58\" width=\"260\" height=\"4\" fill=\"#f2c230\"/><rect x=\"150\" y=\"14\" width=\"100\" height=\"6\" fill=\"#5a6773\"/><rect x=\"158\" y=\"18\" width=\"4\" height=\"26\" fill=\"#5a6773\"/><rect x=\"238\" y=\"18\" width=\"4\" height=\"26\" fill=\"#5a6773\"/><path d=\"M118 50 H140 M110 58 H140 M124 66 H146\" stroke=\"#fff\" stroke-width=\"3\" opacity=\".7\"/><rect x=\"150\" y=\"36\" width=\"100\" height=\"30\" rx=\"6\" fill=\"#2f6fe0\" stroke=\"#10264f\" stroke-width=\"2\"/><rect x=\"158\" y=\"42\" width=\"84\" height=\"9\" fill=\"#10264f\"/></g>","miles":"<image href=\"../badges/totals-miles.png\" width=\"1983\" height=\"793\"/><g font-family=\"system-ui,Segoe UI,Arial\" font-weight=\"800\" fill=\"#111\" text-anchor=\"middle\"><text x=\"1647\" y=\"530\" font-size=\"80\">842</text><text x=\"1647\" y=\"585\" font-size=\"36\">MILES</text></g>","ops":"<image href=\"../badges/operators-bronze-220.png\" width=\"2000\" height=\"667\"/>","km":"<image href=\"../badges/totals-miles.png\" width=\"1983\" height=\"793\"/><g font-family=\"system-ui,Segoe UI,Arial\" font-weight=\"800\" fill=\"#111\" text-anchor=\"middle\"><text x=\"1647\" y=\"530\" font-size=\"62\">1355</text><text x=\"1647\" y=\"585\" font-size=\"36\">KM</text></g>","ops0":"<image href=\"../badges/operators-blank.png\" width=\"2000\" height=\"667\"/>","ops1":"<image href=\"../badges/operators-231.png\" width=\"2000\" height=\"667\"/>","ops2":"<image href=\"../badges/operators-bronze-220.png\" width=\"2000\" height=\"667\"/>","ops3":"<image href=\"../badges/operators-silver-802.png\" width=\"2000\" height=\"667\"/>","ops4":"<image href=\"../badges/operators-gold-hst.png\" width=\"2000\" height=\"667\"/>"};
+const VB={ops:"0 0 2000 667",ops0:"0 0 2000 667",ops1:"0 0 2000 667",ops2:"0 0 2000 667",ops3:"0 0 2000 667",ops4:"0 0 2000 667",stations:"0 0 1983 793",miles:"0 0 1983 793",km:"0 0 1983 793"};
+const tile=(k,t,b,p)=>'<div class="tile"><svg class="art" viewBox="'+(VB[k]||"0 0 350 90")+'" preserveAspectRatio="xMaxYMid slice">'+TILEART[k]+'</svg><div class="fade"></div><span>'+t+'</span>'+(b?'<b>'+b+'</b>':'')+(p?'<span class="pc">'+p+'</span>':'')+'</div>';
 const BRONZE='#c07a45',SILVER='#c3cdd5',GOLD='#e9bb3e';
 const placeTicket=(file,name,sub,earned)=>`<div class="t">${ticket(picture(file),170,'#fff',!earned)}<div class="name">${name}</div><div class="small">${sub}</div></div>`;
 const milestone=(art,edge,title,level,count,next,pct,nextText)=>`<div class="card">${ticket(art,210,edge)}<div class="name">${title}</div><div class="small">${level}</div><div class="bar2"><i style="width:${pct}%"></i></div><div class="small">${count} so far. ${nextText}</div></div>`;
@@ -48,11 +57,15 @@ document.getElementById('app').innerHTML=`
 
 <h3>YOUR TOTALS</h3>
 <div class="tiles">
-<div class="tile"><b>137</b><span>stations visited (4.9% of the UK)</span></div>
-<div class="tile"><b>42</b><span>stations passed through</span></div>
-<div class="tile"><b>842 miles</b><span>of track travelled (6.1% of the UK)</span></div>
-<div class="tile"><b>4</b><span>operators used</span></div>
+${tile('stations','Stations','','4.9% of the UK visited')}
+${tile('miles','Track travelled','','6.1% of the UK')}
+${tile('ops','Operators used','3')}
 </div>
+<div class="small" style="margin:8px 0 4px">Operators used picture at each stage (0 / 1-2 no medal / 3-4 bronze / 5-6 silver / 7+ gold):</div>
+<div class="tiles">${tile('ops0','Operators used','0')}${tile('ops1','Operators used','1')}${tile('ops2','Operators used','3')}</div>
+<div class="tiles" style="margin-top:8px">${tile('ops3','Operators used','5')}${tile('ops4','Operators used','7')}<div style="flex:1"></div></div>
+<div class="small" style="margin:8px 0 4px">Kilometres version of the Track travelled box (842 miles = 1,355 km):</div>
+<div class="tiles"><div style="width:calc(33.3% - 8px);display:flex">${tile('km','Track travelled','','6.1% of the UK')}</div></div>
 
 <h3>MILESTONES <span class="tag">example figures</span></h3>
 <div class="cards">
