@@ -3,6 +3,7 @@
 // that matches that stand's medal. Pure, so it is tested without a browser.
 import data from './badges.json' with { type: 'json' };
 import { MILESTONES, milestoneLevel, type Level } from './badges.ts';
+import extras from './golden-extras.json' with { type: 'json' };
 
 export interface GoldenConfig {
   id: string;
@@ -35,15 +36,22 @@ export function goldenLevels(counts: Counts): StandLevels {
   return { ...levels, ticket: lowestLevel(STANDS.map((s) => levels[s])) };
 }
 
-/** Whole-scene picture numbers: 1 empty stands, 2 bronze, 3 silver, 4 gold with no train, 5 gold with the train. */
+/** Whole-scene picture numbers: 1 empty stands, 2 bronze, 3 silver, 4 gold. */
 export const SCENE_OF: Record<Level, number> = { none: 1, bronze: 2, silver: 3, gold: 4 };
-export const TRAIN_SCENE = 5;
 
-/** The scene each strip (left, middle, right) is cut from. The train scene is used for all three only when the ticket is gold. */
+/** The scene each strip (left, middle, right) is cut from: the one for that stand's own medal. */
 export function goldenScenes(levels: StandLevels): [number, number, number] {
-  if (levels.ticket === 'gold') return [TRAIN_SCENE, TRAIN_SCENE, TRAIN_SCENE];
   return [SCENE_OF[levels.stations], SCENE_OF[levels.distance], SCENE_OF[levels.operators]];
 }
+
+/**
+ * The extras that appear in the picture as the TICKET levels up (owner, 2026-12-16): the unicorn and the Highland coos at silver,
+ * the haggis and the Black 5 train at gold, and they stay once they have appeared. Each is a small see-through picture (made by
+ * scripts/make-golden-extras.mjs) drawn over the assembled scenes; x, y, w and h are fractions of the picture's width.
+ */
+export interface GoldenExtra { name: string; from: Level; file: string; x: number; y: number; w: number; h: number }
+export const EXTRAS = extras as GoldenExtra[];
+export const goldenExtras = (ticket: Level): GoldenExtra[] => EXTRAS.filter((e) => RANK[ticket] >= RANK[e.from]);
 
 /** The picture file name (without .webp) of a scene. */
 export const sceneName = (n: number) => `${GOLDEN.scenePicture}${n}`;

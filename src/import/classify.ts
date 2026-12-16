@@ -22,8 +22,13 @@ const LIFECYCLE: [string, Status][] = [
 export const RAIL_KEYS = ['railway', ...LIFECYCLE.map(([k]) => `${k}:railway`)];
 
 // Not the "heritage" tag: that marks listed bridges, viaducts and station buildings.
-const isHeritage = (t: Tags) =>
-  t.usage === 'tourism' || t['railway:preserved'] === 'yes' || t.railway === 'preserved';
+// `scheduled`: usage=tourism alone does not make a narrow line heritage (see classifyLine).
+const isHeritage = (t: Tags, scheduled = false) =>
+  (t.usage === 'tourism' && !scheduled) || t['railway:preserved'] === 'yes' || t.railway === 'preserved';
+
+/** Metre gauge and the like. Dual gauge counts as standard. */
+const isNarrowGauge = (value: string, t: Tags) =>
+  value === 'narrow_gauge' || (!!t.gauge && t.gauge.split(';').every((g) => Number(g) < 1400));
 
 /** The railway value and lifecycle stage a set of tags describes, if any. */
 function stage(t: Tags): { value: string; status: Status } | null {
@@ -49,23 +54,36 @@ export function isTrack(t: Tags) {
 export const isPassenger = (c: LineClass, t: Tags) =>
   c.kind === 'national' && c.status === 'open' && !['industrial', 'military', 'freight', 'test'].includes(t.usage);
 
-export function classifyLine(t: Tags): LineClass | null {
+/**
+ * An open narrow-gauge heritage line (Furka steam railway, Blonay-Chamby and the like): also a railway people
+ * ride, so wanted in the same areas as passenger lines. Funiculars are cable-hauled and are not.
+ */
+export const isNarrowHeritage = (c: LineClass, t: Tags) =>
+  c.kind === 'heritage' && c.status === 'open' && !['industrial', 'military', 'freight', 'test'].includes(t.usage) &&
+  (t.railway === 'narrow_gauge' || ((t.railway === 'rail' || t.railway === 'preserved') && isNarrowGauge(t.railway, t)));
+
+/**
+ * `scheduled` is for areas where every passenger line is wanted (Switzerland). There the rack and mountain
+ * railways (Gornergrat, Jungfrau, Pilatus, Brienz Rothorn, Wengernalp and the like) run a timetable but carry
+ * usage=tourism; they stay ordinary narrow-gauge lines unless they are also marked preserved.
+ */
+export function classifyLine(t: Tags, scheduled = false): LineClass | null {
   const s = stage(t);
   if (!s) return null;
   // Lifecycle values are often just "yes"; treat that as ordinary rail.
   let kind: Kind | undefined = TRACK[s.value === 'yes' ? 'rail' : s.value];
   if (!kind) return null;
-  if ((kind === 'national' || kind === 'metro') && isHeritage(t)) kind = 'heritage';
+  const narrowTrack = kind === 'national' && isNarrowGauge(s.value, t);
+  if ((kind === 'national' || kind === 'metro') && isHeritage(t, scheduled && narrowTrack)) kind = 'heritage';
   // Yards, sidings, spurs, crossovers and works railways are left off the map.
   if (t.service || (s.value === 'narrow_gauge' && (t.usage === 'industrial' || t.usage === 'military'))) return null;
   const main = kind === 'national' && s.status === 'open' && (t.usage === 'main' || t.highspeed === 'yes');
   // Metre gauge and the like. Dual gauge counts as standard.
-  const narrow = kind === 'national' &&
-    (s.value === 'narrow_gauge' || (!!t.gauge && t.gauge.split(';').every((g) => Number(g) < 1400)));
+  const narrow = kind === 'national' && narrowTrack;
   return { kind, status: s.status, main, ...(narrow ? { narrow } : {}) };
 }
 
-export interface StationClass { kind: Kind; status: StationStatus; halt: boolean }
+export interface StationClass { kind: Kind; status: StationStatus; halt: boolean; funicular?: boolean }
 
 const STATION_VALUES = new Set(['station', 'halt', 'tram_stop']);
 
@@ -81,5 +99,5 @@ export function classifyStation(t: Tags): StationClass | null {
   else if (t.station === 'miniature' || t.miniature === 'yes') kind = 'miniature';
   else if (t.station === 'funicular' || isHeritage(t)) kind = 'heritage';
   const status: StationStatus = s.status === 'open' ? 'open' : s.status === 'construction' ? 'construction' : 'closed';
-  return { kind, status, halt: value === 'halt' };
+  return { kind, status, halt: value === 'halt', ...(t.station === 'funicular' ? { funicular: true } : {}) };
 }

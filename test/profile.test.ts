@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenScenes, lowestLevel, sceneName, seams, STANDS } from '../src/profile/golden.ts';
+import { clockAngles, exampleCounts, EXTRAS, GOLDEN, goldenExtras, goldenLevels, goldenScenes, lowestLevel, sceneName, seams, STANDS } from '../src/profile/golden.ts';
 import { asUnits, isEarned, distanceText, milestoneLevel, MILESTONES, operatorsPicture, percentText, PLACES, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber, TOTALS_PICTURES } from '../src/profile/badges.ts';
 
 const find = (id: string) => MILESTONES.find((m) => m.id === id)!;
@@ -94,7 +94,7 @@ test('every place ticket is in a known group, has a unique id and picture name, 
     assert.match(p.id, /^[a-z0-9-]+$/);
     if (p.id === GOLDEN.id && !p.placeholder) continue; // drawn from the five scene pictures instead
     assert.ok(existsSync(`web/site/badges/${pictureOf(p)}.webp`), `web/site/badges/${pictureOf(p)}.webp is missing: run node scripts/make-badge-pictures.mjs`);
-    assert.equal(pictureOf(p) === PLACEHOLDER, !!p.placeholder);
+    assert.equal(pictureOf(p) === PLACEHOLDER, !!p.placeholder && !p.flag);
   }
   // Every ticket is in its own group, and a ticket with "also" is listed once more in each of those groups.
   assert.equal(SECTIONS.reduce((n, s) => n + placesIn(s).length, 0), PLACES.length + PLACES.reduce((n, p) => n + (p.also?.length ?? 0), 0));
@@ -133,16 +133,15 @@ test('the Golden Ticket level is the lowest of the three medals', () => {
   assert.equal(at(250, 1000, 6).ticket, 'silver');
 });
 
-test('each strip comes from the scene for its own medal: 1 none, 2 bronze, 3 silver, 4 gold, and the train scene only when the ticket is gold', () => {
+test('each strip comes from the scene for its own medal: 1 none, 2 bronze, 3 silver, 4 gold', () => {
   const scenes = (stations: number, distance: number, operators: number) => goldenScenes(goldenLevels({ stations, distance, operators }));
   assert.deepEqual(scenes(0, 0, 0), [1, 1, 1]);
   // The owner's example: stations bronze, distance bronze, operators silver.
   assert.deepEqual(scenes(10, 100, 5), [2, 2, 3]);
   assert.deepEqual(scenes(250, 500, 3), [4, 3, 2]);
   assert.deepEqual(scenes(100, 0, 7), [3, 1, 4]);
-  // Gold in two but not the third: no train yet.
   assert.deepEqual(scenes(250, 1000, 5), [4, 4, 3]);
-  assert.deepEqual(scenes(250, 1000, 7), [5, 5, 5]);
+  assert.deepEqual(scenes(250, 1000, 7), [4, 4, 4]);
   assert.deepEqual(STANDS, ['stations', 'distance', 'operators']);
 });
 
@@ -182,7 +181,7 @@ test('the example states for the test page', () => {
 test('the Golden Ticket settings are sensible and its pictures are all there once it is no longer a placeholder', () => {
   const ticket = PLACES.find((p) => p.id === GOLDEN.id)!;
   assert.ok(ticket);
-  assert.equal(GOLDEN.scenes, 5);
+  assert.equal(GOLDEN.scenes, 4);
   assert.ok(GOLDEN.blend >= 0 && GOLDEN.blend < 0.1);
   for (const v of [GOLDEN.clock.x, GOLDEN.clock.y, GOLDEN.clock.radius]) assert.ok(v > 0 && v < 1);
   assert.equal(sceneName(1), 'golden-ticket-1');
@@ -214,10 +213,36 @@ test('London is earned only when all four other London tickets are', () => {
   for (const id of london.requires!) assert.ok(PLACES.some((p) => p.id === id), id + ' exists');
 });
 
-test('the tickets in each group are in alphabetical order', () => {
+test('the tickets in each group are in alphabetical order, with a nation\'s own country ticket first', () => {
+  const abc = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true });
   for (const s of SECTIONS) {
-    const names = placesIn(s).map((p) => p.name);
-    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })), s);
+    const list = placesIn(s);
+    const rest = list[0]?.id.startsWith('country-') && list[0].section === s && s !== 'Countries' ? list.slice(1) : list;
+    const names = rest.map((p) => p.name);
+    assert.deepEqual(names, [...names].sort(abc), s);
   }
+  for (const nation of ['Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland']) assert.equal(placesIn(nation)[0].name, nation);
   assert.deepEqual(placesIn('Capitals').slice(0, 3).map((p) => p.name), ['Amsterdam', 'Belfast', 'Berlin']);
+  // The Countries group has every country, the UK nations and Ireland included.
+  const countries = placesIn('Countries').map((p) => p.name);
+  for (const n of ['Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland', 'France', 'Switzerland']) assert.ok(countries.includes(n), n);
+  assert.equal(countries.length, 23);
+});
+
+test('every country ticket names a flag that exists', () => {
+  const countries = PLACES.filter((p) => p.id.startsWith('country-'));
+  assert.equal(countries.length, 23);
+  for (const p of countries) assert.ok(p.flag && existsSync(`node_modules/flag-icons/flags/4x3/${p.flag}.svg`), p.id);
+});
+
+test('the extras appear as the ticket levels up and stay: unicorn and coos silver, haggis and train gold', () => {
+  const names = (level: 'none' | 'bronze' | 'silver' | 'gold') => goldenExtras(level).map((e) => e.name).sort();
+  assert.deepEqual(names('none'), []);
+  assert.deepEqual(names('bronze'), []);
+  assert.deepEqual(names('silver'), ['coos', 'unicorn']);
+  assert.deepEqual(names('gold'), ['coos', 'haggis', 'train', 'unicorn']);
+  for (const e of EXTRAS) {
+    assert.ok(existsSync(`web/site/badges/${e.file}.webp`), e.file + ' is missing: run node scripts/make-golden-extras.mjs');
+    assert.ok(e.x >= 0 && e.y >= 0 && e.x + e.w <= 1 && e.w > 0 && e.h > 0, e.name + ' is inside the picture');
+  }
 });

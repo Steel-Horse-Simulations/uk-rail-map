@@ -6,23 +6,28 @@ export type Units = 'miles' | 'km';
 export type Level = 'none' | 'bronze' | 'silver' | 'gold';
 
 export interface Milestone { id: string; title: string; picture: string; unit: string; bronze: number; silver: number; gold: number }
-export interface Place { id: string; name: string; picture: string; unlock: string; section: string; also?: string[]; requires?: string[]; placeholder?: boolean }
+export interface Place { id: string; name: string; picture: string; unlock: string; section: string; also?: string[]; requires?: string[]; flag?: string; placeholder?: boolean }
 
 export const MILESTONES = data.milestones as Milestone[];
 export const PLACES = data.places as Place[];
 /** The groups the place tickets are shown in, in this order. */
-export const SECTIONS = ['Special badges', 'Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland', 'Capitals', 'Europe'] as const;
+export const SECTIONS = ['Special badges', 'Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland', 'Capitals', 'Countries', 'Narrow gauge'] as const;
 
 /** The one picture shared by every ticket that has no finished picture yet (web/site/badges/placeholder.webp). */
 export const PLACEHOLDER = 'placeholder';
 
 /** The picture file a place ticket shows. */
-export const pictureOf = (p: Place) => (p.placeholder ? PLACEHOLDER : p.picture);
+// A country ticket always has its own picture file (the shared placeholder with the flag drawn on, until the owner's picture is in).
+export const pictureOf = (p: Place) => (p.placeholder && !p.flag ? PLACEHOLDER : p.picture);
 
-/** The places in one group, in alphabetical order. A ticket may also be listed in other groups (a capital shows in Capitals as well as in its nation). */
+/**
+ * The places in one group. A country's own ticket (its flag) comes first in its nation's group; the rest are in alphabetical order.
+ * A ticket may also be listed in other groups (a capital shows in Capitals as well as in its nation).
+ */
 export const placesIn = (section: string) => PLACES
   .filter((p) => p.section === section || (p.also ?? []).includes(section))
-  .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
+  .sort((a, b) => Number(isOwnCountry(b, section)) - Number(isOwnCountry(a, section)) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
+const isOwnCountry = (p: Place, section: string) => p.id.startsWith('country-') && p.section === section && !section.startsWith('Countries');
 
 export const TOTALS_PICTURES = data.totalsPictures as string[];
 

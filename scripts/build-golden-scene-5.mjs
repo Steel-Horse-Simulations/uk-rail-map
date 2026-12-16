@@ -2,7 +2,7 @@
 // edit loses a little picture quality. Small patches with soft edges are cut from the approved edit pictures and pasted on.
 //   node scripts/build-golden-scene-5.mjs   -> reference/badges/golden-scene-5-build.png (no train yet)
 import sharp from 'sharp';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 const dir = 'reference/badges/';
 const base = dir + 'golden-ticket-4.png';
 // [source picture, left, top, width, height, feather in px]: positions are in the 1672 x 941 pictures.
@@ -10,6 +10,7 @@ const patches = [
   [dir + 'golden-ticket-5-add3b.png', 105, 420, 310, 100, 14],  // the two Highland cows on the left grass
   [dir + 'golden-ticket-5-add4b.png', 85, 785, 125, 100, 14],   // the haggis hidden in the heather
 ];
+mkdirSync(dir + 'stages', { recursive: true });   // the picture after each extra, so make-golden-extras.mjs can cut each extra out on its own
 const { width, height } = await sharp(base).metadata();
 let out = await sharp(base).png().toBuffer();
 for (const [file, left, top, w, h, feather] of patches) {
@@ -26,6 +27,7 @@ for (const [file, left, top, w, h, feather] of patches) {
   const soft = await sharp(matched).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
   out = await sharp(out).composite([{ input: soft, left, top }]).png().toBuffer();
   console.log('patched', file.replace(dir, ''), left, top, w, h);
+  await sharp(out).toFile(dir + 'stages/' + (file.includes('add3b') ? 'coos' : 'haggis') + '.png');
 }
 // The unicorn: drawn big on flat green (reference/badges/unicorn.png), cut out, shrunk and set behind the low stone wall to the LEFT of the
 // cottage (the ticket's punched-out notch hides the right-hand edge of the picture, where it was first drawn). The wall is put back in front.
@@ -57,5 +59,6 @@ for (const [file, left, top, w, h, feather] of patches) {
   out = await sharp(out).composite([{ input: wallSoft, left: region.left, top: region.top }]).png().toBuffer();
   console.log('unicorn placed behind the wall left of the cottage', small.info.width + 'x' + small.info.height);
 }
+await sharp(out).toFile(dir + 'stages/unicorn.png');
 await sharp(out).toFile(dir + 'golden-scene-5-build.png');
 console.log('written', dir + 'golden-scene-5-build.png');

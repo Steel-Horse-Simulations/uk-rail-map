@@ -1,7 +1,7 @@
 // Puts the Golden Ticket picture together: three equal strips, one per stand, each cut from the whole-scene picture that
 // matches that stand's medal, with a soft blend (GOLDEN.blend) at the two seams so no hard edge shows where the scenery
 // differs a little between pictures.
-import { GOLDEN, sceneName, seams } from '../../src/profile/golden.ts';
+import { GOLDEN, sceneName, seams, type GoldenExtra } from '../../src/profile/golden.ts';
 
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const image = new Image();
@@ -30,7 +30,7 @@ function fadedIn(image: HTMLImageElement, width: number, height: number, start: 
  * The assembled picture as an image address, with its height over its width, or null if a scene picture is missing or the
  * browser will not hand the picture back (the page then shows the shared placeholder).
  */
-export async function assembleGolden(scenes: readonly number[], base = 'badges/'): Promise<{ url: string; aspect: number } | null> {
+export async function assembleGolden(scenes: readonly number[], extras: readonly GoldenExtra[] = [], base = 'badges/'): Promise<{ url: string; aspect: number } | null> {
   try {
     const images = new Map<number, HTMLImageElement>();
     await Promise.all([...new Set(scenes)].map(async (n) => { images.set(n, await load(`${base}${sceneName(n)}.webp`)); }));
@@ -49,6 +49,9 @@ export async function assembleGolden(scenes: readonly number[], base = 'badges/'
       if (n === scenes[i]) return;
       g.drawImage(fadedIn(images.get(n)!, width, height, seam.start, seam.end), 0, 0);
     });
+    // The extras for the ticket's level (coos, unicorn, haggis, train), each drawn over the scenery where it belongs.
+    const pieces = await Promise.all(extras.map((e) => load(`${base}${e.file}.webp`)));
+    extras.forEach((e, i) => g.drawImage(pieces[i], e.x * width, e.y * width, e.w * width, e.h * width));
     return { url: canvas.toDataURL('image/webp', 0.92), aspect: height / width };
   } catch {
     return null;

@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { readPbf, type Tags } from './pbf.ts';
-import { classifyLine, classifyStation, isPassenger, isTrack, RAIL_KEYS, type Kind, type LineClass, type StationClass, type Status } from './classify.ts';
+import { classifyLine, classifyStation, isNarrowHeritage, isPassenger, isTrack, RAIL_KEYS, type Kind, type LineClass, type StationClass, type Status } from './classify.ts';
 import { curve, inBounds, lengthMetres, metres, project, groundScale, round, simplify, unproject, type LonLat } from './geo.ts';
 import { lowerPlatforms, type Link, type Stop } from './levels.ts';
 import { EXTRACTS } from './download.ts';
@@ -46,7 +46,9 @@ function readExtract(path: string, light: boolean, passenger: boolean, found: Fo
   const spare = new Map<number, { cls: LineClass; refs: number[] }>();
   const spareNodes = new Set<number>(), spareAt = new Map<number, LonLat>();
   // Where every passenger line is wanted, halts and lesser stations are too.
-  const wanted = (s: StationClass) => !light || mainStation(s) || (passenger && s.kind === 'national' && s.status === 'open');
+  // (Narrow-gauge heritage railways are passenger railways too; funicular stations are dropped later, having no track.)
+  const wanted = (s: StationClass) => !light || mainStation(s) ||
+    (passenger && (s.kind === 'national' || (s.kind === 'heritage' && !s.funicular)) && s.status === 'open');
   readPbf(path, {
     way: (id, tags, refs) => {
       if (!RAIL_KEYS.some((k) => k in tags) || found.lines.has(id) || found.stationWays.has(id)) return;
@@ -55,8 +57,8 @@ function readExtract(path: string, light: boolean, passenger: boolean, found: Fo
         const name = light ? localName(tags) : nameOf(tags);
         if (name && wanted(station)) found.stationWays.set(id, { cls: station, name, refs: refs() });
       } else {
-        const cls = classifyLine(tags);
-        if (!cls || (light && !cls.main && !(passenger && isPassenger(cls, tags)))) {
+        const cls = classifyLine(tags, passenger);
+        if (!cls || (light && !cls.main && !(passenger && (isPassenger(cls, tags) || isNarrowHeritage(cls, tags))))) {
           if (!isTrack(tags)) return;
           const through = refs();
           if (light && !passenger && cls && isPassenger(cls, tags)) {
@@ -267,9 +269,9 @@ function buildStations(found: Found, lines: Line[]): StationFeature[] {
   all.sort((a, b) => rank[a.s] - rank[b.s] || KINDS.indexOf(a.k) - KINDS.indexOf(b.k));
   const byName = new Map<string, StationFeature[]>();
   const out: StationFeature[] = [];
-  // In "light" areas a station has to sit on one of the main lines drawn there.
-  const onMainLine = (s: StationFeature) => !!track.national?.nearest(project(s.at), 150 / groundScale(s.at[1]));
-  for (const station of all.filter((s) => !s.light || (s.k === 'national' && onMainLine(s)))) {
+  // In "light" areas a station has to sit on one of the lines drawn there (a narrow-gauge heritage railway counts).
+  const onLine = (s: StationFeature) => !!track[s.k as 'national' | 'heritage']?.nearest(project(s.at), 150 / groundScale(s.at[1]));
+  for (const station of all.filter((s) => !s.light || ((s.k === 'national' || s.k === 'heritage') && onLine(s)))) {
     const key = station.name.toLowerCase().replace(/\b(railway |train |tube )?(station|halt)\b/g, '').replace(/[^a-z0-9]+/g, '');
     const same = byName.get(key) ?? [];
     // A closed station beside an open one of the same name is usually its old site.

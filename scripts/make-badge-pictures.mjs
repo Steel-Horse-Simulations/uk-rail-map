@@ -38,7 +38,9 @@ console.log('placeholder', existsSync(owners) ? 'from reference/badges/placehold
 
 let changed = false;
 const names = new Set([...data.milestones.map((m) => m.picture), ...data.places.map((p) => p.picture), ...data.totalsPictures]);
+const flagged = new Set(data.places.filter((p) => p.flag).map((p) => p.picture));
 for (const name of names) {
+  if (flagged.has(name)) continue; // country pictures are made below, with the flag drawn on
   const from = `reference/badges/${name}.png`;
   const to = `web/site/badges/${name}.webp`;
   if (existsSync(from)) {
@@ -62,6 +64,66 @@ for (const name of names) {
     console.log('missing', from);
   }
 }
+// Country pictures: the owner's picture (or the shared placeholder until it is in) with the country's flag drawn by us in a gold frame
+// between two wooden poles at the TOP CENTRE, the same place and size every time (800 px wide picture; the flag is 150 x 112).
+{
+  const W = 800, FW = 150, FH = 112, fx = (W - FW) / 2;
+  const frame = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="450">`
+    + `<rect x="${fx - 34}" y="0" width="12" height="${FH + 60}" fill="#6b4423" stroke="#3d2713" stroke-width="3"/>`
+    + `<rect x="${fx + FW + 22}" y="0" width="12" height="${FH + 60}" fill="#6b4423" stroke="#3d2713" stroke-width="3"/>`
+    + `<circle cx="${fx - 28}" cy="${FH + 62}" r="9" fill="#c9a227" stroke="#7a5f10" stroke-width="3"/>`
+    + `<circle cx="${fx + FW + 28}" cy="${FH + 62}" r="9" fill="#c9a227" stroke="#7a5f10" stroke-width="3"/>`
+    + `<rect x="${fx - 22}" y="4" width="${FW + 44}" height="${FH + 28}" fill="#c9a227" stroke="#7a5f10" stroke-width="4"/></svg>`;
+  // The surround drawn by ChatGPT (reference/badges/flag-surround.png): curved pieces either side of a flat MAGENTA flag-shaped hole, on a flat
+  // GREEN background, with the hole touching the top edge. Green is made see-through, the hole's box says where the flag goes, and the
+  // whole thing is scaled so the flag is FLAG_WIDTH px wide and set against the top edge at the centre. Until it exists, a drawn frame is used.
+  const SURROUND = 'reference/badges/flag-surround.png', FLAG_WIDTH = 100;
+  let surround = null;
+  if (existsSync(SURROUND)) {
+    const { data: px, info } = await sharp(SURROUND).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    let hx0 = info.width, hy0 = info.height, hx1 = -1, hy1 = -1, ax0 = info.width, ay0 = info.height, ax1 = -1, ay1 = -1;
+    for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
+      const i = (y * info.width + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2];
+      if (r > 170 && b > 170 && g < 120) { hx0 = Math.min(hx0, x); hx1 = Math.max(hx1, x); hy0 = Math.min(hy0, y); hy1 = Math.max(hy1, y); px[i + 3] = 0; continue; }
+      const greenness = g - Math.max(r, b);
+      const a = greenness <= 40 ? 1 : greenness >= 120 ? 0 : 1 - (greenness - 40) / 80;
+      px[i + 3] = Math.round(a * 255);
+      if (a > 0 && greenness > 0) px[i + 1] = Math.max(r, b);
+      if (a > 0.5) { ax0 = Math.min(ax0, x); ax1 = Math.max(ax1, x); ay0 = Math.min(ay0, y); ay1 = Math.max(ay1, y); }
+    }
+    if (hx1 < 0) throw new Error('no magenta flag hole found in ' + SURROUND);
+    // Pad the hole outwards a little so no magenta edge shows; the flag is drawn under the surround.
+    hx0 -= 2; hx1 += 2; hy0 -= 2; hy1 += 2;
+    // The hole should be 4:3; if ChatGPT made it taller or wider, the whole holder is squashed or stretched up and down to make it so.
+    const s = FLAG_WIDTH / (hx1 - hx0 + 1), sy = s * (0.75 * (hx1 - hx0 + 1)) / (hy1 - hy0 + 1);
+    const cut = await sharp(px, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .extract({ left: ax0, top: ay0, width: ax1 - ax0 + 1, height: ay1 - ay0 + 1 }).png().toBuffer();
+    const scaled = await sharp(cut).resize({ width: Math.round((ax1 - ax0 + 1) * s), height: Math.round((ay1 - ay0 + 1) * sy), fit: 'fill', kernel: 'lanczos3' }).png().toBuffer({ resolveWithObject: true });
+    const hole = { x: (hx0 - ax0) * s, y: Math.max(0, (hy0 - ay0) * sy), w: (hx1 - hx0 + 1) * s, h: (hy1 - hy0 + 1) * sy };
+    surround = { png: scaled.data, hole, left: Math.round(W / 2 - (hole.x + hole.w / 2)), width: scaled.info.width, height: scaled.info.height };
+    console.log('flag surround', surround.width + 'x' + surround.height, 'flag', Math.round(hole.w) + 'x' + Math.round(hole.h));
+  }
+  for (const p of data.places.filter((q) => q.flag)) {
+    const own = `reference/badges/${p.picture}.png`;
+    const base = await sharp(existsSync(own) ? own : 'web/site/badges/placeholder.webp').resize({ width: W, height: 450, fit: 'fill' }).png().toBuffer();
+    if (surround) {
+      const hw = Math.round(surround.hole.w), hh = Math.round(surround.hole.h);
+      const f = await sharp(`node_modules/flag-icons/flags/4x3/${p.flag}.svg`, { density: 300 }).resize({ width: hw, height: hh, fit: 'fill' }).png().toBuffer();
+      const out = await sharp(base).composite([{ input: f, left: surround.left + Math.round(surround.hole.x), top: Math.round(surround.hole.y) }, { input: surround.png, left: surround.left, top: 0 }]).png().toBuffer();
+      const info = await sharp(out).webp({ quality: 80 }).toFile(`web/site/badges/${p.picture}.webp`);
+      if (existsSync(own) && p.placeholder) { delete p.placeholder; changed = true; console.log('  finished picture in:', p.picture); }
+      console.log(p.picture, existsSync(own) ? 'owner picture' : 'placeholder', info.width, 'x', info.height, Math.round(info.size / 1024), 'KB');
+      continue;
+    }
+    const flag = await sharp(`node_modules/flag-icons/flags/4x3/${p.flag}.svg`, { density: 300 }).resize({ width: FW, height: FH, fit: 'fill' }).png().toBuffer();
+    const edge = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${FW}" height="${FH}"><rect x="1" y="1" width="${FW - 2}" height="${FH - 2}" fill="none" stroke="#1b2a3a" stroke-width="2"/></svg>`);
+    const out = await sharp(base).composite([{ input: Buffer.from(frame) }, { input: flag, left: fx, top: 18 }, { input: edge, left: fx, top: 18 }]).png().toBuffer();
+    const info = await sharp(out).webp({ quality: 80 }).toFile(`web/site/badges/${p.picture}.webp`);
+    if (existsSync(own) && p.placeholder) { delete p.placeholder; changed = true; console.log('  finished picture in:', p.picture); }
+    console.log(p.picture, existsSync(own) ? 'owner picture' : 'placeholder', info.width, 'x', info.height, Math.round(info.size / 1024), 'KB');
+  }
+}
+
 // The Golden Ticket is five whole-scene pictures, reference/badges/golden-ticket-1.png to -5.png (1 empty stands, 2 bronze,
 // 3 silver, 4 gold with no train, 5 gold with the train). The ticket shows the shared placeholder until ALL FIVE exist.
 const golden = data.goldenTicket;
@@ -115,8 +177,8 @@ for (const name of scenes) {
 }
 const have = scenes.filter((name) => existsSync(`reference/badges/${name}.png`));
 const ticket = data.places.find((p) => p.id === golden.id);
-if (have.length === scenes.length && ticket?.placeholder) { delete ticket.placeholder; changed = true; console.log('  all five Golden Ticket scenes in'); }
-else if (have.length) console.log('Golden Ticket: ' + have.length + ' of ' + scenes.length + ' scene pictures so far; the placeholder stays until all five are in');
+if (have.length === scenes.length && ticket?.placeholder) { delete ticket.placeholder; changed = true; console.log('  all Golden Ticket scenes in'); }
+else if (have.length) console.log('Golden Ticket: ' + have.length + ' of ' + scenes.length + ' scene pictures so far; the placeholder stays until all are in');
 
 if (changed) {
   // Same layout as before: one line per ticket.

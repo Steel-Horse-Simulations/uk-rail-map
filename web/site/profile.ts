@@ -7,7 +7,7 @@ import {
   asUnits, isEarned, PLACES, distanceText, KM_PER_MILE, milestoneLevel, MILESTONES, operatorsPicture, percentText, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber,
   type Level, type Milestone, type Place, type Units,
 } from '../../src/profile/badges.ts';
-import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenProgress, goldenScenes, STANDS } from '../../src/profile/golden.ts';
+import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenExtras, goldenProgress, goldenScenes, STANDS } from '../../src/profile/golden.ts';
 import { assembleGolden } from './golden.ts';
 import { el, show as showDialog } from './account/dialog.ts';
 import { auth, db, message } from './account/firebase.ts';
@@ -104,7 +104,7 @@ function goldenButton(p: Place): HTMLElement {
     el('div', { className: 'small' }, level === 'none' ? 'No medal yet' : `${capital(level)} earned`),
     el('div', { className: 'bar' }, el('i', { style: `width:${progress ? progress.percent : 100}%` })),
     el('div', { className: 'small' }, (progress ? `${progress.have} of 3 medals at ${progress.next}. ` : 'All levels earned. ') + medals + (example ? ' (example)' : '')));
-  assembleGolden(goldenScenes(levels)).then((made) => {
+  assembleGolden(goldenScenes(levels), goldenExtras(level)).then((made) => {
     if (!made) return;
     art = `<image href="${made.url}" x="8" y="8" width="224" height="${224 * made.aspect}" preserveAspectRatio="xMidYMin slice"/>` + handsSvg(made.aspect);
     redraw();

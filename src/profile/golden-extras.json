@@ -1,0 +1,38 @@
+[
+  {
+    "name": "coos",
+    "from": "silver",
+    "file": "golden-extra-coos",
+    "x": 0.0634,
+    "y": 0.25179,
+    "w": 0.18361,
+    "h": 0.05801
+  },
+  {
+    "name": "haggis",
+    "from": "gold",
+    "file": "golden-extra-haggis",
+    "x": 0.05084,
+    "y": 0.4695,
+    "w": 0.07476,
+    "h": 0.05981
+  },
+  {
+    "name": "unicorn",
+    "from": "silver",
+    "file": "golden-extra-unicorn",
+    "x": 0.77632,
+    "y": 0.2488,
+    "w": 0.07715,
+    "h": 0.03947
+  },
+  {
+    "name": "train",
+    "from": "gold",
+    "file": "golden-extra-train",
+    "x": 0.10586,
+    "y": 0.11423,
+    "w": 0.20634,
+    "h": 0.0305
+  }
+]
