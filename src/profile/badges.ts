@@ -11,7 +11,7 @@ export interface Place { id: string; name: string; picture: string; unlock: stri
 export const MILESTONES = data.milestones as Milestone[];
 export const PLACES = data.places as Place[];
 /** The groups the place tickets are shown in, in this order. */
-export const SECTIONS = ['Special badges', 'London', 'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland'] as const;
+export const SECTIONS = ['Special badges', 'Scotland', 'England', 'Wales', 'Northern Ireland', 'Ireland', 'Europe'] as const;
 
 /** The one picture shared by every ticket that has no finished picture yet (web/site/badges/placeholder.webp). */
 export const PLACEHOLDER = 'placeholder';

@@ -317,3 +317,10 @@ Built 16 December 2026, not on the test site (it is the computer app only). Star
 13. Known gaps, not faults: lines cannot be drawn, reshaped or split yet; kind and state cannot be set; there are no station tools or Bridge tool yet; Publish does not include your edits yet.
 
 Decisions for the owner: should Box select also take lines that cross the box edge? Should Publish include edits as soon as they exist, or only when you press a separate button?
+
+## Where we stopped (2026-12-16, owner out of ChatGPT usage; carry on tomorrow)
+- Golden Ticket: all five scenes built and on the dev site. Scene 5 is built by scripts (build-golden-scenes, build-golden-scene-5, build-golden-train, make-badge-pictures), see DESIGN.md.
+- Unicorn: currently the green cut-out (unicorn.png) at 54 px behind the wall left of the cottage. Owner may get ChatGPT to paint it into the plain gold picture (prompt in reference/badge-prompts.md); if so, cut only the unicorn patch from that picture and paste it onto the base.
+- Ticket edge: owner asked for it less jagged; last change was a mask plus one clean line, owner has not yet confirmed it looks smooth.
+- Not committed yet: all the profile work (pictures, scripts, clock hands, layout, sizes, groups). Ask the owner before committing.
+- Still to do: batches of 10 ticket pictures, Flying Scotsman deflector pictures, Firebase rules (owner), real-site go-live (ask first), step 3 later stages.

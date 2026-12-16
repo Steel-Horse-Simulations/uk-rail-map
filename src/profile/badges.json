@@ -1,897 +1,122 @@
 {
   "note": "Badges known so far, from DESIGN.md and the prompts in reference/badge-prompts.md. 'unlock' is only what DESIGN.md says; badges with no confirmed rule say so. 'picture' is a file in reference/badges (made into web/site/badges/<picture>.webp by scripts/make-badge-pictures.mjs). 'placeholder': true means no finished picture yet, so the page shows the plain placeholder; drop reference/badges/<id>.png and run the script and the flag is removed. 'section' groups the tickets on the profile page.",
   "milestones": [
-    {
-      "id": "stations",
-      "title": "Stations visited",
-      "picture": "stations",
-      "unit": "stations",
-      "bronze": 10,
-      "silver": 100,
-      "gold": 250
-    },
-    {
-      "id": "distance",
-      "title": "Distance travelled",
-      "picture": "distance",
-      "unit": "miles",
-      "bronze": 100,
-      "silver": 500,
-      "gold": 1000
-    },
-    {
-      "id": "operators",
-      "title": "Operators used",
-      "picture": "operators",
-      "unit": "operators",
-      "bronze": 3,
-      "silver": 5,
-      "gold": 7
-    }
+    { "id": "stations", "title": "Stations visited", "picture": "stations", "unit": "stations", "bronze": 10, "silver": 100, "gold": 250 },
+    { "id": "distance", "title": "Distance travelled", "picture": "distance", "unit": "miles", "bronze": 100, "silver": 500, "gold": 1000 },
+    { "id": "operators", "title": "Operators used", "picture": "operators", "unit": "operators", "bronze": 3, "silver": 5, "gold": 7 }
   ],
   "places": [
-    {
-      "id": "highlands",
-      "name": "Highlands",
-      "picture": "highlands",
-      "unlock": "Covers Inverness to Wick and Thurso, to Kyle of Lochalsh, south to Blair Atholl and east to Forres.",
-      "section": "Scotland"
-    },
-    {
-      "id": "west-highlands",
-      "name": "West Highlands",
-      "picture": "west-highlands",
-      "unlock": "Covers Glasgow to Oban, and to Fort William and Mallaig.",
-      "section": "Scotland"
-    },
-    {
-      "id": "fife",
-      "name": "Fife",
-      "picture": "fife",
-      "unlock": "Visit every station in Fife.",
-      "section": "Scotland"
-    },
-    {
-      "id": "ends-of-the-line",
-      "name": "Ends of the Line",
-      "picture": "ends-of-the-line",
-      "unlock": "Reach the end of each of these lines: Thurso, Wick, Kyle of Lochalsh, Mallaig, Oban, Stranraer, North Berwick, Tweedbank, Largs, Gourock, Wemyss Bay and Helensburgh.",
-      "section": "Scotland"
-    },
-    {
-      "id": "top-to-bottom",
-      "name": "Top to Bottom",
-      "picture": "top-to-bottom",
-      "unlock": "Visit both Thurso and Penzance stations.",
-      "section": "Special badges"
-    },
-    {
-      "id": "the-golden-ticket",
-      "name": "The Golden Ticket",
-      "picture": "the-golden-ticket",
-      "unlock": "Reach gold in the three main tickets: 250 stations visited, 1,000 miles travelled and 7 operators used. The Golden Ticket itself is bronze, silver or gold: its level is the lowest of the three medals.",
-      "section": "Special badges",
-      "placeholder": true
-    },
-    {
-      "id": "glasgow",
-      "name": "Glasgow",
-      "picture": "glasgow",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Scotland"
-    },
-    {
-      "id": "edinburgh",
-      "name": "Edinburgh",
-      "picture": "edinburgh",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Scotland"
-    },
-    {
-      "id": "aberdeen",
-      "name": "Aberdeen",
-      "picture": "aberdeen",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Scotland"
-    },
-    {
-      "id": "nessie",
-      "name": "Inverness (Nessie)",
-      "picture": "nessie",
-      "unlock": "Visit Inverness.",
-      "section": "Scotland"
-    },
-    {
-      "id": "skye",
-      "name": "Skye",
-      "picture": "skye",
-      "unlock": "Travel from Kyle of Lochalsh to Portree by bus.",
-      "section": "Scotland"
-    },
-    {
-      "id": "edinburgh-trams",
-      "name": "Edinburgh Trams",
-      "picture": "edinburgh-trams",
-      "unlock": "Travel the whole Edinburgh Trams line.",
-      "section": "Scotland"
-    },
-    {
-      "id": "settle-carlisle",
-      "name": "Settle to Carlisle",
-      "picture": "settle-carlisle",
-      "unlock": "Travel the whole Settle to Carlisle line.",
-      "section": "England"
-    },
-    {
-      "id": "lake-district",
-      "name": "Lake District",
-      "picture": "lake-district",
-      "unlock": "Windermere and the Cumbrian coast. Unlock details to come.",
-      "section": "England"
-    },
-    {
-      "id": "peak-district",
-      "name": "Peak District",
-      "picture": "peak-district",
-      "unlock": "The Hope Valley line. Unlock details to come.",
-      "section": "England"
-    },
-    {
-      "id": "cornwall",
-      "name": "Cornwall",
-      "picture": "cornwall",
-      "unlock": "Visit every station in Cornwall.",
-      "section": "England"
-    },
-    {
-      "id": "sea-wall",
-      "name": "Sea Wall",
-      "picture": "sea-wall",
-      "unlock": "The coast at Dawlish. Unlock details to come.",
-      "section": "England"
-    },
-    {
-      "id": "isle-of-wight",
-      "name": "Isle of Wight",
-      "picture": "isle-of-wight",
-      "unlock": "Visit every station on the Isle of Wight.",
-      "section": "England"
-    },
-    {
-      "id": "under-the-sea",
-      "name": "Under the Sea",
-      "picture": "under-the-sea",
-      "unlock": "Make your first Channel Tunnel trip.",
-      "section": "Special badges"
-    },
-    {
-      "id": "abroad",
-      "name": "First trip abroad",
-      "picture": "abroad",
-      "unlock": "Make your first trip by train outside the UK (England is not abroad from Scotland). The picture flies the flag of the country you reached.",
-      "section": "Special badges"
-    },
-    {
-      "id": "ferry",
-      "name": "First ferry",
-      "picture": "ferry",
-      "unlock": "Unlock details to come.",
-      "section": "Special badges"
-    },
-    {
-      "id": "snowdonia",
-      "name": "Snowdonia",
-      "picture": "snowdonia",
-      "unlock": "The Conwy Valley line. Unlock details to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "heart-of-wales",
-      "name": "Heart of Wales",
-      "picture": "heart-of-wales",
-      "unlock": "The Heart of Wales line, Shrewsbury to Swansea. Unlock details to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "cambrian-coast",
-      "name": "Cambrian Coast",
-      "picture": "cambrian-coast",
-      "unlock": "Machynlleth to Pwllheli. Unlock details to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "the-long-name",
-      "name": "The Long Name",
-      "picture": "the-long-name",
-      "unlock": "Llanfairpwll station. Unlock details to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "causeway-coast",
-      "name": "Causeway Coast",
-      "picture": "causeway-coast",
-      "unlock": "Derry to Coleraine and Portrush. Unlock details to come.",
-      "section": "Northern Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "belfast-to-dublin",
-      "name": "Belfast to Dublin",
-      "picture": "belfast-to-dublin",
-      "unlock": "Make the first train trip across the Irish border.",
-      "section": "Special badges",
-      "placeholder": true
-    },
-    {
-      "id": "over-the-border",
-      "name": "Over the border",
-      "picture": "over-the-border",
-      "unlock": "Make the first train trip between England and Scotland.",
-      "section": "Special badges",
-      "placeholder": true
-    },
-    {
-      "id": "london-main-terminus-stations",
-      "name": "London: main terminus stations",
-      "picture": "london-main-terminus-stations",
-      "unlock": "London main terminus stations. Unlock details to come.",
-      "section": "London",
-      "placeholder": true
-    },
-    {
-      "id": "london-underground",
-      "name": "London: Underground",
-      "picture": "london-underground",
-      "unlock": "The London Underground. Unlock details to come.",
-      "section": "London",
-      "placeholder": true
-    },
-    {
-      "id": "london-dlr-and-trams",
-      "name": "London: DLR and trams",
-      "picture": "london-dlr-and-trams",
-      "unlock": "The DLR and London trams. Unlock details to come.",
-      "section": "London",
-      "placeholder": true
-    },
-    {
-      "id": "london-everything-else",
-      "name": "London: everything else",
-      "picture": "london-everything-else",
-      "unlock": "All other London travel. Unlock details to come.",
-      "section": "London",
-      "placeholder": true
-    },
-    {
-      "id": "birmingham",
-      "name": "Birmingham",
-      "picture": "birmingham",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "birmingham-new-street",
-      "name": "Birmingham New Street",
-      "picture": "birmingham-new-street",
-      "unlock": "Birmingham New Street, a separate stop from the Birmingham badge. Unlock details to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "high-wycombe",
-      "name": "High Wycombe",
-      "picture": "high-wycombe",
-      "unlock": "Part of the Chiltern route. Unlock details to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "banbury",
-      "name": "Banbury",
-      "picture": "banbury",
-      "unlock": "Part of the Chiltern route. Unlock details to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "bicester",
-      "name": "Bicester",
-      "picture": "bicester",
-      "unlock": "Part of the Chiltern route. Unlock details to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "manchester-and-salford",
-      "name": "Manchester and Salford",
-      "picture": "manchester-and-salford",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "liverpool",
-      "name": "Liverpool",
-      "picture": "liverpool",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "leeds",
-      "name": "Leeds",
-      "picture": "leeds",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "sheffield",
-      "name": "Sheffield",
-      "picture": "sheffield",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "bristol",
-      "name": "Bristol",
-      "picture": "bristol",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "newcastle",
-      "name": "Newcastle",
-      "picture": "newcastle",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "york",
-      "name": "York",
-      "picture": "york",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "grantham",
-      "name": "Grantham",
-      "picture": "grantham",
-      "unlock": "Unlock details to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "nottingham",
-      "name": "Nottingham",
-      "picture": "nottingham",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "dundee",
-      "name": "Dundee",
-      "picture": "dundee",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Scotland",
-      "placeholder": true
-    },
-    {
-      "id": "cardiff",
-      "name": "Cardiff",
-      "picture": "cardiff",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "swansea",
-      "name": "Swansea",
-      "picture": "swansea",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "belfast",
-      "name": "Belfast",
-      "picture": "belfast",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Northern Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "dublin",
-      "name": "Dublin",
-      "picture": "dublin",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "cork",
-      "name": "Cork",
-      "picture": "cork",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "brighton",
-      "name": "Brighton",
-      "picture": "brighton",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "bath",
-      "name": "Bath",
-      "picture": "bath",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "galway",
-      "name": "Galway",
-      "picture": "galway",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "bradford",
-      "name": "Bradford",
-      "picture": "bradford",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "cambridge",
-      "name": "Cambridge",
-      "picture": "cambridge",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "canterbury",
-      "name": "Canterbury",
-      "picture": "canterbury",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "carlisle",
-      "name": "Carlisle",
-      "picture": "carlisle",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "chelmsford",
-      "name": "Chelmsford",
-      "picture": "chelmsford",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "chester",
-      "name": "Chester",
-      "picture": "chester",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "chichester",
-      "name": "Chichester",
-      "picture": "chichester",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "colchester",
-      "name": "Colchester",
-      "picture": "colchester",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "coventry",
-      "name": "Coventry",
-      "picture": "coventry",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "derby",
-      "name": "Derby",
-      "picture": "derby",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "doncaster",
-      "name": "Doncaster",
-      "picture": "doncaster",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "the-border",
-      "name": "The Border",
-      "picture": "the-border",
-      "unlock": "Travel the track that crosses the England and Scotland border on the East Coast Main Line (passing the station is not enough).",
-      "section": "Special badges",
-      "placeholder": true
-    },
-    {
-      "id": "durham",
-      "name": "Durham",
-      "picture": "durham",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "ely",
-      "name": "Ely",
-      "picture": "ely",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "exeter",
-      "name": "Exeter",
-      "picture": "exeter",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "gloucester",
-      "name": "Gloucester",
-      "picture": "gloucester",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "hereford",
-      "name": "Hereford",
-      "picture": "hereford",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "hull",
-      "name": "Hull",
-      "picture": "hull",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "lancaster",
-      "name": "Lancaster",
-      "picture": "lancaster",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "leicester",
-      "name": "Leicester",
-      "picture": "leicester",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "lichfield",
-      "name": "Lichfield",
-      "picture": "lichfield",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "lincoln",
-      "name": "Lincoln",
-      "picture": "lincoln",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "milton-keynes",
-      "name": "Milton Keynes",
-      "picture": "milton-keynes",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "norwich",
-      "name": "Norwich",
-      "picture": "norwich",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "oxford",
-      "name": "Oxford",
-      "picture": "oxford",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "peterborough",
-      "name": "Peterborough",
-      "picture": "peterborough",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "plymouth",
-      "name": "Plymouth",
-      "picture": "plymouth",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "portsmouth",
-      "name": "Portsmouth",
-      "picture": "portsmouth",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "preston",
-      "name": "Preston",
-      "picture": "preston",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "salisbury",
-      "name": "Salisbury",
-      "picture": "salisbury",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "southampton",
-      "name": "Southampton",
-      "picture": "southampton",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "southend",
-      "name": "Southend",
-      "picture": "southend",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "st-albans",
-      "name": "St Albans",
-      "picture": "st-albans",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "stoke-on-trent",
-      "name": "Stoke-on-Trent",
-      "picture": "stoke-on-trent",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "sunderland",
-      "name": "Sunderland",
-      "picture": "sunderland",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "truro",
-      "name": "Truro",
-      "picture": "truro",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "wakefield",
-      "name": "Wakefield",
-      "picture": "wakefield",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "bletchley",
-      "name": "Bletchley",
-      "picture": "bletchley",
-      "unlock": "Has its own badge although it is in Milton Keynes. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "winchester",
-      "name": "Winchester",
-      "picture": "winchester",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "wolverhampton",
-      "name": "Wolverhampton",
-      "picture": "wolverhampton",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "worcester",
-      "name": "Worcester",
-      "picture": "worcester",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "England",
-      "placeholder": true
-    },
-    {
-      "id": "dunfermline",
-      "name": "Dunfermline",
-      "picture": "dunfermline",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Scotland",
-      "placeholder": true
-    },
-    {
-      "id": "perth",
-      "name": "Perth",
-      "picture": "perth",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Scotland",
-      "placeholder": true
-    },
-    {
-      "id": "stirling",
-      "name": "Stirling",
-      "picture": "stirling",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Scotland",
-      "placeholder": true
-    },
-    {
-      "id": "bangor-wales",
-      "name": "Bangor (Wales)",
-      "picture": "bangor-wales",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "newport",
-      "name": "Newport",
-      "picture": "newport",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "wrexham",
-      "name": "Wrexham",
-      "picture": "wrexham",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Wales",
-      "placeholder": true
-    },
-    {
-      "id": "bangor-northern-ireland",
-      "name": "Bangor (Northern Ireland)",
-      "picture": "bangor-northern-ireland",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Northern Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "derry",
-      "name": "Derry",
-      "picture": "derry",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Northern Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "lisburn",
-      "name": "Lisburn",
-      "picture": "lisburn",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Northern Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "newry",
-      "name": "Newry",
-      "picture": "newry",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Northern Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "limerick",
-      "name": "Limerick",
-      "picture": "limerick",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "waterford",
-      "name": "Waterford",
-      "picture": "waterford",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Ireland",
-      "placeholder": true
-    },
-    {
-      "id": "kilkenny",
-      "name": "Kilkenny",
-      "picture": "kilkenny",
-      "unlock": "Covers the city and its suburbs. The station list is to come.",
-      "section": "Ireland",
-      "placeholder": true
-    }
+    { "id": "highlands", "name": "Highlands", "picture": "highlands", "unlock": "Covers Inverness to Wick and Thurso, to Kyle of Lochalsh, south to Blair Atholl and east to Forres.", "section": "Scotland" },
+    { "id": "west-highlands", "name": "West Highlands", "picture": "west-highlands", "unlock": "Covers Glasgow to Oban, and to Fort William and Mallaig.", "section": "Scotland" },
+    { "id": "fife", "name": "Fife", "picture": "fife", "unlock": "Visit every station in Fife.", "section": "Scotland" },
+    { "id": "ends-of-the-line", "name": "Ends of the Line", "picture": "ends-of-the-line", "unlock": "Reach the end of each of these lines: Thurso, Wick, Kyle of Lochalsh, Mallaig, Oban, Stranraer, North Berwick, Tweedbank, Largs, Gourock, Wemyss Bay and Helensburgh.", "section": "Scotland" },
+    { "id": "top-to-bottom", "name": "Top to Bottom", "picture": "top-to-bottom", "unlock": "Visit both Thurso and Penzance stations.", "section": "Special badges" },
+    { "id": "the-golden-ticket", "name": "The Golden Ticket", "picture": "the-golden-ticket", "unlock": "Reach gold in the three main tickets: 250 stations visited, 1,000 miles travelled and 7 operators used. The Golden Ticket itself is bronze, silver or gold: its level is the lowest of the three medals.", "section": "Special badges" },
+    { "id": "glasgow", "name": "Glasgow", "picture": "glasgow", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Scotland" },
+    { "id": "edinburgh", "name": "Edinburgh", "picture": "edinburgh", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Scotland" },
+    { "id": "aberdeen", "name": "Aberdeen", "picture": "aberdeen", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Scotland" },
+    { "id": "nessie", "name": "Inverness (Nessie)", "picture": "nessie", "unlock": "Visit Inverness.", "section": "Scotland" },
+    { "id": "skye", "name": "Skye", "picture": "skye", "unlock": "Travel from Kyle of Lochalsh to Portree by bus.", "section": "Scotland" },
+    { "id": "edinburgh-trams", "name": "Edinburgh Trams", "picture": "edinburgh-trams", "unlock": "Travel the whole Edinburgh Trams line.", "section": "Scotland" },
+    { "id": "settle-carlisle", "name": "Settle to Carlisle", "picture": "settle-carlisle", "unlock": "Travel the whole Settle to Carlisle line.", "section": "England" },
+    { "id": "lake-district", "name": "Lake District", "picture": "lake-district", "unlock": "Windermere and the Cumbrian coast. Unlock details to come.", "section": "England" },
+    { "id": "peak-district", "name": "Peak District", "picture": "peak-district", "unlock": "The Hope Valley line. Unlock details to come.", "section": "England" },
+    { "id": "cornwall", "name": "Cornwall", "picture": "cornwall", "unlock": "Visit every station in Cornwall.", "section": "England" },
+    { "id": "sea-wall", "name": "Sea Wall", "picture": "sea-wall", "unlock": "The coast at Dawlish. Unlock details to come.", "section": "England" },
+    { "id": "isle-of-wight", "name": "Isle of Wight", "picture": "isle-of-wight", "unlock": "Visit every station on the Isle of Wight.", "section": "England" },
+    { "id": "under-the-sea", "name": "Under the Sea", "picture": "under-the-sea", "unlock": "Make your first Channel Tunnel trip.", "section": "Special badges" },
+    { "id": "abroad", "name": "First trip abroad", "picture": "abroad", "unlock": "Make your first trip by train outside the UK (England is not abroad from Scotland). The picture flies the flag of the country you reached.", "section": "Special badges" },
+    { "id": "ferry", "name": "First ferry", "picture": "ferry", "unlock": "Unlock details to come.", "section": "Special badges" },
+    { "id": "snowdonia", "name": "Snowdonia", "picture": "snowdonia", "unlock": "The Conwy Valley line. Unlock details to come.", "section": "Wales", "placeholder": true },
+    { "id": "heart-of-wales", "name": "Heart of Wales", "picture": "heart-of-wales", "unlock": "The Heart of Wales line, Shrewsbury to Swansea. Unlock details to come.", "section": "Wales", "placeholder": true },
+    { "id": "cambrian-coast", "name": "Cambrian Coast", "picture": "cambrian-coast", "unlock": "Machynlleth to Pwllheli. Unlock details to come.", "section": "Wales", "placeholder": true },
+    { "id": "the-long-name", "name": "The Long Name", "picture": "the-long-name", "unlock": "Llanfairpwll station. Unlock details to come.", "section": "Wales", "placeholder": true },
+    { "id": "causeway-coast", "name": "Causeway Coast", "picture": "causeway-coast", "unlock": "Derry to Coleraine and Portrush. Unlock details to come.", "section": "Northern Ireland", "placeholder": true },
+    { "id": "belfast-to-dublin", "name": "Belfast to Dublin", "picture": "belfast-to-dublin", "unlock": "Make the first train trip across the Irish border.", "section": "Special badges", "placeholder": true },
+    { "id": "over-the-border", "name": "Over the border", "picture": "over-the-border", "unlock": "Make the first train trip between England and Scotland.", "section": "Special badges", "placeholder": true },
+    { "id": "london-main-terminus-stations", "name": "London: main terminus stations", "picture": "london-main-terminus-stations", "unlock": "London main terminus stations. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "london-underground", "name": "London: Underground", "picture": "london-underground", "unlock": "The London Underground. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "london-dlr-and-trams", "name": "London: DLR and trams", "picture": "london-dlr-and-trams", "unlock": "The DLR and London trams. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "london-everything-else", "name": "London: everything else", "picture": "london-everything-else", "unlock": "All other London travel. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "birmingham", "name": "Birmingham", "picture": "birmingham", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "birmingham-new-street", "name": "Birmingham New Street", "picture": "birmingham-new-street", "unlock": "Birmingham New Street, a separate stop from the Birmingham badge. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "high-wycombe", "name": "High Wycombe", "picture": "high-wycombe", "unlock": "Part of the Chiltern route. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "banbury", "name": "Banbury", "picture": "banbury", "unlock": "Part of the Chiltern route. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "bicester", "name": "Bicester", "picture": "bicester", "unlock": "Part of the Chiltern route. Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "manchester-and-salford", "name": "Manchester and Salford", "picture": "manchester-and-salford", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "liverpool", "name": "Liverpool", "picture": "liverpool", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "leeds", "name": "Leeds", "picture": "leeds", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "sheffield", "name": "Sheffield", "picture": "sheffield", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "bristol", "name": "Bristol", "picture": "bristol", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "newcastle", "name": "Newcastle", "picture": "newcastle", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "york", "name": "York", "picture": "york", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "grantham", "name": "Grantham", "picture": "grantham", "unlock": "Unlock details to come.", "section": "England", "placeholder": true },
+    { "id": "nottingham", "name": "Nottingham", "picture": "nottingham", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "dundee", "name": "Dundee", "picture": "dundee", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Scotland", "placeholder": true },
+    { "id": "cardiff", "name": "Cardiff", "picture": "cardiff", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Wales", "placeholder": true },
+    { "id": "swansea", "name": "Swansea", "picture": "swansea", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Wales", "placeholder": true },
+    { "id": "belfast", "name": "Belfast", "picture": "belfast", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Northern Ireland", "placeholder": true },
+    { "id": "dublin", "name": "Dublin", "picture": "dublin", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Ireland", "placeholder": true },
+    { "id": "cork", "name": "Cork", "picture": "cork", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Ireland", "placeholder": true },
+    { "id": "brighton", "name": "Brighton", "picture": "brighton", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "bath", "name": "Bath", "picture": "bath", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "galway", "name": "Galway", "picture": "galway", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Ireland", "placeholder": true },
+    { "id": "bradford", "name": "Bradford", "picture": "bradford", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "cambridge", "name": "Cambridge", "picture": "cambridge", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "canterbury", "name": "Canterbury", "picture": "canterbury", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "carlisle", "name": "Carlisle", "picture": "carlisle", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "chelmsford", "name": "Chelmsford", "picture": "chelmsford", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "chester", "name": "Chester", "picture": "chester", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "chichester", "name": "Chichester", "picture": "chichester", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "colchester", "name": "Colchester", "picture": "colchester", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "coventry", "name": "Coventry", "picture": "coventry", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "derby", "name": "Derby", "picture": "derby", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "doncaster", "name": "Doncaster", "picture": "doncaster", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "the-border", "name": "The Border", "picture": "the-border", "unlock": "Travel the track that crosses the England and Scotland border on the East Coast Main Line (passing the station is not enough).", "section": "Special badges", "placeholder": true },
+    { "id": "durham", "name": "Durham", "picture": "durham", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "ely", "name": "Ely", "picture": "ely", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "exeter", "name": "Exeter", "picture": "exeter", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "gloucester", "name": "Gloucester", "picture": "gloucester", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "hereford", "name": "Hereford", "picture": "hereford", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "hull", "name": "Hull", "picture": "hull", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "lancaster", "name": "Lancaster", "picture": "lancaster", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "leicester", "name": "Leicester", "picture": "leicester", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "lichfield", "name": "Lichfield", "picture": "lichfield", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "lincoln", "name": "Lincoln", "picture": "lincoln", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "milton-keynes", "name": "Milton Keynes", "picture": "milton-keynes", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "norwich", "name": "Norwich", "picture": "norwich", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "oxford", "name": "Oxford", "picture": "oxford", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "peterborough", "name": "Peterborough", "picture": "peterborough", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "plymouth", "name": "Plymouth", "picture": "plymouth", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "portsmouth", "name": "Portsmouth", "picture": "portsmouth", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "preston", "name": "Preston", "picture": "preston", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "salisbury", "name": "Salisbury", "picture": "salisbury", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "southampton", "name": "Southampton", "picture": "southampton", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "southend", "name": "Southend", "picture": "southend", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "st-albans", "name": "St Albans", "picture": "st-albans", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "stoke-on-trent", "name": "Stoke-on-Trent", "picture": "stoke-on-trent", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "sunderland", "name": "Sunderland", "picture": "sunderland", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "truro", "name": "Truro", "picture": "truro", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "wakefield", "name": "Wakefield", "picture": "wakefield", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "bletchley", "name": "Bletchley", "picture": "bletchley", "unlock": "Has its own badge although it is in Milton Keynes. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "winchester", "name": "Winchester", "picture": "winchester", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "wolverhampton", "name": "Wolverhampton", "picture": "wolverhampton", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "worcester", "name": "Worcester", "picture": "worcester", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "England", "placeholder": true },
+    { "id": "dunfermline", "name": "Dunfermline", "picture": "dunfermline", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Scotland", "placeholder": true },
+    { "id": "perth", "name": "Perth", "picture": "perth", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Scotland", "placeholder": true },
+    { "id": "stirling", "name": "Stirling", "picture": "stirling", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Scotland", "placeholder": true },
+    { "id": "bangor-wales", "name": "Bangor (Wales)", "picture": "bangor-wales", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Wales", "placeholder": true },
+    { "id": "newport", "name": "Newport", "picture": "newport", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Wales", "placeholder": true },
+    { "id": "wrexham", "name": "Wrexham", "picture": "wrexham", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Wales", "placeholder": true },
+    { "id": "bangor-northern-ireland", "name": "Bangor (Northern Ireland)", "picture": "bangor-northern-ireland", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Northern Ireland", "placeholder": true },
+    { "id": "derry", "name": "Derry", "picture": "derry", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Northern Ireland", "placeholder": true },
+    { "id": "lisburn", "name": "Lisburn", "picture": "lisburn", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Northern Ireland", "placeholder": true },
+    { "id": "newry", "name": "Newry", "picture": "newry", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Northern Ireland", "placeholder": true },
+    { "id": "limerick", "name": "Limerick", "picture": "limerick", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Ireland", "placeholder": true },
+    { "id": "waterford", "name": "Waterford", "picture": "waterford", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Ireland", "placeholder": true },
+    { "id": "kilkenny", "name": "Kilkenny", "picture": "kilkenny", "unlock": "Covers the city and its suburbs. The station list is to come.", "section": "Ireland", "placeholder": true }
   ],
-  "totalsPictures": [
-    "totals-stations",
-    "totals-miles",
-    "operators-blank",
-    "operators-231",
-    "operators-bronze-220",
-    "operators-silver-802",
-    "operators-gold-hst"
-  ],
+  "totalsPictures": ["totals-stations","totals-miles","operators-blank","operators-231","operators-bronze-220","operators-silver-802","operators-gold-hst"],
   "goldenTicket": {
     "id": "the-golden-ticket",
     "scenePicture": "golden-ticket-",
@@ -899,9 +124,9 @@
     "blend": 0.012,
     "clock": {
       "x": 0.5,
-      "y": 0.36,
-      "radius": 0.06
+      "y": 0.239,
+      "radius": 0.049
     },
-    "note": "GUESSES, to be measured from the real scene 1 when the owner's pictures arrive: clock.x and clock.y are the clock centre as a fraction of the picture width and height; clock.radius is the clock face radius as a fraction of the picture width. blend is the soft seam between the three strips, as a fraction of the picture width (0.012 is about 10 px of 800). scenes: 1 empty stands, 2 bronze, 3 silver, 4 gold with no train, 5 gold with the train (shown only when the Golden Ticket itself is gold)."
+    "note": "Measured from the owner's scene 1 on 2026-12-16 (face centre 836 px, 225 px of 1672 by 941; radius about 82 px)."
   }
 }

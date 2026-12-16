@@ -71,7 +71,7 @@ test('the badge list has unique ids, names and unlock text, and every picture ex
 });
 
 test('the small WebP pictures exist and are well under 200 KB each', () => {
-  for (const name of [PLACEHOLDER, ...PLACES.map(pictureOf), ...MILESTONES.map((m) => m.picture), ...TOTALS_PICTURES]) {
+  for (const name of [PLACEHOLDER, ...PLACES.filter((p) => p.id !== GOLDEN.id).map(pictureOf), ...MILESTONES.map((m) => m.picture), ...TOTALS_PICTURES]) {
     const file = `web/site/badges/${name}.webp`;
     assert.ok(existsSync(file), `${file} is missing: run node scripts/make-badge-pictures.mjs`);
     assert.ok(statSync(file).size < 200 * 1024, `${file} is too big`);
@@ -169,6 +169,13 @@ test('the example states for the test page', () => {
   assert.equal(goldenLevels(exampleCounts('silver')!).ticket, 'silver');
   assert.equal(goldenLevels(exampleCounts('gold')!).ticket, 'gold');
   assert.equal(exampleCounts('real'), null);
+  // random: every medal gets its own level, and every level can turn up
+  const seen = new Set<string>();
+  for (let i = 0; i < 64; i++) { const l = goldenLevels(exampleCounts('random', () => (i % 64) / 64 + 0.001 * (i % 7))!); seen.add(l.stations); seen.add(l.distance); seen.add(l.operators); }
+  assert.deepEqual([...seen].sort(), ['bronze', 'gold', 'none', 'silver']);
+  const low = goldenLevels(exampleCounts('random', () => 0)!), high = goldenLevels(exampleCounts('random', () => 0.99)!);
+  assert.equal(low.ticket, 'none');
+  assert.equal(high.ticket, 'gold');
 });
 
 test('the Golden Ticket settings are sensible and its pictures are all there once it is no longer a placeholder', () => {
@@ -185,4 +192,13 @@ test('the Golden Ticket settings are sensible and its pictures are all there onc
       assert.ok(existsSync(`web/site/badges/${sceneName(n)}.webp`), `web/site/badges/${sceneName(n)}.webp is missing: run node scripts/make-badge-pictures.mjs`);
     }
   }
+});
+
+test('the Golden Ticket progress counts the medals already at the next level', async () => {
+  const { goldenLevels, goldenProgress } = await import('../src/profile/golden.ts');
+  const some = goldenLevels({ stations: 250, distance: 500, operators: 3 });
+  assert.equal(some.ticket, 'bronze');
+  assert.deepEqual(goldenProgress(some), { next: 'silver', have: 2, percent: 67 });
+  assert.equal(goldenProgress(goldenLevels({ stations: 250, distance: 1000, operators: 7 })), null);
+  assert.deepEqual(goldenProgress(goldenLevels({ stations: 0, distance: 0, operators: 0 })), { next: 'bronze', have: 0, percent: 0 });
 });

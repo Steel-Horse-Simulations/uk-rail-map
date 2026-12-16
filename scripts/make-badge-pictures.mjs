@@ -55,11 +55,52 @@ for (const name of names) {
 // The Golden Ticket is five whole-scene pictures, reference/badges/golden-ticket-1.png to -5.png (1 empty stands, 2 bronze,
 // 3 silver, 4 gold with no train, 5 gold with the train). The ticket shows the shared placeholder until ALL FIVE exist.
 const golden = data.goldenTicket;
+
+// ChatGPT draws each scene a touch lighter or darker than the others (the gold one is about 2 percent lighter), which shows as a band
+// where two scenes meet. Each scene is brought to the average colour of scene 1 over areas that are the same in every scene
+// (sky and platform).
+const SAME = [[20, 10, 250, 80], [1380, 10, 250, 80], [40, 700, 150, 100], [780, 790, 150, 60], [1450, 700, 150, 80], [300, 860, 200, 60]];
+async function meanColour(buffer) {
+  const m = [0, 0, 0];
+  for (const [left, top, width, height] of SAME) {
+    const part = await sharp(buffer).extract({ left, top, width, height }).png().toBuffer();
+    (await sharp(part).stats()).channels.slice(0, 3).forEach((c, i) => { m[i] += c.mean / SAME.length; });
+  }
+  return m;
+}
+
+/** The scene picture with scene 1's clock face (centre and radius from the settings) copied over its own clock. */
+async function patchClock(sceneFile, firstFile, clock) {
+  const first = sharp(firstFile);
+  const { width, height } = await first.metadata();
+  const scene = await sharp(sceneFile).resize({ width, height, fit: 'fill' }).png().toBuffer();
+  const r = Math.round(clock.radius * width * 1.1);
+  const left = Math.max(0, Math.round(clock.x * width) - r);
+  const top = Math.max(0, Math.round(clock.y * height) - r);
+  const size = r * 2;
+  const disc = await first.clone().extract({ left, top, width: size, height: size }).png().toBuffer();
+  const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${r}" cy="${r}" r="${r}" fill="#fff"/></svg>`);
+  const round = await sharp(disc).composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
+  return sharp(scene).composite([{ input: round, left, top }]).png().toBuffer();
+}
 const scenes = Array.from({ length: golden.scenes }, (_, i) => golden.scenePicture + (i + 1));
 for (const name of scenes) {
   const from = `reference/badges/${name}.png`;
   if (!existsSync(from)) continue;
-  const info = await sharp(from).resize({ width: 800, withoutEnlargement: true }).webp({ quality: 80 }).toFile(`web/site/badges/${name}.webp`);
+  const first = `reference/badges/${scenes[0]}.png`;
+  let picture = sharp(from);
+  // The clock sits in the middle strip, which comes from a different scene at each level, so every scene must have the same clock
+  // (the owner likes the printed 12). The clock face from scene 1 is copied over the other scenes, whatever ChatGPT drew there.
+  if (name !== scenes[0] && existsSync(first)) picture = sharp(await patchClock(from, first, golden.clock));
+  if (existsSync(first)) {
+    const body = await picture.png().toBuffer();
+    const own = await meanColour(body);
+    const want = await meanColour(await sharp(first).png().toBuffer());
+    const gain = want.map((v, i) => v / own[i]);
+    console.log('  ', name, 'brightness gain', gain.map((v) => v.toFixed(3)).join(' '));
+    picture = sharp(await sharp(body).linear(gain, [0, 0, 0]).png().toBuffer());
+  }
+  const info = await picture.resize({ width: 1300, withoutEnlargement: true }).webp({ quality: 80 }).toFile(`web/site/badges/${name}.webp`);
   console.log(name, info.width, 'x', info.height, Math.round(info.size / 1024), 'KB');
 }
 const have = scenes.filter((name) => existsSync(`reference/badges/${name}.png`));

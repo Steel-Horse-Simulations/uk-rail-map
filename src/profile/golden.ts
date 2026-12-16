@@ -62,8 +62,8 @@ export function clockAngles(when: Date) {
   return { hour: (h + m / 60) * 30, minute: (m + s / 60) * 6 };
 }
 
-/** Example counts for trying the page (?golden=none|bronze|silver|gold|mixed). Anything else is not an example. */
-export function exampleCounts(name: string): Counts | null {
+/** Example counts for trying the page (?golden=none|bronze|silver|gold|mixed|random). Anything else is not an example. */
+export function exampleCounts(name: string, random: () => number = Math.random): Counts | null {
   const at = (key: 'bronze' | 'silver' | 'gold'): Counts => ({
     stations: MILESTONES.find((m) => m.id === 'stations')![key],
     distance: MILESTONES.find((m) => m.id === 'distance')![key],
@@ -72,5 +72,22 @@ export function exampleCounts(name: string): Counts | null {
   if (name === 'none') return { stations: 0, distance: 0, operators: 0 };
   if (name === 'bronze' || name === 'silver' || name === 'gold') return at(name);
   if (name === 'mixed') return { stations: at('gold').stations, distance: at('silver').distance, operators: at('bronze').operators };
+  if (name === 'random') {
+    // Each medal gets a level of its own, none to gold, so every combination can turn up on reload.
+    const pick = (id: 'stations' | 'distance' | 'operators') => {
+      const m = MILESTONES.find((x) => x.id === id)!;
+      return [0, m.bronze, m.silver, m.gold][Math.min(3, Math.floor(random() * 4))];
+    };
+    return { stations: pick('stations'), distance: pick('distance'), operators: pick('operators') };
+  }
   return null;
+}
+
+/** Progress to the ticket's next level: how many of the three medals are already at or above it. Null once the ticket is gold. */
+export function goldenProgress(levels: StandLevels): { next: Level; have: number; percent: number } | null {
+  const order: Level[] = ['none', 'bronze', 'silver', 'gold'];
+  const next = order[RANK[levels.ticket] + 1];
+  if (!next) return null;
+  const have = STANDS.filter((s) => RANK[levels[s]] >= RANK[next]).length;
+  return { next, have, percent: Math.round((have / STANDS.length) * 100) };
 }
