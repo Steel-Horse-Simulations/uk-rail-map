@@ -2833,3 +2833,41 @@ Colours: bright red train, grey stone, rich greens, white snow, turquoise lake, 
 
 DO NOT DRAW: no flags (no Swiss flag, no cantonal flags), no text, letters, numbers, signs with writing, logos, badges, watermarks, frames or borders; no people or animals with heads, feet or tails cut off by the edge of the picture; the train must be fully visible, with no part cut off, and must not float: its wheels sit on the rails; only ONE train, and no extra trains, cable cars, helicopters, aeroplanes or boats; a NARROW-gauge track (the rails are close together, much narrower than a main line) with a thin overhead wire above it, because the train is electric; no photographic realism and no dark, gloomy or rainy weather.
 ```
+
+### Operators used ticket, new version (owner 2026-12-17): Edinburgh Waverley inspired station, one train per level, live platform sign and clock
+
+Plan: ONE chat, four whole-scene pictures with identical scenery. Scene 0: empty station (shown when no operators used yet: NO train). Scene 1 (bronze, 3 operators): adds a TransPennine Express Class 802. Scene 2 (silver, 5): keeps the 802 and adds a CrossCountry Class 220 Voyager. Scene 3 (gold, 7): keeps both and adds a ScotRail Inter7City HST. The website cuts each new train out by comparing the pictures (as for the Golden Ticket) and stacks them, so the scenery must not change. Every scene has a platform sign with an EMPTY dark number panel (the app writes the number of operators used) and a small black digital clock with an EMPTY dark panel (the app writes the real time) using the digits from the digit sheet below. Order of work: digit sheet (separate chat), then scene 0, then scenes 1 to 3 as edits in the same chat.
+
+#### Scene 0: empty Waverley-inspired station, no train
+
+```text
+Draw a cheerful flat cartoon illustration in a children's-book style: thick, clean, dark outlines; bright, friendly, slightly saturated colours; simple rounded shapes; flat colour with soft gentle shading and a few small highlights. No photographic textures, no painterly blur, no 3D rendering. Use a wide landscape format, 16 by 9.
+Framing: the picture will be shown inside a small ticket with a notch cut into the middle of the left and right edges, so keep the main subject near the centre. Keep every important thing completely inside the picture, with an empty margin of at least one tenth of the width on the left and right and one tenth of the height at the top and bottom. Nothing important may touch or be cut by any edge. Leave the middle of the far-left and far-right edges empty (platform or station wall only). Do NOT draw the notch or any cut-out, white semicircle or shape on the edges: the picture itself is a plain rectangle, fully painted right to the edges.
+Subject: the inside of a big Victorian city terminus inspired by Edinburgh Waverley, seen from the platform end looking along the tracks in a gentle three-quarter view: a huge curved glass-and-iron roof with a pale green-grey iron frame and glass panes, tall stone walls with arched windows, the dark stone Old Town skyline and the Castle rock showing through the open end far in the background under a bright blue sky, a few round platform lamps. THREE parallel railway tracks run from the front of the picture towards the back, each beside a wide platform with a pale stone edge and a yellow safety line, with plenty of clear empty track in the middle of the picture where a train can stand: LEFT track, MIDDLE track, RIGHT track, the tracks clearly separate from each other, all EMPTY. There is NO train, locomotive or carriage anywhere in this picture.
+Hanging from the roof in the centre top, a platform sign: a white enamel board with a thick navy border and a navy rounded frame, the word OPERATORS in clean navy capital letters across the top of the board, and under the word a wide, empty, plain DARK charcoal rectangle (a blank number panel, big enough for two big digits, with nothing on it). Under the sign hangs a small black digital station clock box with a thin silver rim and a wide, empty, plain dark rectangle for the time (big enough for four digits and a colon, with nothing on it). Both dark panels are completely plain and empty: no digits, no numbers, no glow, no reflection.
+DO NOT DRAW: no train of any kind, no people, no animals, no flags, no other text or numbers anywhere except the single word OPERATORS on the sign, no logos, no overhead wires, no photographic realism, no dark, gloomy or rainy weather, no frames or borders.
+```
+
+#### Scene 1: add the TransPennine Express Class 802 (bronze, 1 train; same chat, after scene 0 is right)
+
+```text
+Use the previous picture and keep EVERYTHING exactly the same: the same station, roof, walls, windows, skyline, platforms, three tracks, sign with its empty dark number panel, clock with its empty dark panel, colours, drawing style and every position and size. Add exactly ONE thing: a TransPennine Express Class 802 Nova bi-mode train standing on the LEFT track, facing the viewer, in the accurate TransPennine Express livery (dark navy blue with cyan-blue and white, a pointed aerodynamic nose, no readable text), five carriages long going back into the picture, in the same cartoon style. Nothing else is added and nothing else changes. The MIDDLE and RIGHT tracks stay empty. Both dark panels stay empty.
+```
+
+#### Scene 2: add the CrossCountry Class 220 (silver, 2 trains; same chat)
+
+```text
+Use the previous picture and keep EVERYTHING exactly the same, including the TransPennine Class 802 on the LEFT track and its position, size and colours. Add exactly ONE thing: a CrossCountry Class 220 Voyager diesel-electric train standing on the MIDDLE track, facing the viewer, in the accurate CrossCountry livery of the Voyager (dark maroon-burgundy and silver-grey with the pale cream/white front and the CrossCountry stripe, no readable text), four carriages long going back into the picture, drawn in the same cartoon style. The RIGHT track stays empty. Nothing else changes. Both dark panels stay empty.
+```
+
+#### Scene 3: add the ScotRail HST (gold, 3 trains; same chat)
+
+```text
+Use the previous picture and keep EVERYTHING exactly the same, including the TransPennine Class 802 on the LEFT track and the CrossCountry Class 220 on the MIDDLE track, with their positions, sizes and colours. Add exactly ONE thing: a ScotRail Inter7City High Speed Train (HST, a power car with a rounded yellow-edged nose and Mark 3 carriages) standing on the RIGHT track, facing the viewer, in the accurate ScotRail livery (dark Saltire blue with the white diagonal saltire-style pattern along the sides, no readable text), four carriages long going back into the picture, in the same cartoon style. Nothing else changes. Both dark panels stay empty.
+```
+
+#### Digit sheet for the sign and the clock (new chat; the app draws the number of operators and the real time with these)
+
+```text
+Draw the ten digits 0 1 2 3 4 5 6 7 8 9 and a colon (:) as separate pieces for a station digital display, in a bright, glowing amber-orange seven-segment LED style with a thin darker orange outline, simple and clean, in the same flat cartoon style as a children's book. Put them on a completely FLAT, PLAIN, bright green background (pure green, nothing else in the picture: no panel, no shadow, no reflection, no text). Arrange them in one single straight row in this order: 0 1 2 3 4 5 6 7 8 9 and then the colon, with the same generous space between each piece and plenty of green space around the whole row. Every digit is exactly the same size (same width, same height) and sits on the same baseline; the colon is two round dots, the same height as the digits and centred on the digits' height. Nothing overlaps or touches. No green on the digits themselves, no extra symbols, no letters, no writing.
+```
