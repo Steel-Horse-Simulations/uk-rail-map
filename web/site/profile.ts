@@ -1,14 +1,15 @@
-// Your profile: totals, milestone tickets and place badges. There is no tracking yet (step 6), so every
+// Your profile: milestone tickets and place badges. There is no tracking yet (step 6), so every
 // figure is zero and every ticket is greyed; the page is laid out and ready for the figures.
 import { doc, getDoc } from 'firebase/firestore/lite';
 import { onAuthStateChanged } from 'firebase/auth';
 import { getMember, saveUnits, type Member } from '../../src/accounts/data.ts';
 import {
-  asUnits, isEarned, PLACES, distanceText, KM_PER_MILE, milestoneLevel, MILESTONES, operatorsPicture, percentText, pictureOf, PLACEHOLDER, placesIn, SECTIONS, shownNumber,
+  asUnits, isEarned, PLACES, distanceText, KM_PER_MILE, milestoneLevel, MILESTONES, pictureOf, PLACEHOLDER, placesIn, SECTIONS,
   type Level, type Milestone, type Place, type Units,
 } from '../../src/profile/badges.ts';
 import { clockAngles, exampleCounts, GOLDEN, goldenLevels, goldenExtras, goldenProgress, goldenScenes, STANDS } from '../../src/profile/golden.ts';
 import { assembleGolden } from './golden.ts';
+import { clockArt, milestoneArt } from '../../src/profile/ticket-art.ts';
 import { el, show as showDialog } from './account/dialog.ts';
 import { auth, db, message } from './account/firebase.ts';
 import { readMode, remembersMode, storeMode } from './memory.ts';
@@ -122,32 +123,12 @@ function goldenButton(p: Place): HTMLElement {
   return b;
 }
 
-/** The number the app writes on each milestone picture. */
-function milestoneArt(m: Milestone, level: Level): string {
-  const n = shownNumber(m, level).toLocaleString('en-GB');
-  const base = picture(m.picture);
-  const text = (x: number, y: number, size: number, fill: string, content: string) =>
-    `<text x="${x}" y="${y}" font-size="${size}" font-weight="800" fill="${fill}" text-anchor="middle" font-family="system-ui">${content}</text>`;
-  if (m.id === 'stations') return base + text(169.7, 72.6, 12, '#1c2f6b', n);
-  if (m.id === 'distance') {
-    return base + `<path d="M192 110 V93 Q192 83 207 83 Q222 83 222 93 V110 Z" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/>`
-      + text(207, 99, 10, '#111', n) + text(207, 107, 6, '#111', 'MILES');
-  }
-  return base + `<path d="M92 8 V16 M148 8 V16" stroke="#111" stroke-width="1.6"/><rect x="78" y="16" width="84" height="22" rx="3" fill="#fdfbf4" stroke="#111" stroke-width="1.6"/>`
-    + text(120, 31, 11, '#1c2f6b', `${n} OPERATORS`);
-}
-
-/** A totals box: a picture across the whole box, faded where the text sits. */
-function tile(art: string, viewBox: string, label: string, big: string, small: string): HTMLElement {
-  const box = el('div', { className: 'tile' });
-  box.append(markup(`<svg class="art" viewBox="${viewBox}" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${art}</svg><div class="fade"></div>`),
-    el('span', {}, label));
-  if (big) box.append(el('b', {}, big));
-  if (small) box.append(el('span', { className: 'pc' }, small));
-  // The wrapper div only held the markup: lift its children into the box.
-  const wrapper = box.firstElementChild!;
-  wrapper.replaceWith(...wrapper.childNodes);
-  return box;
+let clockTimer = 0;
+/** Sets every clock board on the page to the real time now, and again each minute. */
+function tickClocks() {
+  const now = new Date();
+  document.querySelectorAll<SVGGElement>('g[data-clock]').forEach((g) => { g.innerHTML = clockArt(g.dataset.clock!.split(',').map(Number), now); });
+  if (!clockTimer) clockTimer = window.setInterval(tickClocks, 60_000);
 }
 
 /** The units the account has saved (chosen on the settings page), miles until then. */
@@ -174,30 +155,11 @@ function totalBar() {
 
 const shownIn = (section: string) => placesIn(section).filter((p) => p.id !== GOLDEN.id);
 
-const AREAS = ['The UK', 'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland', 'Everything'];
-
 function draw(member: Member, saved: Units) {
   let units = saved;
-  let area = AREAS[0];
-  const totals = el('div', { className: 'tiles' });
   const milestones = el('div', { className: 'cards' });
   // The Golden Ticket sits on its own row below the three main tickets, drawn like them.
   const goldenRow = el('div', { className: 'cards golden-row' });
-
-  const showTotals = () => {
-    const distance = distanceText(COUNTS.miles, units);
-    const stationsArt = `<image href="badges/totals-stations.webp" width="1983" height="793"/>`
-      + `<g font-family="ui-monospace,Consolas,monospace" font-weight="700" fill="#ffb02e" text-anchor="middle"><text x="1462" y="360" font-size="76">VISITED ${COUNTS.stationsVisited}</text><text x="1462" y="462" font-size="76">PASSED  ${COUNTS.stationsPassed}</text></g>`;
-    const milesArt = `<image href="badges/totals-miles.webp" width="1983" height="793"/>`
-      + `<g font-family="system-ui,Segoe UI,Arial" font-weight="800" fill="#111" text-anchor="middle"><text x="1647" y="530" font-size="${units === 'km' ? 62 : 80}">${distance.number}</text><text x="1647" y="585" font-size="36">${distance.unit}</text></g>`;
-    const opsArt = `<image href="badges/${operatorsPicture(COUNTS.operators)}.webp" width="2000" height="667"/>`;
-    const of = area === 'Everything' ? 'everything' : area;
-    totals.replaceChildren(
-      tile(stationsArt, '0 0 1983 793', 'Stations', '', `${percentText(COUNTS.stationsVisited, 0)} of ${of} visited`),
-      tile(milesArt, '0 0 1983 793', 'Track travelled', '', `${percentText(COUNTS.miles, 0)} of ${of}`),
-      tile(opsArt, '0 0 2000 667', 'Operators used', String(COUNTS.operators), ''),
-    );
-  };
 
   const amount = (miles: number) => units === 'km' ? `${Math.round(miles * KM_PER_MILE).toLocaleString('en-GB')} km` : `${miles.toLocaleString('en-GB')} miles`;
   const count = (m: Milestone) => ({ stations: COUNTS.stationsVisited, distance: COUNTS.miles, operators: COUNTS.operators })[m.id as 'stations'] ?? 0;
@@ -211,18 +173,19 @@ function draw(member: Member, saved: Units) {
     const card = el('button', { type: 'button', className: 'card ticket', ariaLabel: `${m.title}: how to unlock` });
     const progress = m.id === 'distance' ? amount(n) : `${n} so far`;
     const aim = next ? `${next[0][0].toUpperCase()}${next[0].slice(1)} at ${m.id === 'distance' ? amount(next[1]) : next[1]}.` : 'All levels earned.';
-    card.append(markup(ticketSvg(milestoneArt(m, level), 340, EDGE[level], level === 'none')),
+    card.append(markup(ticketSvg(milestoneArt(m, n, units), 340, EDGE[level], level === 'none')),
       el('div', { className: 'name' }, m.title),
       el('div', { className: 'small' }, level === 'none' ? 'No medal yet' : `${level[0].toUpperCase()}${level.slice(1)} earned`),
       el('div', { className: 'bar' }, el('i', { style: `width:${percent}%` })),
       el('div', { className: 'small' }, `${progress}. ${aim}`));
     card.addEventListener('click', () => show(m.title, [
-      markup(ticketSvg(milestoneArt(m, level), 900, EDGE[level], level === 'none')),
+      markup(ticketSvg(milestoneArt(m, n, units), 900, EDGE[level], level === 'none')),
       el('p', {}, how(m)),
       el('p', { className: 'soft' }, `${progress}.`),
     ]));
     return card;
   }));
+  tickClocks();
   const showGolden = () => goldenRow.replaceChildren(...PLACES.filter((p) => p.id === GOLDEN.id).map(placeButton));
 
   const placeButton = (p: Place) => {
@@ -241,8 +204,6 @@ function draw(member: Member, saved: Units) {
     return b;
   };
 
-  const choose = el('select', { ariaLabel: 'Percentages of' }, ...AREAS.map((a) => el('option', { value: a }, a)));
-  choose.addEventListener('change', () => { area = choose.value; showTotals(); });
   const says = el('p', { className: 'error', role: 'alert' });
   const unitButton = (value: Units, text: string) => {
     const b = el('button', { type: 'button' }, text);
@@ -250,7 +211,6 @@ function draw(member: Member, saved: Units) {
     b.addEventListener('click', () => {
       units = value;
       seg.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', String((i === 0) === (units === 'miles'))));
-      showTotals();
       showMilestones();
       // Saved to the account, so the settings page and the next visit show the same choice.
       says.textContent = '';
@@ -260,15 +220,12 @@ function draw(member: Member, saved: Units) {
   };
   const seg = el('span', { className: 'seg' }, unitButton('miles', 'Miles'), unitButton('km', 'Kilometres'));
 
-  showTotals();
   showMilestones();
   showGolden();
   main.replaceChildren(
     el('div', { className: 'who' },
       el('div', {}, el('b', {}, member.username), el('div', { className: 'small' }, `Joined ${member.joinedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`)),
-      el('div', { className: 'controls' }, el('label', {}, 'Percentages of', choose), el('span', {}, 'Distance in', seg))),
-    el('h3', {}, 'Your totals'),
-    totals,
+      el('div', { className: 'controls' }, el('span', {}, 'Distance in', seg))),
     el('p', { className: 'small' }, 'Nothing is tracked yet, so every figure is zero. The miles or kilometres choice above is saved to your account (you can also change it on your settings page).'),
     says,
     el('h3', {}, 'Milestones'),

@@ -13,16 +13,6 @@
 .profile .seg button { border: 0; border-radius: 0; padding: 5px 10px; background: var(--bg, #fff); color: inherit; }
 :root .page.profile .seg button[aria-pressed="true"]:not(.go):not(.plain) { background: #2f6fe0; border-color: #2f6fe0; color: #fff; }
 
-.profile .tiles { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 12px; }
-.profile .tile { position: relative; overflow: hidden; min-height: 96px; padding: 8px 14px; border: 1px solid var(--line, #d5dde5); border-radius: 9px;
-  display: flex; flex-direction: column; justify-content: flex-start; }
-.profile .tile svg.art { position: absolute; inset: 0; width: 100%; height: 100%; }
-.profile .tile .fade { position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(var(--fade), .66) 0%, rgba(var(--fade), .5) 40%, rgba(var(--fade), .12) 66%, rgba(var(--fade), 0) 85%); }
-.profile .tile span, .profile .tile b { position: relative; display: block; }
-.profile .tile span { color: var(--soft, #5f6d7a); font-size: 12px; margin-bottom: 2px; }
-.profile .tile b { font-size: 26px; }
-.profile .tile .pc { margin-top: 2px; font-size: 11px; }
 
 .profile .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .profile .card { max-width: none; border: 1px solid var(--line, #d5dde5); border-radius: 10px; padding: 12px; text-align: center; }
@@ -44,7 +34,7 @@
 dialog.account img.whole { display: block; width: 100%; height: auto; border-radius: 8px; margin: 0 0 10px; }
 dialog.account .locked { filter: grayscale(1); opacity: .65; }
 
-@media (max-width: 700px) { .profile .tiles { grid-template-columns: 1fr; } .profile .grid { grid-template-columns: repeat(2, 1fr); gap: 14px 10px; } }
+@media (max-width: 700px) { .profile .grid { grid-template-columns: repeat(2, 1fr); gap: 14px 10px; } }
 
 .profile .golden-row { margin-top: 16px; grid-template-columns: minmax(300px, 540px); justify-content: center; }
 
