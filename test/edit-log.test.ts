@@ -109,3 +109,19 @@ test('a suggestion is drawn only round the place it is about, not along the whol
   assert.ok(part[0].coords.length >= 2 && part[0].coords.length < far.length);
   assert.deepEqual(near([held({ k: 'national' }, far)], [10, 10], 150), []);
 });
+
+test('edited lines stay fresh until Save, and a changed line gets a new note', () => {
+  const s = store(), log = new EditLog();
+  const first = log.record('draw', 'Drew a line', [], [held({ k: 'national', s: 'open' }, [[-3, 55], [-3.01, 55.01]])]);
+  assert.equal(log.unsaved, 1);
+  assert.equal(log.display(s).fresh.length, 1);
+  assert.equal(log.display(s).fresh[0].note, first.id);
+  log.save();
+  assert.equal(log.unsaved, 0);
+  assert.equal(log.display(s).fresh.length, 0);
+  assert.equal(log.display(s).added.length, 1);
+  const line = log.display(s).added[0];
+  const second = log.record('reshape', 'Moved a point', [line], [held(line.props, [[-3, 55], [-3.02, 55.01]])]);
+  assert.deepEqual(log.display(s).fresh.map((f) => f.note), [second.id]);
+  assert.equal(EditLog.from(JSON.parse(JSON.stringify(log.toJSON()))).saved, first.id);
+});

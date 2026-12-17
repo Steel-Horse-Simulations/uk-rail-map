@@ -69,13 +69,14 @@
   <button id="edit-split" title="Cut the selected line in two at the picked point" disabled>Split</button>
   <button id="edit-delete" title="Delete the selected lines (Delete key)" disabled>Delete</button>
   <span class="gap"></span>
+  <button id="edit-save" title="Mark your changes as saved: the coloured lines go back to grey" disabled>Save</button>
   <button id="edit-undo" title="Undo (Ctrl+Z)" disabled>&#8630; Undo</button>
   <button id="edit-redo" title="Redo (Ctrl+Y)" disabled>&#8631; Redo</button>
 </div>
 <aside id="edit-side" hidden>
   <section><h2>Selected</h2><div id="edit-selected"></div></section>
   <section id="edit-tidy-section" hidden><h2 id="edit-tidy-title">Tidy suggestions</h2><div id="edit-tidy"></div></section>
-  <section><h2 id="edit-changes-title">Your changes</h2><ul id="edit-changes"></ul><p>Saved automatically. Click a change to go to it.</p></section>
+  <section><h2 id="edit-changes-title">Your changes</h2><ul id="edit-changes"></ul><p>Every change is kept as you make it. Press Save to mark them as saved and turn the coloured lines grey. Click a change to go to it.</p></section>
 </aside>
 <div id="edit-box" hidden></div>
 <div id="waiting" hidden></div>

@@ -19,6 +19,8 @@ const MOST_LINES = 4000;
 const SHOWN = 150;
 /** How close, in screen pixels, a click must be to a point, a line or a snap target. */
 const GRAB = 9;
+/** Colours for the lines being edited, so each stands out from the grey map and from its neighbours. */
+const COLOURS = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#d9a066', '#9775fa', '#f783ac', '#e599f7', '#a9e34b', '#3bc9db', '#ff8787'];
 
 export interface Editing {
   /** The imported lines changed (an update was applied): look the edits up again. */
@@ -55,12 +57,13 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
   })();
 
   // ---- the map: the edits, the selection and the suggestions ----
-  const SELECTED = 'edit-selected-lines', OLD = 'edit-tidy-old', NEW = 'edit-tidy-new', DRAFT = 'edit-draft', HANDLES = 'edit-handles', SNAP = 'edit-snap';
+  const SELECTED = 'edit-selected-lines', OLD = 'edit-tidy-old', NEW = 'edit-tidy-new', DRAFT = 'edit-draft', FRESH = 'edit-fresh', HANDLES = 'edit-handles', SNAP = 'edit-snap';
   const overlays = () => {
-    for (const id of [SELECTED, OLD, NEW, DRAFT, HANDLES, SNAP]) {
+    for (const id of [SELECTED, OLD, NEW, DRAFT, FRESH, HANDLES, SNAP]) {
       if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: fc([]) });
     }
     if (!map.getLayer(SELECTED)) {
+      map.addLayer({ id: FRESH, type: 'line', source: FRESH, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'colour'], 'line-width': 4.5 } });
       map.addLayer({ id: OLD, type: 'line', source: OLD, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff6b6b', 'line-width': 6, 'line-opacity': 0.85 } });
       map.addLayer({ id: NEW, type: 'line', source: NEW, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3ddc84', 'line-width': 3.5 } });
       map.addLayer({ id: SELECTED, type: 'line', source: SELECTED, layout: { 'line-cap': 'round' }, paint: { 'line-color': '#4c8dff', 'line-width': 6, 'line-opacity': 0.9 } });
@@ -82,9 +85,9 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
   };
   /** The one line whose points can be dragged: the selected line, while it is the only one. */
   const shaping = (): Held | null => (tool === 'select' && selection.length === 1 ? selection[0] : null);
-  /** The pointer position, jumped to a nearby line end or point unless Alt is held. */
-  function snapped(at: LonLat, alt: boolean, skip?: string): { at: LonLat; snap: boolean } {
-    if (alt || !store) return { at, snap: false };
+  /** The pointer position, jumped to a nearby line end or point unless Ctrl is held. */
+  function snapped(at: LonLat, off: boolean, skip?: string): { at: LonLat; snap: boolean } {
+    if (off || !store) return { at, snap: false };
     const r = grabMetres(at);
     const box: Box = [at[0] - r / 50000, at[1] - r / 50000, at[0] + r / 50000, at[1] + r / 50000];
     const hit = snapTo(at, log.current(store, box).filter((l) => hooks.visible(l.props)), r, skip);
@@ -103,9 +106,16 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
   function paint() {
     // The style may be loading; it draws the edits again when it has loaded.
     try { overlays(); } catch { return; }
-    const display = store ? log.display(store) : { hidden: [] as number[], added: [] as Held[], stale: new Set<number>() };
+    const display = store ? log.display(store) : { hidden: [] as number[], added: [] as Held[], stale: new Set<number>(), fresh: [] };
     for (const layer of hooks.layers()) if (map.getLayer(layer.id)) map.setFilter(layer.id, filterFor(layer, display.hidden) ?? null);
     setData(EDITS, display.added);
+    // The lines being edited are coloured, each its own, until they are saved; then they go back to grey.
+    (map.getSource(FRESH) as unknown as { setData(d: unknown): void } | undefined)?.setData({
+      type: 'FeatureCollection',
+      features: tool === null ? [] : display.fresh.map(({ line, note, index }) => ({
+        type: 'Feature', properties: { colour: COLOURS[(note * 5 + index) % COLOURS.length] }, geometry: { type: 'LineString', coordinates: line.coords },
+      })),
+    });
     setData(SELECTED, dragging ? [{ ...dragging.from, coords: dragging.coords }] : selection);
     overlayPoints();
     setData(OLD, shown ? near(shown.before, shown.near, SHOWN) : []);
@@ -142,13 +152,16 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
     if (!log.notes.length) ul.append(text('li', 'Nothing changed yet.'));
     $<HTMLButtonElement>('edit-undo').disabled = !log.canUndo;
     $<HTMLButtonElement>('edit-redo').disabled = !log.canRedo;
+    const save = $<HTMLButtonElement>('edit-save');
+    save.disabled = log.unsaved === 0;
+    save.textContent = log.unsaved ? `Save (${log.unsaved})` : 'Save';
     $<HTMLButtonElement>('edit-delete').disabled = selection.length === 0 && !(tool === 'draw' && drawing.length > 0);
     const one = shaping();
     $<HTMLButtonElement>('edit-split').disabled = !(one && picked > 0 && picked < one.coords.length - 1);
 
     const sel = $('edit-selected');
     sel.replaceChildren();
-    if (tool === 'draw') sel.append(text('p', drawing.length ? `${drawing.length} point${drawing.length === 1 ? '' : 's'} so far. Double-click or press Enter to finish, Esc to cancel. Hold Alt to turn snapping off.` : 'Click along the route to draw a line. Points snap to nearby line ends and points; hold Alt to turn that off.'));
+    if (tool === 'draw') sel.append(text('p', drawing.length ? `${drawing.length} point${drawing.length === 1 ? '' : 's'} so far. Double-click or press Enter to finish, Esc to cancel. Hold Ctrl to turn snapping off.` : 'Click along the route to draw a line. Points snap to nearby line ends and points; hold Alt to turn that off.'));
     else if (!selection.length) sel.append(text('p', tool === 'box' ? 'Drag a box round the lines to select.' : 'Click a line to select it, or use Box select.'));
     else if (selection.length === 1) {
       const { props } = selection[0];
@@ -319,12 +332,12 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
   map.on('mousemove', (e: MapMouseEvent) => {
     const at: LonLat = [e.lngLat.lng, e.lngLat.lat];
     if (dragging) {
-      const to = snapped(at, e.originalEvent.altKey, dragging.from.key);
+      const to = snapped(at, e.originalEvent.ctrlKey, dragging.from.key);
       dragging.coords = movePoint(dragging.from.coords, dragging.index, to.at);
       setData(SELECTED, [{ ...dragging.from, coords: dragging.coords }]);
       overlayPoints(to.snap ? to.at : null);
     } else if (tool === 'draw') {
-      const to = snapped(at, e.originalEvent.altKey);
+      const to = snapped(at, e.originalEvent.ctrlKey);
       pointer = to.at;
       overlayPoints(to.snap ? to.at : null);
     }
@@ -336,7 +349,7 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
     map.dragPan.enable();
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 0);
-    const to = snapped([e.lngLat.lng, e.lngLat.lat], e.originalEvent.altKey, d.from.key);
+    const to = snapped([e.lngLat.lng, e.lngLat.lat], e.originalEvent.ctrlKey, d.from.key);
     const moved = metres(d.from.coords[d.index], to.at) > 0.1;
     if (!moved) { picked = d.index; lists(); paint(); return; }
     picked = d.index;
@@ -351,7 +364,7 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
   // Draw: each click adds a point; a double-click (or Enter) finishes.
   map.on('click', (e: MapMouseEvent) => {
     if (tool !== 'draw' || suppressClick) return;
-    drawing.push(snapped([e.lngLat.lng, e.lngLat.lat], e.originalEvent.altKey).at);
+    drawing.push(snapped([e.lngLat.lng, e.lngLat.lat], e.originalEvent.ctrlKey).at);
     lists();
     paint();
   });
@@ -435,6 +448,7 @@ export async function editing(map: MapView, bridge: Bridge, hooks: { url(): stri
   };
   $('edit-delete').addEventListener('click', remove);
   $('edit-split').addEventListener('click', splitPicked);
+  $('edit-save').addEventListener('click', () => { log.save(); $('edit-note').textContent = 'Saved. The lines are grey again.'; changed(); });
   const undo = () => { if (log.undo()) changed(); };
   const redo = () => { if (log.redo()) changed(); };
   $('edit-undo').addEventListener('click', undo);

@@ -39,13 +39,18 @@ let lineLayers: LineLayers[] = [];
 const build = () => {
   const built = withEdits(style());
   lineLayers = built.layers;
+  built.style.sources['map-edge'] = { type: 'geojson', data: EDGE };
+  built.style.layers.push({ id: 'map-edge', type: 'line', source: 'map-edge', paint: { 'line-color': '#ff9f43', 'line-width': 2, 'line-dasharray': [4, 3] } });
   return built.style;
 };
 
 // The panel sits over the Atlantic, so the map is framed to its right.
 const HOME: [[number, number], [number, number]] = [[-10.8, 48.8], [7.8, 61]];
-// The editor can be dragged to everywhere there is data, beyond what the website shows.
-const REACH: [[number, number], [number, number]] = [[BOUNDS[0], BOUNDS[1]], [BOUNDS[2], BOUNDS[3]]];
+// The editor can be dragged to everywhere there is data, beyond what the website shows, and a little past the edge of it.
+const PAST = 1.5;
+const REACH: [[number, number], [number, number]] = [[BOUNDS[0] - PAST, BOUNDS[1] - PAST], [BOUNDS[2] + PAST, BOUNDS[3] + PAST]];
+/** A line round the edge of the map's data, so it is clear where the map ends. */
+const EDGE = { type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: [[BOUNDS[0], BOUNDS[1]], [BOUNDS[2], BOUNDS[1]], [BOUNDS[2], BOUNDS[3]], [BOUNDS[0], BOUNDS[3]], [BOUNDS[0], BOUNDS[1]]] } };
 const PANEL = 270;
 const MAX_ZOOM = 17;
 

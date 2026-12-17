@@ -26,6 +26,8 @@ export interface Display {
   added: Held[];
   /** Notes whose lines are no longer in the imported map: they have nothing left to change. */
   stale: Set<number>;
+  /** Added lines not saved yet, with the note that made each, for colouring what is being edited. */
+  fresh: { line: Held; note: number; index: number }[];
 }
 
 const centre = (box: Box): LonLat => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
@@ -35,6 +37,8 @@ export class EditLog {
   /** Notes undone with Undo, most recent last, for Redo. */
   private again: number[] = [];
   private next = 1;
+  /** The last note that was saved: lines made by later notes are still being edited. */
+  saved = 0;
 
   /** Records a change as it happens. */
   record(kind: Note['kind'], label: string, before: Held[], after: Held[], near?: LonLat): Note {
@@ -44,6 +48,11 @@ export class EditLog {
     this.again = [];
     return note;
   }
+
+  /** Notes not saved yet that are on. */
+  get unsaved() { return this.notes.filter((n) => !n.off && n.id > this.saved).length; }
+  /** Marks everything so far as saved. */
+  save() { this.saved = Math.max(0, ...this.notes.map((n) => n.id)); }
 
   get canUndo() { return this.notes.some((n) => !n.off); }
   get canRedo() { return this.again.length > 0; }
@@ -80,6 +89,7 @@ export class EditLog {
     const hidden = new Set<number>();
     const added = new Map<string, Held>();
     const stale = new Set<number>();
+    const madeBy = new Map<string, { note: number; index: number }>();
     for (const note of this.notes) {
       if (note.off) continue;
       let missing = 0;
@@ -89,9 +99,13 @@ export class EditLog {
         if (at !== undefined && !hidden.has(at)) hidden.add(at); else missing++;
       }
       if (note.before.length && missing === note.before.length) { stale.add(note.id); continue; }
-      for (const line of note.after) added.set(line.key, line);
+      note.after.forEach((line, index) => { added.set(line.key, line); madeBy.set(line.key, { note: note.id, index }); });
     }
-    return { hidden: [...hidden].sort((a, b) => a - b), added: [...added.values()], stale };
+    const fresh = [...added.values()].flatMap((line) => {
+      const by = madeBy.get(line.key);
+      return by && by.note > this.saved ? [{ line, ...by }] : [];
+    });
+    return { hidden: [...hidden].sort((a, b) => a - b), added: [...added.values()], stale, fresh };
   }
 
   /** The lines as they are now: those of the store that are showing, and the ones notes added. */
@@ -105,11 +119,11 @@ export class EditLog {
     return out;
   }
 
-  toJSON() { return { version: 1, notes: this.notes, again: this.again, next: this.next }; }
+  toJSON() { return { version: 1, notes: this.notes, again: this.again, next: this.next, saved: this.saved }; }
 
   static from(json: unknown): EditLog {
     const log = new EditLog();
-    const data = json as { notes?: Note[]; again?: number[]; next?: number } | null;
+    const data = json as { notes?: Note[]; again?: number[]; next?: number; saved?: number } | null;
     if (!data || !Array.isArray(data.notes)) return log;
     log.notes = data.notes.map((n) => ({
       ...n,
@@ -117,6 +131,7 @@ export class EditLog {
       after: n.after.map((l) => held(l.props, l.coords)),
     }));
     log.again = (data.again ?? []).filter((id) => log.notes.some((n) => n.id === id));
+    log.saved = data.saved ?? 0;
     log.next = Math.max(data.next ?? 1, ...log.notes.map((n) => n.id + 1), 1);
     return log;
   }
