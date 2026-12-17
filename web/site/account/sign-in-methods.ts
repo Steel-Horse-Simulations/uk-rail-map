@@ -1,23 +1,18 @@
-// How an account signs in: change the password or email, or swap Google for an email and password.
+// How an account signs in: change the password or email, or drop an old Google sign-in.
 import {
-  EmailAuthProvider, GoogleAuthProvider, linkWithCredential, reauthenticateWithCredential, reauthenticateWithPopup,
-  sendEmailVerification, unlink, updatePassword, verifyBeforeUpdateEmail, type User,
+  EmailAuthProvider, reauthenticateWithCredential, unlink, updatePassword, verifyBeforeUpdateEmail, type User,
 } from 'firebase/auth';
 import { button, close, el, field, form, show } from './dialog.ts';
-import { browserPopupRedirectResolver, withCode } from './firebase.ts';
+import { withCode } from './firebase.ts';
 
 const has = (user: User, id: string) => user.providerData.some((p) => p.providerId === id);
 const secret = (label: string, auto: 'current-password' | 'new-password') => field(label, { type: 'password', autocomplete: auto });
 
-/** Proves it is really them: with the password if the account has one, otherwise through Google. Asks for the authenticator code too. */
-async function again(user: User, password?: string) {
-  if (password !== undefined) {
-    // The email the password belongs to, which can differ from the account's main email.
-    const email = user.providerData.find((p) => p.providerId === 'password')?.email ?? user.email!;
-    await withCode(reauthenticateWithCredential(user, EmailAuthProvider.credential(email, password)));
-  } else {
-    await withCode(reauthenticateWithPopup(user, new GoogleAuthProvider(), browserPopupRedirectResolver));
-  }
+/** Proves it is really them with their password, and asks for the authenticator code too. */
+async function again(user: User, password: string) {
+  // The email the password belongs to, which can differ from the account's main email.
+  const email = user.providerData.find((p) => p.providerId === 'password')?.email ?? user.email!;
+  await withCode(reauthenticateWithCredential(user, EmailAuthProvider.credential(email, password)));
 }
 
 function checkNew(password: string, repeat: string) {
@@ -42,25 +37,7 @@ export function signInMethods(user: User, redraw: () => void): Node[] {
   };
 
   if (!password) {
-    parts.push(
-      el('p', { className: 'soft' }, 'Add an email and password to this same account. Everything stays as it is, and you can then stop using Google.'),
-      open('Add an email and password', () => {
-        const email = field('Email', { type: 'email', autocomplete: 'username', inputMode: 'email', value: user.email ?? '' });
-        const first = secret('New password (at least 8 characters)', 'new-password');
-        const second = secret('New password again', 'new-password');
-        form('Add an email and password', [
-          el('p', {}, 'First Google asks you to confirm it is you. Then this email and password are added to your account.'),
-          email.row, first.row, second.row,
-        ], 'Continue', async () => {
-          checkNew(first.input.value, second.input.value);
-          await again(user);
-          await linkWithCredential(user, EmailAuthProvider.credential(email.input.value.trim(), first.input.value));
-          await sendEmailVerification(user).catch(console.error);
-          close();
-          redraw();
-        });
-      }),
-    );
+    parts.push(el('p', { className: 'soft' }, 'Google sign-in is no longer offered by this site. Ask the owner for help getting an email and password.'));
   } else {
     parts.push(
       open('Change password', () => {

@@ -44,8 +44,10 @@ input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var
 #key .removed { background: var(--removed); height: 2px; }
 #key .construction { height: 8px; border-radius: 0; border-block: 2px solid var(--track);
   background: repeating-linear-gradient(135deg, var(--track) 0 2px, var(--hatch) 2px 6px); }
-#key .station { width: 10px; height: 10px; margin: 0 12px; border-radius: 50%; background: #fff; border: 2px solid var(--track); }
-#key .ring { width: 16px; height: 16px; margin: 0 9px; border-radius: 50%; background: #fff; border: 3px dashed #5a6b7a; box-sizing: border-box; }
+#key .station { width: 15px; height: 15px; box-sizing: border-box; margin: 0 9px 0 10px; border-radius: 50%; background: #fff; border: 2px solid var(--track); }
+#key .ring { width: 15px; height: 15px; margin: 0 9px 0 10px; border-radius: 50%; background: #fff; border: 3px dashed #5a6b7a; box-sizing: border-box; }
+/* In dark mode the key's station dot is filled with the line colour. */
+:root[data-mode="dark"] #key .station { background: var(--track); }
 #where { right: 12px; bottom: 34px; }
 #notice { left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; padding: 8px 14px; max-width: 90%; }
 .here { width: 18px; height: 18px; border-radius: 50%; background: #2f6fe0; border: 3px solid #fff; box-shadow: 0 0 0 2px #2f6fe066; }

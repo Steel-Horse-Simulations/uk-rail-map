@@ -68,7 +68,7 @@ function update(window: BrowserWindow) {
 function createWindow() {
   const shot = process.env.RAILMAP_SHOT;
   const window = new BrowserWindow({
-    width: 1500, height: 950, backgroundColor: '#11171C', title: 'Rail Map', show: !shot,
+    width: 1500, height: 950, backgroundColor: '#11171C', title: 'Rail Map', icon: join(root, 'assets', 'icons', 'dev-512.png'), show: !shot,
     webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, offscreen: !!shot, backgroundThrottling: !shot },
   });
   // A screenshot mode, used to check the map while developing.

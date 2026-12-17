@@ -68,12 +68,12 @@ await build({
 });
 
 writeFileSync(`${out}/robots.txt`, 'User-agent: *\nDisallow: /\n');
-// Signing in talks to Google, and its pop-up needs a script and a frame of theirs.
+// Signing in talks to Google's servers, by email and password only (no pop-up script or frame).
 const google = firebase ? {
-  script: ' https://apis.google.com',
+  script: '',
   connect: ' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com'
     + (emulator ? ' http://127.0.0.1:9095 http://127.0.0.1:8185' : ''),
-  frame: `; frame-src https://${firebase.authDomain}${emulator ? ' http://127.0.0.1:9095' : ''}`,
+  frame: '',
 } : { script: '', connect: '', frame: '' };
 
 writeFileSync(`${out}/_headers`, `/*

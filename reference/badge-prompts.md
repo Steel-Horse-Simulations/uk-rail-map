@@ -2881,3 +2881,13 @@ Real ScotRail HST livery (owner's photos 2026-12-17, reference/train-photos/hst-
 ### Android app icon (owner 2026-12-17; try 3 was good except for an extra piece of track on the right above the coo; pictures reference/badges/app-icon-try1..3.png)
 
 New chat, one picture: the train curves in from the bottom-left and ends under the train, no track on the right. Turned into the real and dev icons by scripts/make-android-icons.mjs once the picture is chosen.
+
+## Website logo (small, for the browser tab and the header)
+The Android picture is too detailed at tab size, so the website gets its own simple logo (Android icons stay as they are).
+
+Prompt: "A very simple, bold app logo for a UK railway map website, on a flat bright green background (#00FF00) so I can cut it out. A single square 1:1 picture. Use one thick curved railway track sweeping from bottom-left to top-right, with one large red map pin sitting on it. Only 2 or 3 big shapes, very thick outlines, strong flat colours (navy, red, white), no text, no small details, no gradients, no shadows. It must still be clearly readable when shrunk to 24 pixels. Leave a small even margin around the shapes."
+
+Dev version: ask ChatGPT to take the picture and add a small bold orange "DEV" band across the bottom, nothing else changed.
+
+#### (DROPPED 2026-12-17, owner: whole picture as one) Operators ticket: single-train pictures (owner 2026-12-17: same height, staggered fronts; trains drawn one at a time on green and placed by script)
+Each train in its own new chat or the same chat, one picture each, same wording apart from the train: perfectly SIDE-ON, flat cartoon style matching the station, thick dark outlines, facing RIGHT, the nose near the right edge (whole nose inside), the front power car and the first three carriages, the rest running off the LEFT edge, wheels along one level line about three quarters down the picture, flat bright green (#00FF00) background everywhere, no track, no ground, no shadow, no text.

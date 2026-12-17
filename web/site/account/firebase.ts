@@ -1,16 +1,15 @@
-// The connection to Firebase, and signing in with a password or Google.
+// The connection to Firebase, and signing in with a password.
 import { initializeApp } from 'firebase/app';
 import {
-  browserLocalPersistence, browserPopupRedirectResolver, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser,
-  getMultiFactorResolver, GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, sendEmailVerification, signInWithEmailAndPassword, signInWithPopup,
+  browserLocalPersistence, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser,
+  getMultiFactorResolver, indexedDBLocalPersistence, initializeAuth, sendEmailVerification, signInWithEmailAndPassword,
   TotpMultiFactorGenerator, type MultiFactorError, type User, type UserCredential,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore/lite';
 import { field, form } from './dialog.ts';
 
 const app = initializeApp(FIREBASE!);
-// Not getAuth(): that would load Google's pop-up script and frame for every visitor, on phones and Safari
-// especially. Without a pop-up resolver here, nothing from Google is fetched until Continue with Google is pressed.
+// Not getAuth(): that would load Google's pop-up script and frame for every visitor. Sign-in is by email and password only.
 export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
 export const db = getFirestore(app);
 if (EMULATOR) {
@@ -33,7 +32,6 @@ const MESSAGES: Record<string, string> = {
   'auth/provider-already-linked': 'That kind of sign-in is already on this account.',
   'auth/user-mismatch': 'That is not the account you are signed in with.',
   'auth/operation-not-allowed': 'That is switched off for this site.',
-  'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
   'auth/invalid-verification-code': 'That code is not right. Use the newest one in your app.',
   'auth/requires-recent-login': 'For your safety, sign out, sign in again and then try this once more.',
   'permission-denied': 'That was not allowed.',
@@ -61,8 +59,6 @@ export async function withCode(attempt: Promise<UserCredential>): Promise<UserCr
   }
 }
 
-export { browserPopupRedirectResolver };
-export const withGoogle = () => withCode(signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver));
 export const withPassword = (email: string, password: string) => withCode(signInWithEmailAndPassword(auth, email, password));
 
 /** For someone joining: makes the sign-in, or uses it if the email already has one. */

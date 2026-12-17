@@ -2,7 +2,7 @@
 import { onAuthStateChanged, sendPasswordResetEmail, type User, type UserCredential } from 'firebase/auth';
 import { getMember, invitedName, inviteState, isOwnerAccount, saveTheme, seen, type Member, type Theme } from '../../../src/accounts/data.ts';
 import { button, close, complaint, el, field, form, show } from './dialog.ts';
-import { auth, db, discard, message, withGoogle, withPassword } from './firebase.ts';
+import { auth, db, discard, message, withPassword } from './firebase.ts';
 import { invitation } from './join.ts';
 import type { Opening } from '../../../src/map/layers.ts';
 
@@ -58,11 +58,9 @@ export function accounts(corner: HTMLButtonElement, theme: (chosen: Theme) => vo
   function signIn() {
     const email = field('Email', { type: 'email', autocomplete: 'email', required: true });
     const password = field('Password', { type: 'password', autocomplete: 'current-password', required: true });
-    const google = complaint();
     const reset = complaint();
     form('Sign in', [email.row, password.row], 'Sign in',
       async () => arrive(await withPassword(email.input.value, password.input.value)), {
-        before: [button('Continue with Google', async () => arrive(await withGoogle()), google, 'go'), google.line, el('p', { className: 'or' }, 'or')],
         after: [
           button('Forgot password?', async () => {
             if (!email.input.value) throw new Error('Type your email above first.');

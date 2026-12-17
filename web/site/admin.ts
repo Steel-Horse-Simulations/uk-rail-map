@@ -6,7 +6,7 @@ import {
 } from '../../src/accounts/data.ts';
 import { areaLabel } from '../../src/publish/areas.ts';
 import { button, close, complaint, el, field, form, show } from './account/dialog.ts';
-import { auth, db, message, withGoogle, withPassword, newPassword } from './account/firebase.ts';
+import { auth, db, message, withPassword, newPassword } from './account/firebase.ts';
 import { chooseName } from './account/join.ts';
 import { hasTwoStep, setUpTwoStep } from './account/two-step.ts';
 import { readMode } from './memory.ts';
@@ -38,7 +38,6 @@ function signInPage() {
   own.addEventListener('submit', (e) => { e.preventDefault(); says.run(submit, () => withPassword(email.input.value, password.input.value)); });
   page(
     el('h2', {}, 'Sign in'),
-    button('Continue with Google', withGoogle, says, 'go'),
     own,
     // Only of use the very first time, before anyone is the owner.
     button('First time here: make a sign-in with this email and password', () => newPassword(email.input.value, password.input.value), says, 'plain'),

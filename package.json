@@ -51,7 +51,8 @@
     "asar": true,
     "npmRebuild": false,
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "assets/icons/dev-512.png"
     },
     "nsis": {
       "oneClick": true,

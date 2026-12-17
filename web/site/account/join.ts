@@ -3,7 +3,7 @@ import type { User, UserCredential } from 'firebase/auth';
 import { invitedName, join, nameTaken, USERNAME, USERNAME_HELP } from '../../../src/accounts/data.ts';
 import { rude } from '../../../src/accounts/profanity.ts';
 import { button, complaint, el, field, form, show } from './dialog.ts';
-import { db, newPassword, withGoogle } from './firebase.ts';
+import { db, newPassword } from './firebase.ts';
 
 const privacy = () => el('p', {}, el('a', { href: 'privacy', target: '_blank' }, 'Privacy note'));
 
@@ -63,7 +63,6 @@ export function invitation(token: string, sent: string | null, done: () => void)
     name.row,
     el('p', { className: 'soft' }, help),
     says.line,
-    button('Continue with Google', () => finish(withGoogle), says, 'go'),
     button('Use email and password', usePassword, says, 'go'),
     privacy(),
   ]);
