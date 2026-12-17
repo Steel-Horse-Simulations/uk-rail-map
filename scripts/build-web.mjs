@@ -3,7 +3,7 @@
 //
 //   node scripts/build-web.mjs [--live] [data folder]
 import { build } from 'esbuild';
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const live = process.argv.includes('--live');
@@ -24,11 +24,13 @@ await build({
   bundle: true, splitting: true, platform: 'browser', target: 'es2023', format: 'esm', minify: true, logLevel: 'warning',
   define: { LIVE: String(live), FIREBASE: JSON.stringify(firebase), EMULATOR: String(emulator) },
 });
-for (const file of ['index.html', 'site.css', 'account.css', 'privacy.html', 'favicon.svg', ...(firebase ? ['admin.html', 'settings.html', 'profile.html', 'profile.css'] : [])]) cpSync(`web/site/${file}`, `${out}/${file}`);
+for (const file of ['index.html', 'site.css', 'account.css', 'privacy.html', 'mobile.html', 'favicon.svg', ...(firebase ? ['admin.html', 'settings.html', 'profile.html', 'profile.css'] : [])]) cpSync(`web/site/${file}`, `${out}/${file}`);
 const maplibre = 'node_modules/maplibre-gl/dist';
 for (const file of readdirSync(maplibre)) {
   if (/^maplibre-gl-(worker|shared)\.mjs$|^maplibre-gl\.css$/.test(file)) cpSync(`${maplibre}/${file}`, `${out}/${file}`);
 }
+// The Android app download, if one has been built (npm run android:build).
+if (existsSync('release/android/rail-map.apk')) cpSync('release/android/rail-map.apk', `${out}/rail-map.apk`);
 if (firebase) cpSync('web/site/badges', `${out}/badges`, { recursive: true });
 cpSync('assets/land', `${out}/land`, { recursive: true });
 cpSync('assets/fonts', `${out}/fonts`, { recursive: true });
@@ -58,7 +60,7 @@ if (live) {
 
 // The service worker (offline use inside the Android app) lists every file to save.
 const precache = readdirSync(out, { recursive: true }).map((f) => f.replaceAll('\\', '/'))
-  .filter((f) => statSync(join(out, f)).isFile() && !/^(_headers|robots\.txt|coming-soon\.html)$/.test(f))
+  .filter((f) => statSync(join(out, f)).isFile() && !/^(_headers|robots\.txt|coming-soon\.html|rail-map\.apk)$/.test(f))
   .map((f) => (f === 'index.html' ? '/' : f.endsWith('.html') ? '/' + f.slice(0, -5) : '/' + f));
 await build({
   entryPoints: ['web/site/sw.ts'], outfile: `${out}/sw.js`, bundle: true, platform: 'browser', target: 'es2023', format: 'iife', minify: true, logLevel: 'warning',
