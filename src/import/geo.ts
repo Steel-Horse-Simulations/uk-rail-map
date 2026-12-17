@@ -87,3 +87,29 @@ export function curve(line: LonLat[]): LonLat[] {
 
 /** To about 10 cm. A metre is too coarse: curves drawn in short steps come out jagged close up. */
 export const round = ([x, y]: LonLat): LonLat => [Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6];
+
+/**
+ * A closed ring moved outwards by about `by` metres. Outlines of one source never quite meet the
+ * borders of another, so a country drawn from an outline is made a little bigger and drawn before
+ * its neighbours, which then cover the overlap: no gap between them and no bleeding over them.
+ */
+export function grow(ring: LonLat[], by: number): LonLat[] {
+  const pts = ring[0][0] === ring.at(-1)![0] && ring[0][1] === ring.at(-1)![1] ? ring.slice(0, -1) : ring;
+  const xy = pts.map(project);
+  const n = xy.length;
+  if (n < 3) return ring;
+  const area = xy.reduce((s, a, i) => { const b = xy[(i + 1) % n]; return s + (a[0] * b[1] - b[0] * a[1]); }, 0);
+  const side = area > 0 ? 1 : -1; // counter-clockwise rings have their outside on the right
+  const unit = ([x, y]: [number, number]): [number, number] => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
+  const out = xy.map((p, i) => {
+    const a = xy[(i + n - 1) % n], b = xy[(i + 1) % n];
+    const d1 = unit([p[0] - a[0], p[1] - a[1]]), d2 = unit([b[0] - p[0], b[1] - p[1]]);
+    // The outward normal of each edge, averaged, and lengthened at corners (up to twice).
+    const n1: [number, number] = [d1[1] * side, -d1[0] * side], n2: [number, number] = [d2[1] * side, -d2[0] * side];
+    const m = unit([n1[0] + n2[0], n1[1] + n2[1]]);
+    const cos = Math.max(0.5, m[0] * n1[0] + m[1] * n1[1]);
+    const k = by / groundScale(pts[i][1]) / cos;
+    return unproject([p[0] + m[0] * k, p[1] + m[1] * k]);
+  }).map(round);
+  return [...out, out[0]];
+}

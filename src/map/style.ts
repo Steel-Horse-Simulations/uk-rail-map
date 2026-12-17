@@ -95,15 +95,6 @@ export function buildStyle(mode: Mode, on: Switches, sources: Sources): StyleSpe
         'fill-antialias': false,
       },
     },
-    // Neighbouring countries are drawn separately, so their edges do not quite meet and thin slivers of
-    // sea show between them. A stroke in the same colour, about 300 m wide at every zoom, covers them.
-    {
-      id: 'countries-edge', type: 'line', source: 'countries', layout: { 'line-join': 'round' },
-      paint: {
-        'line-color': ['match', ['get', 'country'], ...Object.entries(theme.countries).flat(), theme.sea] as unknown as ExpressionSpecification,
-        'line-width': ['interpolate', ['exponential', 2], ['zoom'], 6, 0.2, 8, 0.8, 16, 205],
-      },
-    },
     { id: 'sea', type: 'fill', source: 'sea', paint: { 'fill-color': theme.sea, 'fill-antialias': false } },
     ...(on.streets ? [{
       id: 'streets', type: 'raster', source: 'streets',

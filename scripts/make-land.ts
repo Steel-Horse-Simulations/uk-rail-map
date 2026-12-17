@@ -5,7 +5,7 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, fstatSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readPbf, type Member, type Tags } from '../src/import/pbf.ts';
-import { BOUNDS, groundScale, project, round, simplify, unproject, type LonLat } from '../src/import/geo.ts';
+import { BOUNDS, groundScale, grow, project, round, simplify, unproject, type LonLat } from '../src/import/geo.ts';
 import { EXTRACTS } from '../src/import/download.ts';
 
 const [downloads, waterShp] = process.argv.slice(2);
@@ -73,6 +73,8 @@ function rings(ways: number[][]): number[][] {
 }
 
 const features: unknown[] = [];
+/** How far, in metres, an outline country is grown under its neighbours. */
+const OVERLAP = 2000;
 
 // Neighbours shown as land only, so their railway extracts are not needed: just
 // the outline, from OpenStreetMap's search service. Added first, so that the
@@ -95,7 +97,9 @@ for (const [country, code, drawnAs = country, search = `country=${country}`] of 
   // Outer rings only: the small states inside Italy would otherwise look like sea.
   const outer = polygons.map(([ring]) => ring)
     .filter((ring) => ring.some(([x, y]) => x >= BOUNDS[0] - 1 && x <= BOUNDS[2] + 1 && y >= BOUNDS[1] - 1 && y <= BOUNDS[3] + 1))
-    .map((ring) => thin(ring, 150)).filter((ring) => ring.length > 3);
+    .map((ring) => thin(ring, 150)).filter((ring) => ring.length > 3)
+    // Grown a little: the neighbours come from other data and are drawn after, covering the overlap, so no gap is left between.
+    .map((ring) => grow(ring, OVERLAP));
   features.push({ type: 'Feature', properties: { country: drawnAs }, geometry: { type: 'MultiPolygon', coordinates: outer.map((o) => [o]) } });
 }
 
