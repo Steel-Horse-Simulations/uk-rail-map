@@ -2891,3 +2891,5 @@ Dev version: ask ChatGPT to take the picture and add a small bold orange "DEV" b
 
 #### (DROPPED 2026-12-17, owner: whole picture as one) Operators ticket: single-train pictures (owner 2026-12-17: same height, staggered fronts; trains drawn one at a time on green and placed by script)
 Each train in its own new chat or the same chat, one picture each, same wording apart from the train: perfectly SIDE-ON, flat cartoon style matching the station, thick dark outlines, facing RIGHT, the nose near the right edge (whole nose inside), the front power car and the first three carriages, the rest running off the LEFT edge, wheels along one level line about three quarters down the picture, flat bright green (#00FF00) background everywhere, no track, no ground, no shadow, no text.
+
+### Website logo v2 (owner 2026-12-17; ChatGPT upload broken, so no attachment; simplified from the app icon: navy square, curved grey track, chunky blue train front, red map pin, no scenery or coo). Dev version: same picture with an orange band across the bottom fifth with white DEV. The website was put back to the original favicon until these arrive.

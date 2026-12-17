@@ -29,6 +29,8 @@ const maplibre = 'node_modules/maplibre-gl/dist';
 for (const file of readdirSync(maplibre)) {
   if (/^maplibre-gl-(worker|shared)\.mjs$|^maplibre-gl\.css$/.test(file)) cpSync(`${maplibre}/${file}`, `${out}/${file}`);
 }
+// The logo: the dev test site wears the dev logo (with a DEV band), the real site the real one.
+cpSync(`assets/icons/site-${live ? 'real' : 'dev'}-160.png`, `${out}/icon.png`);
 // The Android app download, if one has been built (npm run android:build).
 if (existsSync('release/android/rail-map.apk')) cpSync('release/android/rail-map.apk', `${out}/rail-map.apk`);
 if (firebase) cpSync('web/site/badges', `${out}/badges`, { recursive: true });
