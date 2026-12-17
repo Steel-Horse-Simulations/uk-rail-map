@@ -1,0 +1,12 @@
+{
+	"appId": "app.steelhorsesimulations.railmap.dev",
+	"appName": "SHS Rail Map - Dev",
+	"webDir": "android-www",
+	"server": {
+		"url": "https://shs-rail-map-preview.rail-map.workers.dev",
+		"androidScheme": "https"
+	},
+	"android": {
+		"appendUserAgent": "RailMapApp RailMapDev"
+	}
+}

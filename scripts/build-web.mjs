@@ -56,6 +56,15 @@ if (live) {
   cpSync(join(data, 'stations.geojson'), `${out}/data/stations.geojson`);
 }
 
+// The service worker (offline use inside the Android app) lists every file to save.
+const precache = readdirSync(out, { recursive: true }).map((f) => f.replaceAll('\\', '/'))
+  .filter((f) => statSync(join(out, f)).isFile() && !/^(_headers|robots\.txt|coming-soon\.html)$/.test(f))
+  .map((f) => (f === 'index.html' ? '/' : f.endsWith('.html') ? '/' + f.slice(0, -5) : '/' + f));
+await build({
+  entryPoints: ['web/site/sw.ts'], outfile: `${out}/sw.js`, bundle: true, platform: 'browser', target: 'es2023', format: 'iife', minify: true, logLevel: 'warning',
+  define: { PRECACHE: JSON.stringify(precache), VERSION: JSON.stringify(String(Date.now())) },
+});
+
 writeFileSync(`${out}/robots.txt`, 'User-agent: *\nDisallow: /\n');
 // Signing in talks to Google, and its pop-up needs a script and a frame of theirs.
 const google = firebase ? {

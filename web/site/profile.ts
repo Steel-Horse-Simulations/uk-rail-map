@@ -12,7 +12,10 @@ import { assembleGolden } from './golden.ts';
 import { el, show as showDialog } from './account/dialog.ts';
 import { auth, db, message } from './account/firebase.ts';
 import { readMode, remembersMode, storeMode } from './memory.ts';
+import { devGate } from './account/dev-gate.ts';
+import './offline.ts';
 
+await devGate();
 const main = document.getElementById('profile')!;
 document.documentElement.dataset.mode = readMode();
 

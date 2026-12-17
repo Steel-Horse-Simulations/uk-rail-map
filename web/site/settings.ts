@@ -6,7 +6,10 @@ import { button, complaint, el, show } from './account/dialog.ts';
 import { auth, db, message } from './account/firebase.ts';
 import { readMode, storeMode } from './memory.ts';
 import { hasTwoStep, setUpTwoStep, turnOffTwoStep } from './account/two-step.ts';
+import { devGate } from './account/dev-gate.ts';
+import './offline.ts';
 
+await devGate();
 const main = document.getElementById('settings')!;
 const says = complaint();
 let deleting = false;

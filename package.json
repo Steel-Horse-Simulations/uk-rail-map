@@ -15,9 +15,14 @@
     "web:build": "node scripts/build-web.mjs",
     "web:preview": "npm run web:build && wrangler deploy --config wrangler.preview.jsonc",
     "web:deploy": "node scripts/build-web.mjs --live && wrangler deploy",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-rail-map \"node --test test/rules/*.test.ts\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-rail-map \"node --test test/rules/*.test.ts\"",
+    "android:icons": "node scripts/make-android-icons.mjs",
+    "android:build": "node scripts/build-android.mjs"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.12",
     "electron": "^45.7.0",

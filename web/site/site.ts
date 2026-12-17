@@ -12,12 +12,15 @@ import { countriesOf } from '../../src/publish/areas.ts';
 import type { FillLayerSpecification, StyleSpecification } from 'maplibre-gl';
 import { lineEnds } from '../../src/map/line-ends.ts';
 import { readMode, remembersMode, storeMode } from './memory.ts';
+import { devGate } from './account/dev-gate.ts';
+import './offline.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const url = (path: string) => new URL(path, location.href).href;
 
 setWorkerUrl(url('maplibre-gl-worker.mjs'));
 
+await devGate();
 const published = await loadMap();
 if (published.updated !== null) {
   $('updated').textContent = `Map updated ${new Date(published.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;

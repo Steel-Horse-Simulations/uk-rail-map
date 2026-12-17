@@ -10,8 +10,10 @@ import { auth, db, message, withGoogle, withPassword, newPassword } from './acco
 import { chooseName } from './account/join.ts';
 import { hasTwoStep, setUpTwoStep } from './account/two-step.ts';
 import { readMode } from './memory.ts';
+import { devGate } from './account/dev-gate.ts';
 
 document.documentElement.dataset.mode = readMode();
+await devGate();
 const main = document.getElementById('admin')!;
 const says = complaint();
 const page = (...parts: (Node | string)[]) => main.replaceChildren(...parts, says.line);
