@@ -324,3 +324,6 @@ Decisions for the owner: should Box select also take lines that cross the box ed
 - Ticket edge: owner asked for it less jagged; last change was a mask plus one clean line, owner has not yet confirmed it looks smooth.
 - Not committed yet: all the profile work (pictures, scripts, clock hands, layout, sizes, groups). Ask the owner before committing.
 - Still to do: batches of 10 ticket pictures, Flying Scotsman deflector pictures, Firebase rules (owner), real-site go-live (ask first), step 3 later stages.
+
+Later tonight (owner, 2026-12-17, not at the PC yet): change the Operators used ticket so it shows a different number of trains at each level. Not started; details (how many trains per level, and whether it replaces the single-train stages in DESIGN.md "Operators picture stages") to be asked when the owner is back. The owner also said everything in the last update sounds good.
+Correction (owner, 2026-12-17): the ticket to change is the "Operators used" MILESTONE ticket (picture web/site/badges/operators.webp, three Azuma trains in a station with a "3 OPERATORS" sign), not the totals-box pictures (those stay as they are, "already perfect"). It should show a different number of trains at each level (bronze 3, silver 5, gold 7 are the thresholds). Waiting for the owner tonight.
