@@ -6,6 +6,7 @@ import { button, complaint, el, show } from './account/dialog.ts';
 import { auth, db, message } from './account/firebase.ts';
 import { readMode, storeMode } from './memory.ts';
 import { hasTwoStep, setUpTwoStep, turnOffTwoStep } from './account/two-step.ts';
+import { signInMethods } from './account/sign-in-methods.ts';
 import { devGate } from './account/dev-gate.ts';
 import './offline.ts';
 
@@ -99,6 +100,7 @@ function draw(user: User, member: Member) {
     el('h2', {}, 'Map: what is on when the map opens'),
     el('p', { className: 'soft' }, 'Switches on the map itself last until you close it.'),
     ...OPENING_SWITCHES.map(startsOn),
+    ...signInMethods(user, () => draw(user, member)),
     el('h2', {}, 'Two-step sign-in'),
     el('p', {}, `Two-step sign-in is ${on ? 'on' : 'off'}.`),
     on

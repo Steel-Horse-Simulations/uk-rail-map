@@ -29,6 +29,10 @@ const MESSAGES: Record<string, string> = {
   'auth/email-already-in-use': 'There is already a sign-in for that email. Type its password to carry on.',
   'auth/too-many-requests': 'Too many tries. Wait a few minutes and try again.',
   'auth/network-request-failed': 'No connection. Check your internet and try again.',
+  'auth/credential-already-in-use': 'That email already has a sign-in here.',
+  'auth/provider-already-linked': 'That kind of sign-in is already on this account.',
+  'auth/user-mismatch': 'That is not the account you are signed in with.',
+  'auth/operation-not-allowed': 'That is switched off for this site.',
   'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
   'auth/invalid-verification-code': 'That code is not right. Use the newest one in your app.',
   'auth/requires-recent-login': 'For your safety, sign out, sign in again and then try this once more.',
@@ -41,7 +45,7 @@ export function message(error: unknown): string {
 }
 
 /** Runs a sign-in, asking for the authenticator code if the account has one. */
-async function withCode(attempt: Promise<UserCredential>): Promise<UserCredential> {
+export async function withCode(attempt: Promise<UserCredential>): Promise<UserCredential> {
   try {
     return await attempt;
   } catch (error) {
@@ -57,6 +61,7 @@ async function withCode(attempt: Promise<UserCredential>): Promise<UserCredentia
   }
 }
 
+export { browserPopupRedirectResolver };
 export const withGoogle = () => withCode(signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver));
 export const withPassword = (email: string, password: string) => withCode(signInWithEmailAndPassword(auth, email, password));
 
